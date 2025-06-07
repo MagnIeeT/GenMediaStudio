@@ -17,57 +17,57 @@ export const SIDEBAR_CONFIG = {
   navMain: [
     {
       title: "Brand Kit",
-      url: "#",
+      url: "/brand-kit",
       icon: Frame,
       items: [
         {
           title: "Color Palette",
-          url: "#",
+          url: "/color-palette",
         },
         {
           title: "Logo Set",
-          url: "#",
+          url: "/logo-set",
         },
         {
           title: "Fonts & Styling",
-          url: "#",
+          url: "/fonts-styling",
         },
       ],
     },
     {
       title: "Templates",
-      url: "#",
+      url: "/templates",
       icon: LayoutTemplate,
       items: [
         {
           title: "Create",
-          url: "#",
+          url: "/create",
         },
         {
           title: "Library",
-          url: "#",
+          url: "/library",
         },
       ],
     },
     {
       title: "Image Generation",
-      url: "#",
+      url: "/image-generation",
       icon: Bot,
       items: [
         {
           title: "Product Shots",
-          url: "#",
+          url: "/product-shots",
         },
       ],
     },
     {
       title: "Settings",
-      url: "#",
+      url: "/settings",
       icon: Settings2,
       items: [
         {
           title: "General",
-          url: "#",
+          url: "/general",
         },
       ],
     },

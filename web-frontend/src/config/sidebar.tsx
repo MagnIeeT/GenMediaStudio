@@ -1,3 +1,4 @@
+import type { NavItem, ProjectItem, UserProfile } from "@/types/sidebar";
 import {
   Bot,
   Frame,
@@ -8,7 +9,11 @@ import {
   Settings2,
 } from "lucide-react";
 
-export const SIDEBAR_CONFIG = {
+export const SIDEBAR_CONFIG: {
+  navMain: NavItem[];
+  projects: ProjectItem[];
+  user: UserProfile;
+} = {
   user: {
     name: "Hannah Nichols",
     email: "hannah.nichols@example.com",

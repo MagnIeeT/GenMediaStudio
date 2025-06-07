@@ -14,9 +14,10 @@ import { Separator } from "@/components/ui/separator";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { SIDEBAR_CONFIG } from "@/config/sidebar";
 import React from "react";
+import { NavItem } from "@/types/sidebar";
 
 // Helper to find a title from sidebar config by url segment
-function findTitleByUrl(segment: string, items: any[]): string | null {
+function findTitleByUrl(segment: string, items: NavItem[]): string | null {
   for (const item of items) {
     if (item.url && item.url.replace(/^\/|\/$/g, "") === segment) {
       return item.title;
@@ -32,7 +33,7 @@ function findTitleByUrl(segment: string, items: any[]): string | null {
 // Compose breadcrumb labels from sidebar config
 function getBreadcrumbs(segments: string[]) {
   const breadcrumbs: { href: string; label: string }[] = [];
-  let items: any[] = SIDEBAR_CONFIG.navMain;
+  let items = SIDEBAR_CONFIG.navMain;
   let path = "";
 
   for (const segment of segments) {
@@ -42,7 +43,7 @@ function getBreadcrumbs(segments: string[]) {
       segment.charAt(0).toUpperCase() + segment.slice(1);
     breadcrumbs.push({ href: "/" + path, label });
     // Dive into subitems if possible
-    const found = items.find((i: any) => i.url && i.url.replace(/^\/|\/$/g, "") === segment);
+    const found = items.find((i) => i.url && i.url.replace(/^\/|\/$/g, "") === segment);
     if (found && found.items) items = found.items;
     else items = [];
   }

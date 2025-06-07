@@ -1,6 +1,7 @@
 "use client";
 
 import { ChevronRight, type LucideIcon } from "lucide-react";
+import { usePathname } from "next/navigation";
 
 import {
   Collapsible,
@@ -25,13 +26,27 @@ export function NavMain({
     title: string;
     url: string;
     icon?: LucideIcon;
-    isActive?: boolean;
     items?: {
       title: string;
       url: string;
     }[];
   }[];
 }) {
+  const pathname = usePathname();
+
+  // Helper to check if current path matches item or any subitem
+  function isItemActive(item: { url: string; items?: { url: string }[] }) {
+    if (pathname === item.url) return true;
+    if (item.items) {
+      return item.items.some(
+        (sub) =>
+          pathname === item.url + sub.url ||
+          pathname === item.url.replace(/\/$/, "") + sub.url
+      );
+    }
+    return false;
+  }
+
   return (
     <SidebarGroup>
       <SidebarGroupLabel>Creative Lab</SidebarGroupLabel>
@@ -40,7 +55,7 @@ export function NavMain({
           <Collapsible
             key={item.title}
             asChild
-            defaultOpen={item.isActive}
+            defaultOpen={isItemActive(item)}
             className="group/collapsible"
           >
             <SidebarMenuItem>

@@ -79,13 +79,17 @@ export function Header() {
                   {idx > 0 && (
                     <BreadcrumbSeparator className="hidden md:block" />
                   )}
-                  <BreadcrumbItem>
-                    {idx === breadcrumbs.length - 1 ? (
+                  {idx === breadcrumbs.length - 1 ? (
+                    <BreadcrumbItem>
                       <BreadcrumbPage>{crumb.label}</BreadcrumbPage>
-                    ) : (
-                      <BreadcrumbLink href={crumb.href}>{crumb.label}</BreadcrumbLink>
-                    )}
-                  </BreadcrumbItem>
+                    </BreadcrumbItem>
+                  ) : (
+                    <BreadcrumbItem className="hidden md:block" >
+                      <BreadcrumbLink href={crumb.href}>
+                        {crumb.label}
+                      </BreadcrumbLink>
+                    </BreadcrumbItem>
+                  )}
                 </React.Fragment>
               ))
             )}

@@ -23,28 +23,24 @@ import { NavItem } from "@/types/sidebar";
 export function NavMain({ items }: { items: NavItem[] }) {
   const pathname = usePathname();
 
-  // Helper to check if current path matches item or any subitem
-  function isItemActive(item: { url: string; items?: { url: string }[] }) {
-    if (pathname === item.url) return true;
-    if (item.items) {
-      return item.items.some(
-        (sub) =>
-          pathname === item.url + sub.url ||
-          pathname === item.url.replace(/\/$/, "") + sub.url
-      );
-    }
-    return false;
-  }
+  const menus: NavItem[] = items.map((item) => ({
+    ...item,
+    isActive: pathname.startsWith(item.url),
+    items: item.items?.map((subItem) => ({
+      ...subItem,
+      isActive: pathname === item.url + subItem.url,
+    })),
+  }));
 
   return (
     <SidebarGroup>
       <SidebarGroupLabel>Creative Lab</SidebarGroupLabel>
       <SidebarMenu>
-        {items.map((item) => (
+        {menus.map((item) => (
           <Collapsible
             key={item.title}
             asChild
-            defaultOpen={isItemActive(item)}
+            defaultOpen={item.isActive}
             className="group/collapsible"
           >
             <SidebarMenuItem>
@@ -59,7 +55,7 @@ export function NavMain({ items }: { items: NavItem[] }) {
                 <SidebarMenuSub>
                   {item.items?.map((subItem) => (
                     <SidebarMenuSubItem key={subItem.title}>
-                      <SidebarMenuSubButton asChild>
+                      <SidebarMenuSubButton asChild isActive={subItem.isActive}>
                         <a href={item.url + subItem.url}>
                           <span>{subItem.title}</span>
                         </a>

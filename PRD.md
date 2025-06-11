@@ -143,7 +143,7 @@
 1.  **Text-to-Image Generation:**
     *   Prompt input, negative prompt.
     *   Style selection (photorealistic, illustration, etc.).
-    *   Aspect ratio controls (1:1, 16:9..).
+    *   Aspect ratio controls (e.g., 1:1, 16:9, 4:3, 3:2, custom).
     *   Number of variations.
     *   Integration with Brand Hub for color palette suggestions/influence (future).
 2.  **Image Editing & Enhancement:**

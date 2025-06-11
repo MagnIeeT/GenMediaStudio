@@ -149,7 +149,7 @@
 2.  **Image Editing & Enhancement:**
     *   Upload existing images for modification.
     *   Basic Edits: Crop, resize.
-    *   Generative Edits: Inpainting (object removal/addition), outpainting (expand canvas), reference, controlnet (wishful).
+    *   Generative Edits: Inpainting (object removal/addition), outpainting (expand canvas), reference image support, ControlNet (potential future enhancement).
     *   Add Text Overlays: Select brand fonts, colors, size, basic alignment.
     *   Add Logos: Select from Brand Hub, resize, position (with snapping/guidelines). Opacity control.
 3.  **Output:** Download (JPG, PNG), save to project asset library.

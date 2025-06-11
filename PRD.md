@@ -131,7 +131,7 @@
 1.  User Authentication & Authorization (Google Identity, role-based access - future).
 2.  Project-based workspace: Create, organize, and manage creative projects.
 3.  Dashboard: Overview of recent projects, pending tasks (future), notifications (future).
-4.  Asset Library (within each project): Store and manage generated images, videos, audio. Basic tagging and search.
+4.  Asset Library (within each project): Store and manage generated images, videos, audio. Supports manual keyword tagging and search by tags/filenames.
 
 ### 5.2. Brand Hub (MVP):
 1.  Logo Management: Upload multiple logo versions (color, mono, reversed).

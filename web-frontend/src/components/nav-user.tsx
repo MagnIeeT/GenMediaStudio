@@ -26,8 +26,11 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar";
 import { User } from "next-auth";
+import { signOut } from "next-auth/react";
+import { usePathname } from "next/navigation";
 
 export function NavUser({ user }: { user?: User }) {
+  const pathname = usePathname();
   const { isMobile } = useSidebar();
 
   return (
@@ -101,8 +104,14 @@ export function NavUser({ user }: { user?: User }) {
               </DropdownMenuItem>
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
-            <DropdownMenuItem>
-              <LogOut />
+            <DropdownMenuItem
+              className="cursor-pointer text-red-500 focus:text-red-500"
+              onClick={(e) => {
+                e.preventDefault();
+                signOut({ callbackUrl: `/${pathname}` });
+              }}
+            >
+              <LogOut color="red" />
               Log out
             </DropdownMenuItem>
           </DropdownMenuContent>

@@ -17,9 +17,3 @@ export type ProjectItem = {
   url: string;
   icon: LucideIcon;
 };
-
-export type UserProfile = {
-  name: string;
-  email: string;
-  avatar: string;
-};

@@ -29,7 +29,7 @@ export default async function RootLayout({
       <body className={`${inter.variable} antialiased dark`}>
         <Provider session={session}>
           <SidebarProvider>
-            <AppSidebar />
+            <AppSidebar session={session} />
             <SidebarInset>
               <Header />
               <div className="container flex flex-col gap-6 px-6 py-8 sm:px-10 lg:px-12">

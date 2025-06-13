@@ -1,4 +1,4 @@
-import type { NavItem, ProjectItem, UserProfile } from "@/types/sidebar";
+import type { NavItem, ProjectItem } from "@/types/sidebar";
 import {
   Bot,
   Frame,
@@ -12,13 +12,7 @@ import {
 export const SIDEBAR_CONFIG: {
   navMain: NavItem[];
   projects: ProjectItem[];
-  user: UserProfile;
 } = {
-  user: {
-    name: "Hannah Nichols",
-    email: "hannah.nichols@example.com",
-    avatar: "https://randomuser.me/api/portraits/thumb/women/75.jpg",
-  },
   navMain: [
     {
       title: "Brand Kit",

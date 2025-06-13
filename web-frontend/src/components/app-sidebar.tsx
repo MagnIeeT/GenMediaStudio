@@ -14,8 +14,14 @@ import {
   SidebarRail,
 } from "@/components/ui/sidebar";
 import { SIDEBAR_CONFIG } from "@/config/sidebar";
+import { Session } from "next-auth";
 
-export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
+export function AppSidebar({
+  session,
+  ...props
+}: React.ComponentProps<typeof Sidebar> & {
+  session: Session | null;
+}) {
   return (
     <Sidebar collapsible="icon" {...props}>
       <SidebarHeader>
@@ -26,7 +32,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         <NavProjects projects={SIDEBAR_CONFIG.projects} />
       </SidebarContent>
       <SidebarFooter>
-        <NavUser user={SIDEBAR_CONFIG.user} />
+        <NavUser user={session?.user} />
       </SidebarFooter>
       <SidebarRail />
     </Sidebar>

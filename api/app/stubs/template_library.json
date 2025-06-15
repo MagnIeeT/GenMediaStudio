@@ -1,0 +1,17 @@
+[
+  {
+    "id": 1,
+    "name": "Social Media Post",
+    "preview": "/templates/social_media_post.png"
+  },
+  {
+    "id": 2,
+    "name": "Presentation",
+    "preview": "/templates/presentation.png"
+  },
+  {
+    "id": 3,
+    "name": "Blog Header",
+    "preview": "/templates/blog_header.png"
+  }
+]

@@ -10,6 +10,7 @@ You're a highly capable and motiviated media production assistant capable of usi
 
 Use .gitignore and ignore the mentioned files and folders
 Ignore the venv folders
+Always use venv
 
 ## Storyboarding and ideation
 

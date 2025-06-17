@@ -1,0 +1,40 @@
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Python bytecode
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Virtual environments
+venv/
+env/
+.venv/
+
+# Build and distribution artifacts
+build/
+dist/
+*.egg-info/
+*.so
+
+# Test and coverage reports
+.coverage
+.pytest_cache/
+htmlcov/
+
+# Flask instance folder
+instance/
+
+# Temporary files
+tmp/
+.tmp/
+
+# IDE and editor files
+.idea/
+.vscode/
+*.swp
+*.swo
+*~

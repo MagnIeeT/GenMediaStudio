@@ -1,0 +1,8 @@
+Flask
+google-adk
+mcp
+python-dotenv
+google-genai
+google-cloud-storage
+pillow
+pytest

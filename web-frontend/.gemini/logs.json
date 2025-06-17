@@ -1,0 +1,23 @@
+[
+  {
+    "sessionId": "679b559e-345e-43eb-a825-5b48d1887d9f",
+    "messageId": 0,
+    "type": "user",
+    "message": "/mcp",
+    "timestamp": "2025-06-17T03:10:15.263Z"
+  },
+  {
+    "sessionId": "679b559e-345e-43eb-a825-5b48d1887d9f",
+    "messageId": 1,
+    "type": "user",
+    "message": "\\quit",
+    "timestamp": "2025-06-17T03:10:18.206Z"
+  },
+  {
+    "sessionId": "679b559e-345e-43eb-a825-5b48d1887d9f",
+    "messageId": 2,
+    "type": "user",
+    "message": "/quit",
+    "timestamp": "2025-06-17T08:29:07.458Z"
+  }
+]

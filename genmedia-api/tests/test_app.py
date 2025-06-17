@@ -15,27 +15,27 @@ def client():
 @patch('app.generate_image_flash')
 def test_generate_image_flash_endpoint(mock_generate_flash, client):
     # Arrange
-    mock_generate_flash.return_value = "http://fake-url.com/flash.png"
+    mock_generate_flash.return_value = "test_flash_image.png"
     
     # Act
     response = client.post('/generate-image', json={'prompt': 'an apple', 'model': 'flash'})
     
     # Assert
     assert response.status_code == 200
-    assert response.json == {'image_url': 'http://fake-url.com/flash.png'}
+    assert response.json == {'image_url': '/images/test_flash_image.png'}
     mock_generate_flash.assert_called_once_with('an apple', 'test-bucket')
 
 @patch('app.generate_image_imagen')
 def test_generate_image_imagen_endpoint(mock_generate_imagen, client):
     # Arrange
-    mock_generate_imagen.return_value = "http://fake-url.com/imagen.jpg"
+    mock_generate_imagen.return_value = "test_imagen_image.jpg"
     
     # Act
     response = client.post('/generate-image', json={'prompt': 'an apple', 'model': 'imagen'})
     
     # Assert
     assert response.status_code == 200
-    assert response.json == {'image_url': 'http://fake-url.com/imagen.jpg'}
+    assert response.json == {'image_url': '/images/test_imagen_image.jpg'}
     mock_generate_imagen.assert_called_once_with('an apple', 'test-bucket')
 
 def test_generate_image_missing_params(client):

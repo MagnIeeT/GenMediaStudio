@@ -1,8 +1,0 @@
-{
-  "username": "hannah.nichols",
-  "email": "hannah.nichols@example.com",
-  "notifications": {
-    "email": True,
-    "push": False
-  }
-}

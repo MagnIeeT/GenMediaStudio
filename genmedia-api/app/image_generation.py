@@ -24,7 +24,7 @@ def upload_to_gcs(bucket_name, source_file_name, destination_blob_name):
     blob.upload_from_filename(source_file_name)
     print(f"File {source_file_name} uploaded to {destination_blob_name}.")
     
-    filename = destination_blob_name.split('/')[-1]
+    filename = os.path.basename(destination_blob_name)
     gcs_uri = f"gs://{bucket_name}/{destination_blob_name}"
     
     return filename, gcs_uri
@@ -54,10 +54,11 @@ def generate_image_flash(prompt: str, bucket_name: str):
             data_buffer = inline_data.data
             file_extension = mimetypes.guess_extension(inline_data.mime_type) or ".png"
             
-            local_file_name = f"{uuid.uuid4()}{file_extension}"
+            # Use the /tmp directory for the local file
+            local_file_name = f"/tmp/{uuid.uuid4()}{file_extension}"
             save_binary_file(local_file_name, data_buffer)
             
-            gcs_blob_name = f"generated-images/{local_file_name}"
+            gcs_blob_name = f"generated-images/{os.path.basename(local_file_name)}"
             image_filename, gcs_uri = upload_to_gcs(bucket_name, local_file_name, gcs_blob_name)
             
             os.remove(local_file_name) # Clean up local file
@@ -85,10 +86,11 @@ def generate_image_imagen(prompt: str, bucket_name: str):
         generated_image = result.generated_images[0]
         image = Image.open(BytesIO(generated_image.image.image_bytes))
         
-        local_file_name = f"{uuid.uuid4()}.jpg"
+        # Use the /tmp directory for the local file
+        local_file_name = f"/tmp/{uuid.uuid4()}.jpg"
         image.save(local_file_name)
         
-        gcs_blob_name = f"generated-images/{local_file_name}"
+        gcs_blob_name = f"generated-images/{os.path.basename(local_file_name)}"
         image_filename, gcs_uri = upload_to_gcs(bucket_name, local_file_name, gcs_blob_name)
         
         os.remove(local_file_name) # Clean up local file

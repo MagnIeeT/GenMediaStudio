@@ -89,3 +89,12 @@ The API returns two URLs to provide flexibility for different use cases.
     -   **Permanent Reference:** This URI is the canonical identifier for the object.
 -   **Con:**
     -   **Not for Public Use:** This URI is not a web link and cannot be used directly in a browser `<img>` tag. It requires the client to be authenticated with Google Cloud and have the necessary permissions to access the bucket.
+
+---
+## Running Tests
+
+To run the automated tests, use the following command from the `genmedia-api` directory:
+
+```bash
+PYTHONPATH=. pytest
+```

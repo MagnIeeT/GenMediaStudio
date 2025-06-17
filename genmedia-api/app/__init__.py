@@ -61,16 +61,19 @@ def create_app():
             return jsonify({"error": "Missing 'prompt', 'model', or GCS_BUCKET_NAME not set"}), 400
 
         if model == 'flash':
-            image_filename = generate_image_flash(prompt, bucket_name)
+            image_filename, gcs_uri = generate_image_flash(prompt, bucket_name)
         elif model == 'imagen':
-            image_filename = generate_image_imagen(prompt, bucket_name)
+            image_filename, gcs_uri = generate_image_imagen(prompt, bucket_name)
         else:
             return jsonify({"error": "Invalid model specified. Use 'flash' or 'imagen'."}), 400
 
         if image_filename:
-            # Return the URL to our new /images/ endpoint
+            # Return both the proxied URL and the GCS URI
             image_url = f"/images/{image_filename}"
-            return jsonify({"image_url": image_url}), 200
+            return jsonify({
+                "image_url": image_url,
+                "gcs_uri": gcs_uri
+            }), 200
         else:
             return jsonify({"error": "Failed to generate image"}), 500
 

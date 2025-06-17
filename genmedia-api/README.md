@@ -35,13 +35,7 @@ This endpoint generates an image based on a text prompt using either the `flash`
 
 ---
 
-## Testing the API
-
-You can test the API using `curl` or a dedicated API client like Postman.
-
-### 1. Using `curl`
-
-`curl` is a command-line tool for transferring data with URLs.
+## Testing the API with `curl`
 
 #### Example: Generate an image with the `flash` model
 
@@ -54,51 +48,44 @@ curl -X POST http://127.0.0.1:5001/generate-image \
 }'
 ```
 
-A successful request will return a JSON object with a URL that points back to this API.
+A successful request will return a JSON object with two fields:
+- `image_url`: A URL that points back to this API for serving the image directly to a browser.
+- `gcs_uri`: The permanent Google Cloud Storage URI for the image, useful for backend services.
 
 ```json
 {
-  "image_url": "/images/some-unique-id.png"
+  "image_url": "/images/some-unique-id.png",
+  "gcs_uri": "gs://your-bucket-name/generated-images/some-unique-id.png"
 }
 ```
 
-Your front-end application should then use this URL to display the image. For example:
+Your front-end application should use the `image_url` to display the image, for example:
 
 ```html
 <img src="http://127.0.0.1:5001/images/some-unique-id.png" />
 ```
 
-The API will securely fetch the image from the private storage bucket and serve it to the browser.
-
-### 2. Using an API Client (Postman, Insomnia, etc.)
-
-API clients provide a user-friendly interface for making API requests.
-
-1.  **Create a new request:**
-    -   Set the method to `POST`.
-    -   Set the URL to `http://127.0.0.1:5001/generate-image`.
-2.  **Set the headers:**
-    -   Add a header with the key `Content-Type` and the value `application/json`.
-3.  **Set the body:**
-    -   Select the "Body" tab.
-    -   Choose the "raw" option and select "JSON" from the dropdown.
-    -   Paste your JSON payload into the text area:
-      ```json
-      {
-        "prompt": "A beautiful watercolor painting of a cherry blossom tree",
-        "model": "flash"
-      }
-      ```
-4.  **Send the request.** The response, containing the `image_url`, will appear in the response panel. You can then use this URL to view the image.
-
 ---
-## Next Level: Interactive Documentation (Swagger/OpenAPI)
+## Choosing Between `image_url` and `gcs_uri`
 
-For a more professional developer experience, we can add interactive documentation using Swagger (OpenAPI). This would create a webpage where developers can read about your API and try it out live.
+The API returns two URLs to provide flexibility for different use cases.
 
-This typically involves:
-1.  Adding a library like `flasgger` to the project.
-2.  Adding special comments (docstrings) to your Flask routes.
-3.  The library then automatically generates the interactive documentation page.
+### `image_url` (`/images/...`)
 
-If you'd like to add this, just let me know!
+-   **How it Works:** This is a **proxied URL**. When your application requests this URL, it hits this API, which then securely fetches the image from the private Google Cloud Storage bucket and streams it back to the client.
+-   **When to Use It:** Testing or with prototypes - might be slow though (obviously)
+-   **Pros:**
+    -   **Simple and Secure:** Your GCS bucket remains completely private. The client doesn't need any special permissions or credentials.
+    -   **Hides Implementation Details:** You can change your storage backend later without affecting your clients.
+-   **Con:**
+    -   **Higher Latency:** Because this API acts as a middleman, there is a slight performance overhead. The image is downloaded to the API server and then uploaded to the client, which can be slower for very large files or high-traffic scenarios.
+
+### `gcs_uri` (`gs://...`)
+
+-   **How it Works:** This is the direct and permanent identifier for the object in Google Cloud Storage.
+-   **When to Use It:** This is ideal for **backend services, data pipelines, or other server-side processes** that have their own secure authentication to Google Cloud.
+-   **Pros:**
+    -   **High Performance:** Your backend services can access the file directly from Google's infrastructure with very low latency.
+    -   **Permanent Reference:** This URI is the canonical identifier for the object.
+-   **Con:**
+    -   **Not for Public Use:** This URI is not a web link and cannot be used directly in a browser `<img>` tag. It requires the client to be authenticated with Google Cloud and have the necessary permissions to access the bucket.

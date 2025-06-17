@@ -34,3 +34,10 @@ instance/
 *.swp
 *.swo
 *~
+
+# Images
+*.jpg
+*.jpeg
+*.png
+*.gif
+*.bmp

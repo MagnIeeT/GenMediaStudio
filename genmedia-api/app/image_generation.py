@@ -1,4 +1,3 @@
-
 import base64
 import mimetypes
 import os
@@ -17,7 +16,7 @@ def save_binary_file(file_name, data):
     print(f"File saved to: {file_name}")
 
 def upload_to_gcs(bucket_name, source_file_name, destination_blob_name):
-    """Uploads a file to the bucket and returns its GCS URI and a signed URL."""
+    """Uploads a file to the bucket and returns its filename and GCS URI."""
     storage_client = storage.Client()
     bucket = storage_client.bucket(bucket_name)
     blob = bucket.blob(destination_blob_name)
@@ -25,7 +24,10 @@ def upload_to_gcs(bucket_name, source_file_name, destination_blob_name):
     blob.upload_from_filename(source_file_name)
     print(f"File {source_file_name} uploaded to {destination_blob_name}.")
     
-    return destination_blob_name.split('/')[-1]
+    filename = destination_blob_name.split('/')[-1]
+    gcs_uri = f"gs://{bucket_name}/{destination_blob_name}"
+    
+    return filename, gcs_uri
 
 def generate_image_flash(prompt: str, bucket_name: str):
     """Generates an image using the flash model and uploads to GCS."""
@@ -35,7 +37,6 @@ def generate_image_flash(prompt: str, bucket_name: str):
     
     model = "gemini-2.0-flash-preview-image-generation"
     contents = [types.Content(role="user", parts=[types.Part.from_text(text=prompt)])]
-    # The response_mime_type is not supported for image generation
     generate_content_config = types.GenerateContentConfig(
         response_modalities=["IMAGE", "TEXT"],
     )
@@ -57,11 +58,11 @@ def generate_image_flash(prompt: str, bucket_name: str):
             save_binary_file(local_file_name, data_buffer)
             
             gcs_blob_name = f"generated-images/{local_file_name}"
-            image_filename = upload_to_gcs(bucket_name, local_file_name, gcs_blob_name)
+            image_filename, gcs_uri = upload_to_gcs(bucket_name, local_file_name, gcs_blob_name)
             
             os.remove(local_file_name) # Clean up local file
-            return image_filename
-    return None
+            return image_filename, gcs_uri
+    return None, None
 
 def generate_image_imagen(prompt: str, bucket_name: str):
     """Generates an image using the imagen model and uploads to GCS."""
@@ -88,8 +89,8 @@ def generate_image_imagen(prompt: str, bucket_name: str):
         image.save(local_file_name)
         
         gcs_blob_name = f"generated-images/{local_file_name}"
-        image_filename = upload_to_gcs(bucket_name, local_file_name, gcs_blob_name)
+        image_filename, gcs_uri = upload_to_gcs(bucket_name, local_file_name, gcs_blob_name)
         
         os.remove(local_file_name) # Clean up local file
-        return image_filename
-    return None
+        return image_filename, gcs_uri
+    return None, None

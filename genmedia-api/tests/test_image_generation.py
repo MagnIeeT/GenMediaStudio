@@ -18,13 +18,14 @@ class TestImageGeneration(unittest.TestCase):
         mock_client_instance = mock_genai_client.return_value
         mock_client_instance.models.generate_content_stream.return_value = [mock_chunk]
         
-        mock_upload_gcs.return_value = 'http://fake-url.com/image.png'
+        mock_upload_gcs.return_value = ("test_image.png", "gs://a-bucket/generated-images/test_image.png")
 
         # Act
-        result = generate_image_flash('a test prompt', 'a-bucket')
+        filename, gcs_uri = generate_image_flash('a test prompt', 'a-bucket')
 
         # Assert
-        self.assertEqual(result, 'http://fake-url.com/image.png')
+        self.assertEqual(filename, "test_image.png")
+        self.assertEqual(gcs_uri, "gs://a-bucket/generated-images/test_image.png")
         mock_save.assert_called_once()
         mock_upload_gcs.assert_called_once()
         mock_remove.assert_called_once()
@@ -45,13 +46,14 @@ class TestImageGeneration(unittest.TestCase):
         mock_client_instance = mock_genai_client.return_value
         mock_client_instance.models.generate_images.return_value = mock_result
         
-        mock_upload_gcs.return_value = 'http://fake-url.com/image.jpg'
+        mock_upload_gcs.return_value = ("test_image.jpg", "gs://a-bucket/generated-images/test_image.jpg")
 
         # Act
-        result = generate_image_imagen('a test prompt', 'a-bucket')
+        filename, gcs_uri = generate_image_imagen('a test prompt', 'a-bucket')
 
         # Assert
-        self.assertEqual(result, 'http://fake-url.com/image.jpg')
+        self.assertEqual(filename, "test_image.jpg")
+        self.assertEqual(gcs_uri, "gs://a-bucket/generated-images/test_image.jpg")
         mock_image_open.assert_called_once()
         mock_image_instance.save.assert_called_once()
         mock_upload_gcs.assert_called_once()

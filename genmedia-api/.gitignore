@@ -1,47 +1,36 @@
-# Python
-__pycache__/
-*.py[cod]
-*$py.class
-
-# Virtual environment
-.venv/
-venv/
-ENV/
-env/
-pip-freeze.txt
-pipenv-setup.lock
-
-# Distribution / packaging
-.Python
-build/
-develop-eggs/
-dist/
-downloads/
-eggs/
-.eggs/
-lib/
-lib64/
-parts/
-sdist/
-var/
-wheels/
-*.egg-info/
-.installed.cfg
-*.egg
-MANIFEST
-
-# Flask
-instance/
-.webassets-cache
-
-# PyCharm
-.idea/
-
-# VSCode
-.vscode/
-
-# Other
+# Environment variables
 .env
-*.log
-*.pot
+.env.*
+!.env.example
+
+# Python bytecode
+__pycache__/
 *.pyc
+*.pyo
+*.pyd
+
+# Virtual environments
+venv/
+env/
+.venv/
+
+# Build and distribution artifacts
+build/
+dist/
+*.egg-info/
+*.so
+
+# Test and coverage reports
+.coverage
+.pytest_cache/
+htmlcov/
+
+# Flask instance folder
+instance/
+
+# IDE and editor files
+.idea/
+.vscode/
+*.swp
+*.swo
+*~

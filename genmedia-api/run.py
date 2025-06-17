@@ -1,10 +1,12 @@
 
-from app import create_app
 from dotenv import load_dotenv
 import os
 
 # Load environment variables from .env file
 load_dotenv()
+
+from app import create_app
+
 
 # --- Debugging Step ---
 # Print the environment variables to verify they are loaded.

@@ -3,7 +3,7 @@ from functools import wraps
 from flask import Flask, request, jsonify, send_file
 from io import BytesIO
 from google.cloud import storage
-from .agent import invoke_agent
+from agent import invoke_agent
 from .image_generation import generate_image_flash, generate_image_imagen
 
 def require_json(f):

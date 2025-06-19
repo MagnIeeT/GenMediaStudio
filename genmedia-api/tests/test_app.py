@@ -23,26 +23,49 @@ def test_generate_image_flash_endpoint(mock_generate_flash, client):
     # Assert
     assert response.status_code == 200
     assert response.json == {
-        'image_url': '/images/test_flash_image.png',
-        'gcs_uri': 'gs://test-bucket/generated-images/test_flash_image.png'
+        'generated_images': [
+            {
+                'image_url': '/images/test_flash_image.png',
+                'gcs_uri': 'gs://test-bucket/generated-images/test_flash_image.png'
+            }
+        ]
     }
     mock_generate_flash.assert_called_once_with('an apple', 'test-bucket')
 
 @patch('app.generate_image_imagen')
 def test_generate_image_imagen_endpoint(mock_generate_imagen, client):
     # Arrange
-    mock_generate_imagen.return_value = ("test_imagen_image.jpg", "gs://test-bucket/generated-images/test_imagen_image.jpg")
+    mock_generate_imagen.return_value = [("test_imagen_image.jpg", "gs://test-bucket/generated-images/test_imagen_image.jpg")]
     
     # Act
-    response = client.post('/generate-image', json={'prompt': 'an apple', 'model': 'imagen'})
+    response = client.post('/generate-image', json={
+        'prompt': 'an apple',
+        'model': 'imagen4',
+        'number_of_images': 1,
+        'aspect_ratio': '1:1'
+    })
     
     # Assert
     assert response.status_code == 200
     assert response.json == {
-        'image_url': '/images/test_imagen_image.jpg',
-        'gcs_uri': 'gs://test-bucket/generated-images/test_imagen_image.jpg'
+        'generated_images': [
+            {
+                'image_url': '/images/test_imagen_image.jpg',
+                'gcs_uri': 'gs://test-bucket/generated-images/test_imagen_image.jpg'
+            }
+        ]
     }
-    mock_generate_imagen.assert_called_once_with('an apple', 'test-bucket')
+    mock_generate_imagen.assert_called_once_with(
+        prompt='an apple',
+        bucket_name='test-bucket',
+        model='imagen4',
+        number_of_images=1,
+        aspect_ratio='1:1',
+        negative_prompt='',
+        person_generation='allow_all',
+        safety_filter_level='block_few',
+        add_watermark=True
+    )
 
 def test_generate_image_missing_params(client):
     # Act

@@ -102,7 +102,6 @@ def generate_image_imagen(
     """Generates an image using the imagen model and uploads to GCS."""
     if seed is not None and add_watermark:
         raise ValueError("The 'seed' parameter cannot be used when 'add_watermark' is set to true.")
-    """Generates an image using the imagen model and uploads to GCS."""
     if aspect_ratio not in SUPPORTED_ASPECT_RATIOS:
         raise ValueError(f"Invalid aspect ratio: {aspect_ratio}. Supported ratios are: {SUPPORTED_ASPECT_RATIOS}")
     if safety_filter_level not in SUPPORTED_SAFETY_FILTER_LEVELS:
@@ -130,11 +129,11 @@ def generate_image_imagen(
     # Use the regional client for image generation
     client = genai.Client(vertexai=True, project=project_id, location=location)
 
-    actual_model = IMAGEN_MODELS.get(model, "imagen-4.0-generate-preview-06-06")
+    actual_model_name = IMAGEN_MODELS[model]
 
     try:
         result = client.models.generate_images(
-            model=actual_model,
+            model=actual_model_name,
             prompt=prompt,
             config=dict(
                 number_of_images=number_of_images,
@@ -144,6 +143,7 @@ def generate_image_imagen(
                 add_watermark=add_watermark,
                 safety_filter_level=safety_filter_level,
                 negative_prompt=negative_prompt,
+                seed=seed,
             ),
         )
     except exceptions.GoogleAPICallError as e:

@@ -94,7 +94,7 @@ def generate_image_imagen(
     aspect_ratio: str = "1:1",
     negative_prompt: str = "",
     person_generation: str = "allow_adult",
-    safety_filter_level: str = "block_none",
+    safety_filter_level: str = "block_medium_and_above",
     add_watermark: bool = True,
     output_mime_type: str = "image/png",
 ):

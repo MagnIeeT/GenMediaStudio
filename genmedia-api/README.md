@@ -18,7 +18,7 @@ The API will be available at `http://127.0.0.1:5001`.
 
 ### Generate an Image
 
-This endpoint generates an image based on a text prompt using either the `flash` or `imagen` model.
+This endpoint generates an image based on a text prompt using the Imagen models.
 
 - **URL**: `/generate-image`
 - **Method**: `POST`
@@ -32,20 +32,32 @@ This endpoint generates an image based on a text prompt using either the `flash`
     "aspect_ratio": "1:1",
     "negative_prompt": "",
     "person_generation": "allow_adult",
-    "safety_filter_level": "block_none",
+    "safety_filter_level": "block_medium_and_above",
     "add_watermark": true,
     "output_mime_type": "image/png"
   }
   ```
   - `prompt` (string, required): The description of the image you want to generate. The maximum prompt length is 480 tokens.
-  - `model` (string, required): The model to use. Can be `flash`, `imagen4`, `imagen4-ultra`, or `imagen-fast`.
+  - `model` (string, required): The model to use. Can be `imagen4`, `imagen4-ultra`, or `imagen-fast`.
   - `number_of_images` (integer, optional): The number of images to generate. Defaults to 1.
   - `aspect_ratio` (string, optional): The aspect ratio of the generated image. Supported values are `1:1`, `3:4`, `4:3`, `9:16`, and `16:9`. Defaults to `1:1`.
   - `negative_prompt` (string, optional): A prompt to specify what you don't want in the image. Defaults to an empty string.
   - `person_generation` (string, optional): Specifies how to handle person generation. Supported values are `dont_allow`, `allow_adult`, `allow_all`. Defaults to `allow_adult`.
-  - `safety_filter_level` (string, optional): The safety filter level. Supported values are `block_low_and_above`, `block_medium_and_above`, `block_only_high`, `block_none`. Defaults to `block_none`.
+  - `safety_filter_level` (string, optional): The safety filter level. Supported values are `block_low_and_above`, `block_medium_and_above`, `block_only_high`, `block_none`. Defaults to `block_medium_and_above`.
   - `add_watermark` (boolean, optional): Whether to add a watermark to the generated image. Defaults to `true`.
   - `output_mime_type` (string, optional): The output MIME type of the generated image. Supported values are `image/png` and `image/jpeg`. Defaults to `image/png`.
+
+---
+
+## Available Models
+
+The following models are available for image generation:
+
+- **`imagen4`**: The base Imagen 4 model, offering a balance of quality and performance.
+- **`imagen4-ultra`**: The highest quality Imagen 4 model, ideal for detailed and photorealistic images.
+- **`imagen-fast`**: A faster version of the Imagen 4 model, optimized for speed.
+
+For more information on the Imagen models, please refer to the [official documentation](https://cloud.google.com/vertex-ai/generative-ai/docs/models/imagen/4-0-generate-preview-06-06) and the [API reference](https://cloud.google.com/vertex-ai/generative-ai/docs/model-reference/imagen-api#python_1).
 
 ---
 
@@ -53,7 +65,7 @@ This endpoint generates an image based on a text prompt using either the `flash`
 
 ### Successful Requests
 
-#### Example 1: Generate a single image with the `imagen4` model
+#### Example 1: Generate a single image with the `imagen4` model (default settings)
 
 ```bash
 curl -X POST http://127.0.0.1:5001/generate-image \
@@ -74,6 +86,18 @@ curl -X POST http://127.0.0.1:5001/generate-image \
     "model": "imagen4-ultra",
     "number_of_images": 2,
     "aspect_ratio": "16:9"
+}'
+```
+
+#### Example 3: Generate a fast image with the `imagen-fast` model and a negative prompt
+
+```bash
+curl -X POST http://127.0.0.1:5001/generate-image \
+-H "Content-Type: application/json" \
+-d '{
+    "prompt": "A logo for a new coffee shop called \"The Daily Grind\"",
+    "model": "imagen-fast",
+    "negative_prompt": "no text"
 }'
 ```
 

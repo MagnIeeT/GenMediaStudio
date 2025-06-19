@@ -68,7 +68,7 @@ class TestImageGeneration(unittest.TestCase):
             aspect_ratio='16:9',
             person_generation='allow_adult',
             add_watermark=False,
-            safety_filter_level='block_none'
+            safety_filter_level="block_medium_and_above",
         )
 
         # Assert

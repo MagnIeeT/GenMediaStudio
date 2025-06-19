@@ -75,7 +75,7 @@ def create_app():
                 aspect_ratio = data.get('aspect_ratio', '1:1')
                 negative_prompt = data.get('negative_prompt', '')
                 person_generation = data.get('person_generation', 'allow_adult')
-                safety_filter_level = data.get('safety_filter_level', 'block_none')
+                safety_filter_level = data.get('safety_filter_level', 'block_medium_and_above')
                 add_watermark = data.get('add_watermark', True)
                 output_mime_type = data.get('output_mime_type', 'image/png')
 

@@ -69,7 +69,7 @@ def test_generate_image_imagen_endpoint(mock_generate_imagen, client):
         aspect_ratio='1:1',
         negative_prompt='no worms',
         person_generation='dont_allow',
-        safety_filter_level='block_only_high',
+        safety_filter_level='block_medium_and_above',
         add_watermark=False,
         output_mime_type='image/jpeg'
     )

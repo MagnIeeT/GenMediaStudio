@@ -1,5 +1,6 @@
 import NextAuth from "next-auth";
 import Google from "next-auth/providers/google";
+import { serverTrpc } from "./trpc/server-client";
 
 export const { auth, handlers, signIn, signOut } = NextAuth({
   pages: {
@@ -15,19 +16,22 @@ export const { auth, handlers, signIn, signOut } = NextAuth({
     authorized({ auth }) {
       return !!auth && !!auth.user;
     },
-    signIn: async ({ user }) => {
+    signIn: async ({ user, account }) => {
       if (!user.email?.endsWith("@google.com")) return false;
+      if (!account) return false;
 
-      const res = await fetch(
-        `${process.env.__NEXT_PRIVATE_ORIGIN}/api/user/login`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(user),
-        }
-      );
-      const data = await res.json();
-      return data.isAllowed;
+      try {
+        const result = await serverTrpc.user.login.mutate({
+          id: account.providerAccountId,
+          email: user.email,
+          name: user.name,
+          image: user.image,
+        });
+        return result.isAllowed;
+      } catch (error) {
+        console.error("tRPC call failed during signIn:", error);
+        return false;
+      }
     },
   },
 });

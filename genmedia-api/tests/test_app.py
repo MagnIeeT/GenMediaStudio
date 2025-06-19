@@ -1,6 +1,6 @@
 import pytest
 from app import create_app
-from unittest.mock import patch
+from unittest.mock import patch, MagicMock
 import os
 
 @pytest.fixture
@@ -74,3 +74,80 @@ def test_generate_image_missing_params(client):
     # Assert
     assert response.status_code == 400
     assert 'error' in response.json
+
+@patch('app.image_generation.genai.Client')
+def test_generate_image_invalid_aspect_ratio(mock_genai_client, client):
+    # Arrange
+    mock_client_instance = mock_genai_client.return_value
+    mock_client_instance.models.count_tokens.return_value = MagicMock(total_tokens=10)
+
+    # Act
+    response = client.post('/generate-image', json={
+        'prompt': 'an apple',
+        'model': 'imagen4',
+        'aspect_ratio': '2:1'
+    })
+
+    # Assert
+    assert response.status_code == 400
+    assert 'Invalid aspect ratio' in response.json['error']
+
+@patch('app.image_generation.genai.Client')
+def test_generate_image_prompt_too_long(mock_genai_client, client):
+    # Arrange
+    mock_client_instance = mock_genai_client.return_value
+    mock_client_instance.models.count_tokens.return_value = MagicMock(total_tokens=500)
+
+    # Act
+    response = client.post('/generate-image', json={
+        'prompt': 'a very long prompt',
+        'model': 'imagen4'
+    })
+
+    # Assert
+    assert response.status_code == 400
+    assert 'Prompt is too long' in response.json['error']
+
+def test_generate_image_invalid_model(client):
+    # Act
+    response = client.post('/generate-image', json={'prompt': 'an apple', 'model': 'invalid_model'})
+
+    # Assert
+    assert response.status_code == 400
+    assert 'Invalid model' in response.json['error']
+
+@patch('app.generate_image_imagen')
+def test_generate_image_generation_fails(mock_generate_imagen, client):
+    # Arrange
+    mock_generate_imagen.return_value = []
+
+    # Act
+    response = client.post('/generate-image', json={'prompt': 'an apple', 'model': 'imagen4'})
+
+    # Assert
+    assert response.status_code == 500
+    assert 'Failed to generate image' in response.json['error']
+
+@patch('google.cloud.storage.Client')
+def test_get_image_not_found(mock_storage_client, client):
+    # Arrange
+    mock_blob = MagicMock()
+    mock_blob.download_as_bytes.side_effect = Exception("Not Found")
+    mock_bucket = MagicMock()
+    mock_bucket.blob.return_value = mock_blob
+    mock_storage_client.return_value.bucket.return_value = mock_bucket
+
+    # Act
+    response = client.get('/images/non_existent_image.png')
+
+    # Assert
+    assert response.status_code == 404
+    assert 'Image not found' in response.json['error']
+
+def test_require_json_decorator(client):
+    # Act
+    response = client.post('/generate-image', data="not json", content_type='text/plain')
+
+    # Assert
+    assert response.status_code == 400
+    assert 'Request must be JSON' in response.json['error']

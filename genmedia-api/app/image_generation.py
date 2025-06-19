@@ -93,7 +93,7 @@ def generate_image_imagen(
     location = os.environ.get("LOCATION")
     client = genai.Client(vertexai=True, project=project_id, location=location)
 
-    token_count = client.models.count_tokens([prompt])
+    token_count = client.models.count_tokens(prompt)
     if token_count.total_tokens > MAX_PROMPT_TOKENS:
         raise ValueError(f"Prompt is too long. Maximum token count is {MAX_PROMPT_TOKENS}, but got {token_count.total_tokens}.")
 

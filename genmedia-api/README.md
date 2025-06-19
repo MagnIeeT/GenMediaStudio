@@ -27,42 +27,91 @@ This endpoint generates an image based on a text prompt using either the `flash`
   ```json
   {
     "prompt": "Your text prompt for the image",
-    "model": "flash"
+    "model": "imagen4",
+    "number_of_images": 1,
+    "aspect_ratio": "1:1",
+    "negative_prompt": "",
+    "person_generation": "allow_all",
+    "safety_filter_level": "block_few",
+    "add_watermark": true
   }
   ```
-  - `prompt` (string, required): The description of the image you want to generate.
-  - `model` (string, required): The model to use. Can be either `flash` or `imagen`.
+  - `prompt` (string, required): The description of the image you want to generate. The maximum prompt length is 480 tokens.
+  - `model` (string, required): The model to use. Can be `flash`, `imagen4`, `imagen4-ultra`, or `imagen-fast`.
+  - `number_of_images` (integer, optional): The number of images to generate. Defaults to 1.
+  - `aspect_ratio` (string, optional): The aspect ratio of the generated image. Supported values are `1:1`, `3:4`, `4:3`, `9:16`, and `16:9`. Defaults to `1:1`.
+  - `negative_prompt` (string, optional): A prompt to specify what you don't want in the image. Defaults to an empty string.
+  - `person_generation` (string, optional): Specifies how to handle person generation. Defaults to `allow_all`.
+  - `safety_filter_level` (string, optional): The safety filter level. Defaults to `block_few`.
+  - `add_watermark` (boolean, optional): Whether to add a watermark to the generated image. Defaults to `true`.
 
 ---
 
 ## Testing the API with `curl`
 
-#### Example: Generate an image with the `flash` model
+### Successful Requests
+
+#### Example 1: Generate a single image with the `imagen4` model
 
 ```bash
 curl -X POST http://127.0.0.1:5001/generate-image \
 -H "Content-Type: application/json" \
 -d '{
     "prompt": "A cinematic, wide-angle shot of a futuristic city at sunset",
-    "model": "flash"
+    "model": "imagen4"
 }'
 ```
 
-A successful request will return a JSON object with two fields:
-- `image_url`: A URL that points back to this API for serving the image directly to a browser.
-- `gcs_uri`: The permanent Google Cloud Storage URI for the image, useful for backend services.
+#### Example 2: Generate two images with the `imagen4-ultra` model and a 16:9 aspect ratio
 
+```bash
+curl -X POST http://127.0.0.1:5001/generate-image \
+-H "Content-Type: application/json" \
+-d '{
+    "prompt": "A photorealistic portrait of a golden retriever wearing a monocle",
+    "model": "imagen4-ultra",
+    "number_of_images": 2,
+    "aspect_ratio": "16:9"
+}'
+```
+
+### Error Responses
+
+#### Example 1: Invalid aspect ratio
+
+```bash
+curl -X POST http://127.0.0.1:5001/generate-image \
+-H "Content-Type: application/json" \
+-d '{
+    "prompt": "A test prompt",
+    "model": "imagen4",
+    "aspect_ratio": "2:1"
+}'
+```
+
+Response:
 ```json
 {
-  "image_url": "/images/some-unique-id.png",
-  "gcs_uri": "gs://your-bucket-name/generated-images/some-unique-id.png"
+  "error": "Invalid aspect ratio: 2:1. Supported ratios are: ['1:1', '3:4', '4:3', '9:16', '16:9']"
 }
 ```
 
-Your front-end application should use the `image_url` to display the image, for example:
+#### Example 2: Prompt too long
 
-```html
-<img src="http://127.0.0.1:5001/images/some-unique-id.png" />
+```bash
+curl -X POST http://127.0.0.1:5001/generate-image \
+-H "Content-Type: application/json" \
+-d '{
+    "prompt": "a very long prompt that exceeds the token limit...",
+    "model": "imagen4"
+}'
+```
+
+Response:
+```json
+{
+  "error": "Prompt is too long. Maximum token count is 480, but got 500."
+}
 ```
 
 ---

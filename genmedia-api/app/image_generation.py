@@ -65,34 +65,66 @@ def generate_image_flash(prompt: str, bucket_name: str):
             return image_filename, gcs_uri
     return None, None
 
-def generate_image_imagen(prompt: str, bucket_name: str):
+IMAGEN_MODELS = {
+    "imagen4": "imagen-4.0-generate-preview-06-06",
+    "imagen4-ultra": "imagen-4.0-ultra-generate-preview-06-06",
+    "imagen-fast": "imagen-4.0-fast-generate-preview-06-06",
+}
+
+SUPPORTED_ASPECT_RATIOS = ["1:1", "3:4", "4:3", "9:16", "16:9"]
+MAX_PROMPT_TOKENS = 480
+
+def generate_image_imagen(
+    prompt: str,
+    bucket_name: str,
+    model: str = "imagen4",
+    number_of_images: int = 1,
+    aspect_ratio: str = "1:1",
+    negative_prompt: str = "",
+    person_generation: str = "allow_all",
+    safety_filter_level: str = "block_few",
+    add_watermark: bool = True,
+):
     """Generates an image using the imagen model and uploads to GCS."""
+    if aspect_ratio not in SUPPORTED_ASPECT_RATIOS:
+        raise ValueError(f"Invalid aspect ratio: {aspect_ratio}. Supported ratios are: {SUPPORTED_ASPECT_RATIOS}")
+
     project_id = os.environ.get("PROJECT_ID")
     location = os.environ.get("LOCATION")
     client = genai.Client(vertexai=True, project=project_id, location=location)
 
+    token_count = client.models.count_tokens([prompt])
+    if token_count.total_tokens > MAX_PROMPT_TOKENS:
+        raise ValueError(f"Prompt is too long. Maximum token count is {MAX_PROMPT_TOKENS}, but got {token_count.total_tokens}.")
+
+    actual_model = IMAGEN_MODELS.get(model, "imagen-4.0-generate-preview-06-06")
+
     result = client.models.generate_images(
-        model="imagen-3.0-generate-002",
+        model=actual_model,
         prompt=prompt,
         config=dict(
-            number_of_images=1,
+            number_of_images=number_of_images,
             output_mime_type="image/jpeg",
-            person_generation="ALLOW_ADULT",
-            aspect_ratio="1:1",
+            person_generation=person_generation,
+            aspect_ratio=aspect_ratio,
+            add_watermark=add_watermark,
+            safety_filter_level=safety_filter_level,
         ),
     )
 
-    if result.generated_images and len(result.generated_images) == 1:
-        generated_image = result.generated_images[0]
-        image = Image.open(BytesIO(generated_image.image.image_bytes))
-        
-        # Use the /tmp directory for the local file
-        local_file_name = f"/tmp/{uuid.uuid4()}.jpg"
-        image.save(local_file_name)
-        
-        gcs_blob_name = f"generated-images/{os.path.basename(local_file_name)}"
-        image_filename, gcs_uri = upload_to_gcs(bucket_name, local_file_name, gcs_blob_name)
-        
-        os.remove(local_file_name) # Clean up local file
-        return image_filename, gcs_uri
-    return None, None
+    if result.generated_images:
+        results = []
+        for generated_image in result.generated_images:
+            image = Image.open(BytesIO(generated_image.image.image_bytes))
+            
+            # Use the /tmp directory for the local file
+            local_file_name = f"/tmp/{uuid.uuid4()}.jpg"
+            image.save(local_file_name)
+            
+            gcs_blob_name = f"generated-images/{os.path.basename(local_file_name)}"
+            image_filename, gcs_uri = upload_to_gcs(bucket_name, local_file_name, gcs_blob_name)
+            
+            os.remove(local_file_name) # Clean up local file
+            results.append((image_filename, gcs_uri))
+        return results
+    return []

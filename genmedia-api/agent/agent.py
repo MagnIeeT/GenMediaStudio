@@ -2,81 +2,81 @@ import os
 from google.adk.agents import LlmAgent
 from google.adk.tools.mcp_tool.mcp_toolset import MCPToolset, StdioConnectionParams
 
-project_id = os.getenv("PROJECT_ID")
+def create_agent():
+    # TODO Fix timeout issues
+    # Blocked by https://github.com/google/adk-python/issues/1086
 
-# TODO Fix timeout issues
-# Blocked by https://github.com/google/adk-python/issues/1086
-
-# MCP Client (STDIO)
-# assumes you've installed the MCP server on your path
-veo = MCPToolset(
-    connection_params=StdioConnectionParams(
-        server_params={
-            "command": "/Users/pauldatta/go/bin/mcp-veo-go",
-            "env": dict(os.environ, PROJECT_ID=project_id),
-        }
-    ),
-)
-
-chirp3 = MCPToolset(
-    connection_params=StdioConnectionParams(
-        server_params={
-            "command": "/Users/pauldatta/go/bin/mcp-chirp3-go",
-            "env": dict(os.environ, PROJECT_ID=project_id),
-        }
-    ),
-)
-
-imagen = MCPToolset(
-    connection_params=StdioConnectionParams(
-        server_params={
-            "command": "/Users/pauldatta/go/bin/mcp-imagen-go",
-            "env": dict(os.environ, PROJECT_ID=project_id),
-        }
+    # MCP Client (STDIO)
+    # assumes you've installed the MCP server on your path
+    veo = MCPToolset(
+        connection_params=StdioConnectionParams(
+            server_params={
+                "command": "/Users/pauldatta/go/bin/mcp-veo-go",
+                "env": dict(os.environ, PROJECT_ID=os.getenv("PROJECT_ID")),
+            }
+        ),
     )
-)
 
-lyria = MCPToolset(
-    connection_params=StdioConnectionParams(
-        server_params={
-            "command": "/Users/pauldatta/go/bin/mcp-lyria-go",
-            "env": dict(os.environ, PROJECT_ID=project_id),
-        }
+    chirp3 = MCPToolset(
+        connection_params=StdioConnectionParams(
+            server_params={
+                "command": "/Users/pauldatta/go/bin/mcp-chirp3-go",
+                "env": dict(os.environ, PROJECT_ID=os.getenv("PROJECT_ID")),
+            }
+        ),
     )
-)
-# MCP Client (SSE)
-# assumes you've started the MCP server separately
-# e.g. mcp-imagen-go --transport sse
-# from google.adk.tools.mcp_tool.mcp_toolset import SseServerParams
-# remote_imagen, _ = MCPToolset(
-#     connection_params=SseServerParams(url="http://localhost:8080/sse"),
-# )
 
-avtool = MCPToolset(
-    connection_params=StdioConnectionParams(
-        server_params={
-            "command": "/Users/pauldatta/go/bin/mcp-avtool-go",
-            "env": dict(os.environ, PROJECT_ID=project_id),
-        }
+    imagen = MCPToolset(
+        connection_params=StdioConnectionParams(
+            server_params={
+                "command": "/Users/pauldatta/go/bin/mcp-imagen-go",
+                "env": dict(os.environ, PROJECT_ID=os.getenv("PROJECT_ID")),
+            }
+        )
     )
-)
+
+    lyria = MCPToolset(
+        connection_params=StdioConnectionParams(
+            server_params={
+                "command": "/Users/pauldatta/go/bin/mcp-lyria-go",
+                "env": dict(os.environ, PROJECT_ID=os.getenv("PROJECT_ID")),
+            }
+        )
+    )
+    # MCP Client (SSE)
+    # assumes you've started the MCP server separately
+    # e.g. mcp-imagen-go --transport sse
+    # from google.adk.tools.mcp_tool.mcp_toolset import SseServerParams
+    # remote_imagen, _ = MCPToolset(
+    #     connection_params=SseServerParams(url="http://localhost:8080/sse"),
+    # )
+
+    avtool = MCPToolset(
+        connection_params=StdioConnectionParams(
+            server_params={
+                "command": "/Users/pauldatta/go/bin/mcp-avtool-go",
+                "env": dict(os.environ, PROJECT_ID=os.getenv("PROJECT_ID")),
+            }
+        )
+    )
 
 
-root_agent = LlmAgent(
-    model="gemini-2.5-flash",
-    name="genmedia_agent",
-    instruction="""You're a creative assistant that can help users with creating audio, images, and video via your generative media tools. You also have the ability to composit these using your available tools.
-        Feel free to be helpful in your suggestions, based on the information you know or can retrieve from your tools.
-        If you're asked to translate into other languages, please do.
-        """,
-    tools=[
-        imagen,
-        chirp3,
-        veo,
-        avtool,
-        lyria,
-    ],
-)
+    root_agent = LlmAgent(
+        model="gemini-2.5-flash",
+        name="genmedia_agent",
+        instruction="""You're a creative assistant that can help users with creating audio, images, and video via your generative media tools. You also have the ability to composit these using your available tools.
+            Feel free to be helpful in your suggestions, based on the information you know or can retrieve from your tools.
+            If you're asked to translate into other languages, please do.
+            """,
+        tools=[
+            imagen,
+            chirp3,
+            veo,
+            avtool,
+            lyria,
+        ],
+    )
+    return root_agent
 
 # This function will be called by the Flask app
 # It needs to align with how the LlmAgent expects to be invoked.
@@ -104,7 +104,8 @@ def invoke_agent(data: dict) -> dict:
     try:
         # For LlmAgent, the interaction is often via a chat history or direct prompt.
         # If root_agent.chat expects a string:
-        response_content = root_agent.chat(prompt=query) # Or agent.invoke(input=query)
+        agent = create_agent()
+        response_content = agent.chat(prompt=query) # Or agent.invoke(input=query)
         
         # The response from agent.chat() is usually a string or a message object.
         # We need to return a dictionary.

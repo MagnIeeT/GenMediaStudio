@@ -11,3 +11,6 @@ def pytest_configure(config):
         load_dotenv(dotenv_path=dotenv_path)
     else:
         print(f"Warning: .env file not found at {dotenv_path}")
+    # Set a default project ID for testing if not already set
+    if "PROJECT_ID" not in os.environ:
+        os.environ["PROJECT_ID"] = "test-project"

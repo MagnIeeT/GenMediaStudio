@@ -4,7 +4,7 @@ from flask import Flask, request, jsonify, send_file
 from io import BytesIO
 from google.cloud import storage
 from agent import invoke_agent
-from .image_generation import generate_image_flash, generate_image_imagen
+from .image_generation import generate_image_flash, generate_image_imagen, IMAGEN_MODELS
 
 def require_json(f):
     """A decorator to ensure the request contains JSON."""
@@ -60,20 +60,50 @@ def create_app():
         if not all([prompt, model, bucket_name]):
             return jsonify({"error": "Missing 'prompt', 'model', or GCS_BUCKET_NAME not set"}), 400
 
-        if model == 'flash':
-            image_filename, gcs_uri = generate_image_flash(prompt, bucket_name)
-        elif model == 'imagen':
-            image_filename, gcs_uri = generate_image_imagen(prompt, bucket_name)
-        else:
-            return jsonify({"error": "Invalid model specified. Use 'flash' or 'imagen'."}), 400
+        results = []
+        try:
+            if model == 'flash':
+                image_filename, gcs_uri = generate_image_flash(prompt, bucket_name)
+                if image_filename:
+                    results.append({
+                        "image_url": f"/images/{image_filename}",
+                        "gcs_uri": gcs_uri
+                    })
+            elif model in IMAGEN_MODELS:
+                number_of_images = data.get('number_of_images', 1)
+                aspect_ratio = data.get('aspect_ratio', '1:1')
+                negative_prompt = data.get('negative_prompt', '')
+                person_generation = data.get('person_generation', 'allow_all')
+                safety_filter_level = data.get('safety_filter_level', 'block_few')
+                add_watermark = data.get('add_watermark', True)
 
-        if image_filename:
-            # Return both the proxied URL and the GCS URI
-            image_url = f"/images/{image_filename}"
-            return jsonify({
-                "image_url": image_url,
-                "gcs_uri": gcs_uri
-            }), 200
+                image_data_list = generate_image_imagen(
+                    prompt=prompt,
+                    bucket_name=bucket_name,
+                    model=model,
+                    number_of_images=number_of_images,
+                    aspect_ratio=aspect_ratio,
+                    negative_prompt=negative_prompt,
+                    person_generation=person_generation,
+                    safety_filter_level=safety_filter_level,
+                    add_watermark=add_watermark
+                )
+                for image_filename, gcs_uri in image_data_list:
+                    results.append({
+                        "image_url": f"/images/{image_filename}",
+                        "gcs_uri": gcs_uri
+                    })
+            else:
+                valid_models = ['flash'] + list(IMAGEN_MODELS.keys())
+                return jsonify({"error": f"Invalid model specified. Use one of {valid_models}"}), 400
+        except ValueError as e:
+            return jsonify({"error": str(e)}), 400
+        except Exception as e:
+            app.logger.error(f"Error generating image: {str(e)}")
+            return jsonify({"error": "Failed to generate image"}), 500
+
+        if results:
+            return jsonify({"generated_images": results}), 200
         else:
             return jsonify({"error": "Failed to generate image"}), 500
 

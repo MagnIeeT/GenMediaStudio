@@ -29,8 +29,21 @@ export const { auth, handlers, signIn, signOut } = NextAuth({
         });
         return result.isAllowed;
       } catch (error) {
-        console.error("tRPC call failed during signIn:", error);
+        console.error("tRPC call failed during signIn callback:", error);
         return false;
+      }
+    },
+    session: async ({ session }) => {
+      if (!session.user?.email) return session;
+
+      try {
+        const metadata = await serverTrpc.user.getMetadata.query({
+          email: session.user.email,
+        });
+        return { ...session, metadata };
+      } catch (error) {
+        console.error("tRPC call failed during session callback:", error);
+        return session;
       }
     },
   },

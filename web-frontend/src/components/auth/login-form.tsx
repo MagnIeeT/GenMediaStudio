@@ -9,7 +9,7 @@ import {
 
 export default function LoginForm() {
   return (
-    <Card className="mx-auto max-w-sm">
+    <Card className="mx-auto max-w-sm w-full">
       <CardHeader>
         <CardTitle className="text-center text-2xl">Welcome!</CardTitle>
         <CardDescription className="text-center">

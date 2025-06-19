@@ -7,10 +7,10 @@ import { useSearchParams } from "next/navigation";
 
 export default function LoginBtnClient() {
   const params = useSearchParams();
-  const callbackUrl = params.get("callbackUrl");
-  const signInOptions: SignInOptions | undefined = callbackUrl
-    ? { callbackUrl }
-    : undefined;
+  const redirectTo = params.get("callbackUrl");
+  const signInOptions: SignInOptions = redirectTo
+    ? { redirectTo }
+    : { redirectTo: "/home" };
 
   return (
     <Button

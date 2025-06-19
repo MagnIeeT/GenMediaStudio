@@ -1,7 +1,4 @@
-import { AppSidebar } from "@/components/app-sidebar";
-import { Header } from "@/components/header";
 import Provider from "@/components/provider";
-import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { auth } from "@/lib/auth";
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
@@ -27,17 +24,7 @@ export default async function RootLayout({
   return (
     <html lang="en">
       <body className={`${inter.variable} antialiased dark`}>
-        <Provider session={session}>
-          <SidebarProvider>
-            <AppSidebar session={session} />
-            <SidebarInset>
-              <Header />
-              <div className="container flex flex-col gap-6 px-6 py-8 sm:px-10 lg:px-12">
-                {children}
-              </div>
-            </SidebarInset>
-          </SidebarProvider>
-        </Provider>
+        <Provider session={session}>{children}</Provider>
       </body>
     </html>
   );

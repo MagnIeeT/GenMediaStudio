@@ -18,7 +18,7 @@ The API will be available at `http://127.0.0.1:5001`.
 
 ### Generate an Image
 
-This endpoint generates an image based on a text prompt using either the `flash` or `imagen` model.
+This endpoint generates an image based on a text prompt using the Imagen models.
 
 - **URL**: `/generate-image`
 - **Method**: `POST`
@@ -27,42 +27,119 @@ This endpoint generates an image based on a text prompt using either the `flash`
   ```json
   {
     "prompt": "Your text prompt for the image",
-    "model": "flash"
+    "model": "imagen4",
+    "number_of_images": 1,
+    "aspect_ratio": "1:1",
+    "negative_prompt": "",
+    "person_generation": "allow_adult",
+    "safety_filter_level": "block_medium_and_above",
+    "add_watermark": true,
+    "output_mime_type": "image/png",
+    "seed": null
   }
   ```
-  - `prompt` (string, required): The description of the image you want to generate.
-  - `model` (string, required): The model to use. Can be either `flash` or `imagen`.
+  - `prompt` (string, required): The description of the image you want to generate. The maximum prompt length is 480 tokens.
+  - `model` (string, required): The model to use. Can be `imagen4`, `imagen4-ultra`, or `imagen-fast`.
+  - `number_of_images` (integer, optional): The number of images to generate. Defaults to 1. The maximum number of images per request is 4.
+  - `aspect_ratio` (string, optional): The aspect ratio of the generated image. Supported values are `1:1`, `3:4`, `4:3`, `9:16`, and `16:9`. Defaults to `1:1`.
+  - `negative_prompt` (string, optional): A prompt to specify what you don't want in the image. Defaults to an empty string.
+  - `person_generation` (string, optional): Specifies how to handle person generation. Supported values are `dont_allow`, `allow_adult`, `allow_all`. Defaults to `allow_adult`.
+  - `safety_filter_level` (string, optional): The safety filter level. Supported values are `block_low_and_above`, `block_medium_and_above`, `block_only_high`, `block_none`. Defaults to `block_medium_and_above`.
+  - `add_watermark` (boolean, optional): Whether to add a watermark to the generated image. Defaults to `true`.
+  - `output_mime_type` (string, optional): The output MIME type of the generated image. Supported values are `image/png` and `image/jpeg`. Defaults to `image/png`.
+  - `seed` (integer, optional): The random seed for image generation. This isn't available when `add_watermark` is set to `true`.
+
+---
+
+## Available Models
+
+The following models are available for image generation:
+
+- **`imagen4`**: The base Imagen 4 model, offering a balance of quality and performance.
+- **`imagen4-ultra`**: The highest quality Imagen 4 model, ideal for detailed and photorealistic images.
+- **`imagen-fast`**: A faster version of the Imagen 4 model, optimized for speed.
+
+For more information on the Imagen models, please refer to the [official documentation](https://cloud.google.com/vertex-ai/generative-ai/docs/models/imagen/4-0-generate-preview-06-06) and the [API reference](https://cloud.google.com/vertex-ai/generative-ai/docs/model-reference/imagen-api#python_1).
 
 ---
 
 ## Testing the API with `curl`
 
-#### Example: Generate an image with the `flash` model
+### Successful Requests
+
+#### Example 1: Generate a single image with the `imagen4` model (default settings)
 
 ```bash
 curl -X POST http://127.0.0.1:5001/generate-image \
 -H "Content-Type: application/json" \
 -d '{
     "prompt": "A cinematic, wide-angle shot of a futuristic city at sunset",
-    "model": "flash"
+    "model": "imagen4"
 }'
 ```
 
-A successful request will return a JSON object with two fields:
-- `image_url`: A URL that points back to this API for serving the image directly to a browser.
-- `gcs_uri`: The permanent Google Cloud Storage URI for the image, useful for backend services.
+#### Example 2: Generate two images with the `imagen-fast` model and a 16:9 aspect ratio
 
+```bash
+curl -X POST http://127.0.0.1:5001/generate-image \
+-H "Content-Type: application/json" \
+-d '{
+    "prompt": "A photorealistic portrait of a golden retriever wearing a monocle",
+    "model": "imagen-fast",
+    "number_of_images": 2,
+    "aspect_ratio": "16:9"
+}'
+```
+
+#### Example 3: Generate an image with the `imagen4-ultra` model and a negative prompt
+
+```bash
+curl -X POST http://127.0.0.1:5001/generate-image \
+-H "Content-Type: application/json" \
+-d '{
+    "prompt": "A logo for a new coffee shop called \"The Daily Grind\"",
+    "model": "imagen4-ultra",
+    "negative_prompt": "no text"
+}'
+```
+
+### Error Responses
+
+#### Example 1: Invalid aspect ratio
+
+```bash
+curl -X POST http://127.0.0.1:5001/generate-image \
+-H "Content-Type: application/json" \
+-d '{
+    "prompt": "A test prompt",
+    "model": "imagen4",
+    "aspect_ratio": "2:1"
+}'
+```
+
+Response:
 ```json
 {
-  "image_url": "/images/some-unique-id.png",
-  "gcs_uri": "gs://your-bucket-name/generated-images/some-unique-id.png"
+  "error": "Invalid aspect ratio: 2:1. Supported ratios are: ['1:1', '3:4', '4:3', '9:16', '16:9']"
 }
 ```
 
-Your front-end application should use the `image_url` to display the image, for example:
+#### Example 2: Prompt too long
 
-```html
-<img src="http://127.0.0.1:5001/images/some-unique-id.png" />
+```bash
+curl -X POST http://127.0.0.1:5001/generate-image \
+-H "Content-Type: application/json" \
+-d '{
+    "prompt": "a very long prompt that exceeds the token limit...",
+    "model": "imagen4"
+}'
+```
+
+Response:
+```json
+{
+  "error": "Prompt is too long. Maximum token count is 480, but got 500."
+}
 ```
 
 ---

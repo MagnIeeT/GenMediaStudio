@@ -34,12 +34,13 @@ This endpoint generates an image based on a text prompt using the Imagen models.
     "person_generation": "allow_adult",
     "safety_filter_level": "block_medium_and_above",
     "add_watermark": true,
-    "output_mime_type": "image/png"
+    "output_mime_type": "image/png",
+    "seed": null
   }
   ```
   - `prompt` (string, required): The description of the image you want to generate. The maximum prompt length is 480 tokens.
   - `model` (string, required): The model to use. Can be `imagen4`, `imagen4-ultra`, or `imagen-fast`.
-  - `number_of_images` (integer, optional): The number of images to generate. Defaults to 1.
+  - `number_of_images` (integer, optional): The number of images to generate. Defaults to 1. The maximum number of images per request is 4.
   - `aspect_ratio` (string, optional): The aspect ratio of the generated image. Supported values are `1:1`, `3:4`, `4:3`, `9:16`, and `16:9`. Defaults to `1:1`.
   - `negative_prompt` (string, optional): A prompt to specify what you don't want in the image. Defaults to an empty string.
   - `person_generation` (string, optional): Specifies how to handle person generation. Supported values are `dont_allow`, `allow_adult`, `allow_all`. Defaults to `allow_adult`.
@@ -77,27 +78,27 @@ curl -X POST http://127.0.0.1:5001/generate-image \
 }'
 ```
 
-#### Example 2: Generate two images with the `imagen4-ultra` model and a 16:9 aspect ratio
+#### Example 2: Generate two images with the `imagen-fast` model and a 16:9 aspect ratio
 
 ```bash
 curl -X POST http://127.0.0.1:5001/generate-image \
 -H "Content-Type: application/json" \
 -d '{
     "prompt": "A photorealistic portrait of a golden retriever wearing a monocle",
-    "model": "imagen4-ultra",
+    "model": "imagen-fast",
     "number_of_images": 2,
     "aspect_ratio": "16:9"
 }'
 ```
 
-#### Example 3: Generate a fast image with the `imagen-fast` model and a negative prompt
+#### Example 3: Generate an image with the `imagen4-ultra` model and a negative prompt
 
 ```bash
 curl -X POST http://127.0.0.1:5001/generate-image \
 -H "Content-Type: application/json" \
 -d '{
     "prompt": "A logo for a new coffee shop called \"The Daily Grind\"",
-    "model": "imagen-fast",
+    "model": "imagen4-ultra",
     "negative_prompt": "no text"
 }'
 ```

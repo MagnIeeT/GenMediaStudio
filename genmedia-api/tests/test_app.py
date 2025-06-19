@@ -241,3 +241,20 @@ def test_generate_image_invalid_mime_type(mock_genai_client, client):
     # Assert
     assert response.status_code == 400
     assert 'Invalid output_mime_type' in response.json['error']
+
+@patch('app.image_generation.genai.Client', autospec=True)
+def test_generate_image_too_many_images(mock_genai_client, client):
+    # Arrange
+    mock_client_instance = mock_genai_client.return_value
+    mock_client_instance.models.count_tokens.return_value = MagicMock(total_tokens=10)
+
+    # Act
+    response = client.post('/generate-image', json={
+        'prompt': 'an apple',
+        'model': 'imagen4',
+        'number_of_images': 5
+    })
+
+    # Assert
+    assert response.status_code == 400
+    assert "Number of images cannot exceed 4." in response.json['error']

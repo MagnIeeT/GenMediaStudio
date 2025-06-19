@@ -111,5 +111,9 @@ class TestImageGeneration(unittest.TestCase):
         with self.assertRaises(VertexAIError):
             generate_image_imagen('a test prompt', 'a-bucket')
 
+    def test_generate_image_imagen_too_many_images(self):
+        with self.assertRaises(ValueError):
+            generate_image_imagen('a test prompt', 'a-bucket', number_of_images=5)
+
 if __name__ == '__main__':
     unittest.main()

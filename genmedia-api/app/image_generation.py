@@ -85,6 +85,7 @@ MAX_PROMPT_TOKENS = 480
 SUPPORTED_SAFETY_FILTER_LEVELS = ["block_low_and_above", "block_medium_and_above", "block_only_high", "block_none"]
 SUPPORTED_PERSON_GENERATION = ["dont_allow", "allow_adult", "allow_all"]
 SUPPORTED_MIME_TYPES = ["image/png", "image/jpeg"]
+MAX_IMAGES_PER_REQUEST = 4
 
 def generate_image_imagen(
     prompt: str,
@@ -100,6 +101,8 @@ def generate_image_imagen(
     seed: int = None,
 ):
     """Generates an image using the imagen model and uploads to GCS."""
+    if number_of_images > MAX_IMAGES_PER_REQUEST:
+        raise ValueError(f"Number of images cannot exceed {MAX_IMAGES_PER_REQUEST}.")
     if seed is not None and add_watermark:
         raise ValueError("The 'seed' parameter cannot be used when 'add_watermark' is set to true.")
     if aspect_ratio not in SUPPORTED_ASPECT_RATIOS:

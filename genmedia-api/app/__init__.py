@@ -99,7 +99,7 @@ def create_app():
                         "gcs_uri": gcs_uri
                     })
             else:
-                valid_models = ['flash'] + list(IMAGEN_MODELS.keys())
+                valid_models = list(IMAGEN_MODELS.keys())
                 return jsonify({"error": f"Invalid model specified. Use one of {valid_models}"}), 400
         except ValueError as e:
             return jsonify({"error": str(e)}), 400

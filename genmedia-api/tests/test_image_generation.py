@@ -59,7 +59,7 @@ class TestImageGeneration(unittest.TestCase):
         mock_client_instance.models.generate_images.return_value = mock_result
         mock_client_instance.models.count_tokens.return_value = MagicMock(total_tokens=10)
         
-        mock_upload_gcs.return_value = ("test_image.jpg", "gs://a-bucket/generated-images/test_image.jpg")
+        mock_upload_gcs.return_value = ("test_image.png", "gs://a-bucket/generated-images/test_image.png")
 
         # Act
         results = generate_image_imagen(
@@ -70,13 +70,13 @@ class TestImageGeneration(unittest.TestCase):
             aspect_ratio='16:9',
             person_generation='allow_adult',
             add_watermark=False,
-            safety_filter_level='block_most'
+            safety_filter_level='block_none'
         )
 
         # Assert
         self.assertEqual(len(results), 1)
-        self.assertEqual(results[0][0], "test_image.jpg")
-        self.assertEqual(results[0][1], "gs://a-bucket/generated-images/test_image.jpg")
+        self.assertEqual(results[0][0], "test_image.png")
+        self.assertEqual(results[0][1], "gs://a-bucket/generated-images/test_image.png")
         mock_client_instance.models.generate_images.assert_called_with(
             model=IMAGEN_MODELS['imagen4-ultra'],
             prompt='a test prompt',
@@ -160,8 +160,8 @@ class TestImageGeneration(unittest.TestCase):
         mock_client_instance.models.count_tokens.return_value = MagicMock(total_tokens=10)
         
         mock_upload_gcs.side_effect = [
-            ("test_image_1.jpg", "gs://a-bucket/generated-images/test_image_1.jpg"),
-            ("test_image_2.jpg", "gs://a-bucket/generated-images/test_image_2.jpg")
+            ("test_image_1.png", "gs://a-bucket/generated-images/test_image_1.png"),
+            ("test_image_2.png", "gs://a-bucket/generated-images/test_image_2.png")
         ]
 
         # Act
@@ -169,8 +169,8 @@ class TestImageGeneration(unittest.TestCase):
 
         # Assert
         self.assertEqual(len(results), 2)
-        self.assertEqual(results[0][0], "test_image_1.jpg")
-        self.assertEqual(results[1][0], "test_image_2.jpg")
+        self.assertEqual(results[0][0], "test_image_1.png")
+        self.assertEqual(results[1][0], "test_image_2.png")
         self.assertEqual(mock_upload_gcs.call_count, 2)
         self.assertEqual(mock_remove.call_count, 2)
 
@@ -185,6 +185,18 @@ class TestImageGeneration(unittest.TestCase):
 
         with self.assertRaises(ValueError):
             generate_image_imagen('a very long prompt', 'a-bucket')
+
+    def test_generate_image_imagen_invalid_safety_filter(self):
+        with self.assertRaises(ValueError):
+            generate_image_imagen('a test prompt', 'a-bucket', safety_filter_level='invalid_filter')
+
+    def test_generate_image_imagen_invalid_person_generation(self):
+        with self.assertRaises(ValueError):
+            generate_image_imagen('a test prompt', 'a-bucket', person_generation='invalid_person_generation')
+
+    def test_generate_image_imagen_invalid_mime_type(self):
+        with self.assertRaises(ValueError):
+            generate_image_imagen('a test prompt', 'a-bucket', output_mime_type='invalid_mime_type')
 
 if __name__ == '__main__':
     unittest.main()

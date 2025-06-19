@@ -35,7 +35,7 @@ def test_generate_image_flash_endpoint(mock_generate_flash, client):
 @patch('app.generate_image_imagen', autospec=True)
 def test_generate_image_imagen_endpoint(mock_generate_imagen, client):
     # Arrange
-    mock_generate_imagen.return_value = [("test_imagen_image.jpg", "gs://test-bucket/generated-images/test_imagen_image.jpg")]
+    mock_generate_imagen.return_value = [("test_imagen_image.png", "gs://test-bucket/generated-images/test_imagen_image.png")]
     
     # Act
     response = client.post('/generate-image', json={
@@ -50,8 +50,8 @@ def test_generate_image_imagen_endpoint(mock_generate_imagen, client):
     assert response.json == {
         'generated_images': [
             {
-                'image_url': '/images/test_imagen_image.jpg',
-                'gcs_uri': 'gs://test-bucket/generated-images/test_imagen_image.jpg'
+                'image_url': '/images/test_imagen_image.png',
+                'gcs_uri': 'gs://test-bucket/generated-images/test_imagen_image.png'
             }
         ]
     }
@@ -62,9 +62,10 @@ def test_generate_image_imagen_endpoint(mock_generate_imagen, client):
         number_of_images=1,
         aspect_ratio='1:1',
         negative_prompt='',
-        person_generation='allow_all',
-        safety_filter_level='block_few',
-        add_watermark=True
+        person_generation='allow_adult',
+        safety_filter_level='block_none',
+        add_watermark=True,
+        output_mime_type='image/png'
     )
 
 def test_generate_image_missing_params(client):

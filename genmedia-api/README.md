@@ -31,9 +31,10 @@ This endpoint generates an image based on a text prompt using either the `flash`
     "number_of_images": 1,
     "aspect_ratio": "1:1",
     "negative_prompt": "",
-    "person_generation": "allow_all",
-    "safety_filter_level": "block_few",
-    "add_watermark": true
+    "person_generation": "allow_adult",
+    "safety_filter_level": "block_none",
+    "add_watermark": true,
+    "output_mime_type": "image/png"
   }
   ```
   - `prompt` (string, required): The description of the image you want to generate. The maximum prompt length is 480 tokens.
@@ -41,9 +42,10 @@ This endpoint generates an image based on a text prompt using either the `flash`
   - `number_of_images` (integer, optional): The number of images to generate. Defaults to 1.
   - `aspect_ratio` (string, optional): The aspect ratio of the generated image. Supported values are `1:1`, `3:4`, `4:3`, `9:16`, and `16:9`. Defaults to `1:1`.
   - `negative_prompt` (string, optional): A prompt to specify what you don't want in the image. Defaults to an empty string.
-  - `person_generation` (string, optional): Specifies how to handle person generation. Defaults to `allow_all`.
-  - `safety_filter_level` (string, optional): The safety filter level. Defaults to `block_few`.
+  - `person_generation` (string, optional): Specifies how to handle person generation. Supported values are `dont_allow`, `allow_adult`, `allow_all`. Defaults to `allow_adult`.
+  - `safety_filter_level` (string, optional): The safety filter level. Supported values are `block_low_and_above`, `block_medium_and_above`, `block_only_high`, `block_none`. Defaults to `block_none`.
   - `add_watermark` (boolean, optional): Whether to add a watermark to the generated image. Defaults to `true`.
+  - `output_mime_type` (string, optional): The output MIME type of the generated image. Supported values are `image/png` and `image/jpeg`. Defaults to `image/png`.
 
 ---
 

@@ -73,6 +73,9 @@ IMAGEN_MODELS = {
 
 SUPPORTED_ASPECT_RATIOS = ["1:1", "3:4", "4:3", "9:16", "16:9"]
 MAX_PROMPT_TOKENS = 480
+SUPPORTED_SAFETY_FILTER_LEVELS = ["block_low_and_above", "block_medium_and_above", "block_only_high", "block_none"]
+SUPPORTED_PERSON_GENERATION = ["dont_allow", "allow_adult", "allow_all"]
+SUPPORTED_MIME_TYPES = ["image/png", "image/jpeg"]
 
 def generate_image_imagen(
     prompt: str,
@@ -81,13 +84,20 @@ def generate_image_imagen(
     number_of_images: int = 1,
     aspect_ratio: str = "1:1",
     negative_prompt: str = "",
-    person_generation: str = "allow_all",
-    safety_filter_level: str = "block_few",
+    person_generation: str = "allow_adult",
+    safety_filter_level: str = "block_none",
     add_watermark: bool = True,
+    output_mime_type: str = "image/png",
 ):
     """Generates an image using the imagen model and uploads to GCS."""
     if aspect_ratio not in SUPPORTED_ASPECT_RATIOS:
         raise ValueError(f"Invalid aspect ratio: {aspect_ratio}. Supported ratios are: {SUPPORTED_ASPECT_RATIOS}")
+    if safety_filter_level not in SUPPORTED_SAFETY_FILTER_LEVELS:
+        raise ValueError(f"Invalid safety_filter_level: {safety_filter_level}. Supported values are: {SUPPORTED_SAFETY_FILTER_LEVELS}")
+    if person_generation not in SUPPORTED_PERSON_GENERATION:
+        raise ValueError(f"Invalid person_generation: {person_generation}. Supported values are: {SUPPORTED_PERSON_GENERATION}")
+    if output_mime_type not in SUPPORTED_MIME_TYPES:
+        raise ValueError(f"Invalid output_mime_type: {output_mime_type}. Supported values are: {SUPPORTED_MIME_TYPES}")
 
     project_id = os.environ.get("PROJECT_ID")
     location = os.environ.get("LOCATION")
@@ -111,11 +121,12 @@ def generate_image_imagen(
         prompt=prompt,
         config=dict(
             number_of_images=number_of_images,
-            output_mime_type="image/jpeg",
+            output_mime_type=output_mime_type,
             person_generation=person_generation,
             aspect_ratio=aspect_ratio,
             add_watermark=add_watermark,
             safety_filter_level=safety_filter_level,
+            negative_prompt=negative_prompt,
         ),
     )
 
@@ -124,8 +135,9 @@ def generate_image_imagen(
         for generated_image in result.generated_images:
             image = Image.open(BytesIO(generated_image.image.image_bytes))
             
+            file_extension = mimetypes.guess_extension(output_mime_type) or ".png"
             # Use the /tmp directory for the local file
-            local_file_name = f"/tmp/{uuid.uuid4()}.jpg"
+            local_file_name = f"/tmp/{uuid.uuid4()}{file_extension}"
             image.save(local_file_name)
             
             gcs_blob_name = f"generated-images/{os.path.basename(local_file_name)}"

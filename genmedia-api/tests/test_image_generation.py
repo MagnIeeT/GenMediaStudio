@@ -69,6 +69,7 @@ class TestImageGeneration(unittest.TestCase):
             person_generation='allow_adult',
             add_watermark=False,
             safety_filter_level="block_medium_and_above",
+            seed=12345
         )
 
         # Assert
@@ -84,6 +85,10 @@ class TestImageGeneration(unittest.TestCase):
         mock_image_instance.save.assert_called_once()
         mock_upload_gcs.assert_called_once()
         mock_remove.assert_called_once()
+
+    def test_generate_image_imagen_seed_with_watermark(self):
+        with self.assertRaises(ValueError):
+            generate_image_imagen('a test prompt', 'a-bucket', seed=12345, add_watermark=True)
 
     @patch('app.image_generation.genai.Client', autospec=True)
     def test_generate_image_imagen_api_error(self, mock_genai_client):

@@ -46,6 +46,7 @@ This endpoint generates an image based on a text prompt using the Imagen models.
   - `safety_filter_level` (string, optional): The safety filter level. Supported values are `block_low_and_above`, `block_medium_and_above`, `block_only_high`, `block_none`. Defaults to `block_medium_and_above`.
   - `add_watermark` (boolean, optional): Whether to add a watermark to the generated image. Defaults to `true`.
   - `output_mime_type` (string, optional): The output MIME type of the generated image. Supported values are `image/png` and `image/jpeg`. Defaults to `image/png`.
+  - `seed` (integer, optional): The random seed for image generation. This isn't available when `add_watermark` is set to `true`.
 
 ---
 

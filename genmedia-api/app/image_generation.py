@@ -97,7 +97,11 @@ def generate_image_imagen(
     safety_filter_level: str = "block_medium_and_above",
     add_watermark: bool = True,
     output_mime_type: str = "image/png",
+    seed: int = None,
 ):
+    """Generates an image using the imagen model and uploads to GCS."""
+    if seed is not None and add_watermark:
+        raise ValueError("The 'seed' parameter cannot be used when 'add_watermark' is set to true.")
     """Generates an image using the imagen model and uploads to GCS."""
     if aspect_ratio not in SUPPORTED_ASPECT_RATIOS:
         raise ValueError(f"Invalid aspect ratio: {aspect_ratio}. Supported ratios are: {SUPPORTED_ASPECT_RATIOS}")

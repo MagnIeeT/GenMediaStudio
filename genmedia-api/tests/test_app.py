@@ -48,7 +48,8 @@ def test_generate_image_imagen_endpoint(mock_generate_imagen, client):
         'person_generation': 'dont_allow',
         'safety_filter_level': 'block_only_high',
         'add_watermark': False,
-        'output_mime_type': 'image/jpeg'
+        'output_mime_type': 'image/jpeg',
+        'seed': 12345
     })
     
     # Assert
@@ -69,10 +70,28 @@ def test_generate_image_imagen_endpoint(mock_generate_imagen, client):
         aspect_ratio='1:1',
         negative_prompt='no worms',
         person_generation='dont_allow',
-        safety_filter_level='block_medium_and_above',
+        safety_filter_level='block_only_high',
         add_watermark=False,
-        output_mime_type='image/jpeg'
+        output_mime_type='image/jpeg',
+        seed=12345
     )
+
+@patch('app.generate_image_imagen', autospec=True)
+def test_generate_image_seed_with_watermark(mock_generate_imagen, client):
+    # Arrange
+    mock_generate_imagen.side_effect = ValueError("The 'seed' parameter cannot be used when 'add_watermark' is set to true.")
+
+    # Act
+    response = client.post('/generate-image', json={
+        'prompt': 'an apple',
+        'model': 'imagen4',
+        'seed': 12345,
+        'add_watermark': True
+    })
+
+    # Assert
+    assert response.status_code == 400
+    assert "The 'seed' parameter cannot be used when 'add_watermark' is set to true." in response.json['error']
 
 @patch('app.generate_image_imagen', autospec=True)
 def test_generate_image_vertex_api_error(mock_generate_imagen, client):

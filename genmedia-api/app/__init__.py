@@ -78,6 +78,7 @@ def create_app():
                 safety_filter_level = data.get('safety_filter_level', 'block_medium_and_above')
                 add_watermark = data.get('add_watermark', True)
                 output_mime_type = data.get('output_mime_type', 'image/png')
+                seed = data.get('seed')
 
                 image_data_list = generate_image_imagen(
                     prompt=prompt,
@@ -89,7 +90,8 @@ def create_app():
                     person_generation=person_generation,
                     safety_filter_level=safety_filter_level,
                     add_watermark=add_watermark,
-                    output_mime_type=output_mime_type
+                    output_mime_type=output_mime_type,
+                    seed=seed
                 )
                 for image_filename, gcs_uri in image_data_list:
                     results.append({

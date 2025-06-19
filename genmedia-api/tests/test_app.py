@@ -12,7 +12,7 @@ def client():
     with app.test_client() as client:
         yield client
 
-@patch('app.generate_image_flash')
+@patch('app.generate_image_flash', autospec=True)
 def test_generate_image_flash_endpoint(mock_generate_flash, client):
     # Arrange
     mock_generate_flash.return_value = ("test_flash_image.png", "gs://test-bucket/generated-images/test_flash_image.png")
@@ -32,7 +32,7 @@ def test_generate_image_flash_endpoint(mock_generate_flash, client):
     }
     mock_generate_flash.assert_called_once_with('an apple', 'test-bucket')
 
-@patch('app.generate_image_imagen')
+@patch('app.generate_image_imagen', autospec=True)
 def test_generate_image_imagen_endpoint(mock_generate_imagen, client):
     # Arrange
     mock_generate_imagen.return_value = [("test_imagen_image.jpg", "gs://test-bucket/generated-images/test_imagen_image.jpg")]
@@ -75,7 +75,7 @@ def test_generate_image_missing_params(client):
     assert response.status_code == 400
     assert 'error' in response.json
 
-@patch('app.image_generation.genai.Client')
+@patch('app.image_generation.genai.Client', autospec=True)
 def test_generate_image_invalid_aspect_ratio(mock_genai_client, client):
     # Arrange
     mock_client_instance = mock_genai_client.return_value
@@ -92,7 +92,7 @@ def test_generate_image_invalid_aspect_ratio(mock_genai_client, client):
     assert response.status_code == 400
     assert 'Invalid aspect ratio' in response.json['error']
 
-@patch('app.image_generation.genai.Client')
+@patch('app.image_generation.genai.Client', autospec=True)
 def test_generate_image_prompt_too_long(mock_genai_client, client):
     # Arrange
     mock_client_instance = mock_genai_client.return_value
@@ -116,7 +116,7 @@ def test_generate_image_invalid_model(client):
     assert response.status_code == 400
     assert 'Invalid model' in response.json['error']
 
-@patch('app.generate_image_imagen')
+@patch('app.generate_image_imagen', autospec=True)
 def test_generate_image_generation_fails(mock_generate_imagen, client):
     # Arrange
     mock_generate_imagen.return_value = []
@@ -128,7 +128,7 @@ def test_generate_image_generation_fails(mock_generate_imagen, client):
     assert response.status_code == 500
     assert 'Failed to generate image' in response.json['error']
 
-@patch('google.cloud.storage.Client')
+@patch('google.cloud.storage.Client', autospec=True)
 def test_get_image_not_found(mock_storage_client, client):
     # Arrange
     mock_blob = MagicMock()

@@ -4,11 +4,11 @@ from app.image_generation import generate_image_flash, generate_image_imagen, IM
 
 class TestImageGeneration(unittest.TestCase):
 
-    @patch('app.image_generation.genai.Client')
-    @patch('app.image_generation.upload_to_gcs')
-    @patch('app.image_generation.save_binary_file')
     @patch('app.image_generation.os.remove')
-    def test_generate_image_flash_success(self, mock_remove, mock_save, mock_upload_gcs, mock_genai_client):
+    @patch('app.image_generation.save_binary_file')
+    @patch('app.image_generation.upload_to_gcs')
+    @patch('app.image_generation.genai.Client', autospec=True)
+    def test_generate_image_flash_success(self, mock_genai_client, mock_upload_gcs, mock_save, mock_remove):
         # Arrange
         mock_chunk = MagicMock()
         mock_chunk.candidates[0].content.parts[0].inline_data.data = b'test_image_data'
@@ -29,7 +29,7 @@ class TestImageGeneration(unittest.TestCase):
         mock_upload_gcs.assert_called_once()
         mock_remove.assert_called_once()
 
-    @patch('app.image_generation.genai.Client')
+    @patch('app.image_generation.genai.Client', autospec=True)
     def test_generate_image_flash_no_image(self, mock_genai_client):
         # Arrange
         mock_client_instance = mock_genai_client.return_value
@@ -42,11 +42,11 @@ class TestImageGeneration(unittest.TestCase):
         self.assertIsNone(result[0])
         self.assertIsNone(result[1])
 
-    @patch('app.image_generation.genai.Client')
-    @patch('app.image_generation.upload_to_gcs')
-    @patch('app.image_generation.Image.open')
     @patch('app.image_generation.os.remove')
-    def test_generate_image_imagen_success(self, mock_remove, mock_image_open, mock_upload_gcs, mock_genai_client):
+    @patch('app.image_generation.Image.open')
+    @patch('app.image_generation.upload_to_gcs')
+    @patch('app.image_generation.genai.Client', autospec=True)
+    def test_generate_image_imagen_success(self, mock_genai_client, mock_upload_gcs, mock_image_open, mock_remove):
         # Arrange
         mock_image_instance = MagicMock()
         mock_image_open.return_value = mock_image_instance
@@ -87,7 +87,7 @@ class TestImageGeneration(unittest.TestCase):
         mock_upload_gcs.assert_called_once()
         mock_remove.assert_called_once()
 
-    @patch('app.image_generation.genai.Client')
+    @patch('app.image_generation.genai.Client', autospec=True)
     def test_generate_image_imagen_no_image(self, mock_genai_client):
         # Arrange
         mock_result = MagicMock()
@@ -103,7 +103,7 @@ class TestImageGeneration(unittest.TestCase):
         # Assert
         self.assertEqual(len(results), 0)
 
-    @patch('app.image_generation.genai.Client')
+    @patch('app.image_generation.genai.Client', autospec=True)
     def test_generate_image_imagen_default_model(self, mock_genai_client):
         # Arrange
         mock_result = MagicMock()
@@ -122,7 +122,7 @@ class TestImageGeneration(unittest.TestCase):
             config=unittest.mock.ANY
         )
 
-    @patch('app.image_generation.genai.Client')
+    @patch('app.image_generation.genai.Client', autospec=True)
     def test_generate_image_imagen_invalid_model(self, mock_genai_client):
         # Arrange
         mock_result = MagicMock()
@@ -141,11 +141,11 @@ class TestImageGeneration(unittest.TestCase):
             config=unittest.mock.ANY
         )
 
-    @patch('app.image_generation.genai.Client')
-    @patch('app.image_generation.upload_to_gcs')
-    @patch('app.image_generation.Image.open')
     @patch('app.image_generation.os.remove')
-    def test_generate_image_imagen_multiple_images(self, mock_remove, mock_image_open, mock_upload_gcs, mock_genai_client):
+    @patch('app.image_generation.Image.open')
+    @patch('app.image_generation.upload_to_gcs')
+    @patch('app.image_generation.genai.Client', autospec=True)
+    def test_generate_image_imagen_multiple_images(self, mock_genai_client, mock_upload_gcs, mock_image_open, mock_remove):
         # Arrange
         mock_image_instance = MagicMock()
         mock_image_open.return_value = mock_image_instance
@@ -178,7 +178,7 @@ class TestImageGeneration(unittest.TestCase):
         with self.assertRaises(ValueError):
             generate_image_imagen('a test prompt', 'a-bucket', aspect_ratio='2:1')
 
-    @patch('app.image_generation.genai.Client')
+    @patch('app.image_generation.genai.Client', autospec=True)
     def test_generate_image_imagen_prompt_too_long(self, mock_genai_client):
         mock_client_instance = mock_genai_client.return_value
         mock_client_instance.models.count_tokens.return_value = MagicMock(total_tokens=500)

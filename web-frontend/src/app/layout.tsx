@@ -17,14 +17,20 @@ export const metadata: Metadata = {
 
 export default async function RootLayout({
   children,
+  modal,
 }: Readonly<{
   children: React.ReactNode;
+  modal: React.ReactNode;
 }>) {
   const session = await auth();
   return (
     <html lang="en">
       <body className={`${inter.variable} antialiased dark`}>
-        <Provider session={session}>{children}</Provider>
+        <Provider session={session}>
+          {children}
+          {modal}
+          <div id="modal-root" />
+        </Provider>
       </body>
     </html>
   );

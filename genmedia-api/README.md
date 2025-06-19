@@ -170,8 +170,22 @@ The API returns two URLs to provide flexibility for different use cases.
 ---
 ## Running Tests
 
-To run the automated tests, use the following command from the `genmedia-api` directory:
+### Unit Tests
+
+To run the Python unit tests, use the following command from the `genmedia-api` directory:
 
 ```bash
 PYTHONPATH=. pytest
 ```
+
+### End-to-End Tests
+
+This project uses Playwright for end-to-end testing against a live server instance. These tests validate the full request/response cycle for the API endpoints.
+
+To run the Playwright tests, navigate to the `web-frontend` directory and use the following command:
+
+```bash
+npx playwright test
+```
+
+The tests are configured to run serially to avoid hitting API rate limits.

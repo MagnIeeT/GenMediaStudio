@@ -42,7 +42,12 @@ def test_generate_image_imagen_endpoint(mock_generate_imagen, client):
         'prompt': 'an apple',
         'model': 'imagen4',
         'number_of_images': 1,
-        'aspect_ratio': '1:1'
+        'aspect_ratio': '1:1',
+        'negative_prompt': 'no worms',
+        'person_generation': 'dont_allow',
+        'safety_filter_level': 'block_only_high',
+        'add_watermark': False,
+        'output_mime_type': 'image/jpeg'
     })
     
     # Assert
@@ -61,11 +66,11 @@ def test_generate_image_imagen_endpoint(mock_generate_imagen, client):
         model='imagen4',
         number_of_images=1,
         aspect_ratio='1:1',
-        negative_prompt='',
-        person_generation='allow_adult',
-        safety_filter_level='block_none',
-        add_watermark=True,
-        output_mime_type='image/png'
+        negative_prompt='no worms',
+        person_generation='dont_allow',
+        safety_filter_level='block_only_high',
+        add_watermark=False,
+        output_mime_type='image/jpeg'
     )
 
 def test_generate_image_missing_params(client):
@@ -152,3 +157,54 @@ def test_require_json_decorator(client):
     # Assert
     assert response.status_code == 400
     assert 'Request must be JSON' in response.json['error']
+
+@patch('app.image_generation.genai.Client', autospec=True)
+def test_generate_image_invalid_safety_filter(mock_genai_client, client):
+    # Arrange
+    mock_client_instance = mock_genai_client.return_value
+    mock_client_instance.models.count_tokens.return_value = MagicMock(total_tokens=10)
+
+    # Act
+    response = client.post('/generate-image', json={
+        'prompt': 'an apple',
+        'model': 'imagen4',
+        'safety_filter_level': 'invalid_filter'
+    })
+
+    # Assert
+    assert response.status_code == 400
+    assert 'Invalid safety_filter_level' in response.json['error']
+
+@patch('app.image_generation.genai.Client', autospec=True)
+def test_generate_image_invalid_person_generation(mock_genai_client, client):
+    # Arrange
+    mock_client_instance = mock_genai_client.return_value
+    mock_client_instance.models.count_tokens.return_value = MagicMock(total_tokens=10)
+
+    # Act
+    response = client.post('/generate-image', json={
+        'prompt': 'an apple',
+        'model': 'imagen4',
+        'person_generation': 'invalid_person_generation'
+    })
+
+    # Assert
+    assert response.status_code == 400
+    assert 'Invalid person_generation' in response.json['error']
+
+@patch('app.image_generation.genai.Client', autospec=True)
+def test_generate_image_invalid_mime_type(mock_genai_client, client):
+    # Arrange
+    mock_client_instance = mock_genai_client.return_value
+    mock_client_instance.models.count_tokens.return_value = MagicMock(total_tokens=10)
+
+    # Act
+    response = client.post('/generate-image', json={
+        'prompt': 'an apple',
+        'model': 'imagen4',
+        'output_mime_type': 'invalid_mime_type'
+    })
+
+    # Assert
+    assert response.status_code == 400
+    assert 'Invalid output_mime_type' in response.json['error']

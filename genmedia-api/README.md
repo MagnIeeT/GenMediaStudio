@@ -2,6 +2,41 @@
 
 This document provides instructions on how to interact with the GenMedia API endpoints.
 
+## Developer Setup
+
+To get started with the GenMedia API, follow these steps:
+
+1.  **Clone the repository:**
+    ```bash
+    git clone https://github.com/pauldatta/GenMediaStudio.git
+    cd GenMediaStudio/genmedia-api
+    ```
+
+2.  **Create and activate a Python virtual environment:**
+    ```bash
+    python3 -m venv venv
+    source venv/bin/activate
+    ```
+
+3.  **Install the required Python packages:**
+    ```bash
+    pip install -r requirements.txt
+    ```
+
+4.  **Configure your environment variables:**
+    -   Copy the example `.env.example` file to a new `.env` file:
+        ```bash
+        cp .env.example .env
+        ```
+    -   Edit the `.env` file with your specific Google Cloud project details and other settings.
+
+5.  **Install frontend dependencies (for E2E tests):**
+    -   Navigate to the `web-frontend` directory and install the required npm packages:
+        ```bash
+        cd ../web-frontend
+        npm install
+        ```
+
 ## Prerequisites
 
 Make sure the Flask API server is running. You can start it with the following command from the `genmedia-api` directory:

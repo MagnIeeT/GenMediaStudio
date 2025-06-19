@@ -73,9 +73,10 @@ def create_app():
                 number_of_images = data.get('number_of_images', 1)
                 aspect_ratio = data.get('aspect_ratio', '1:1')
                 negative_prompt = data.get('negative_prompt', '')
-                person_generation = data.get('person_generation', 'allow_all')
-                safety_filter_level = data.get('safety_filter_level', 'block_few')
+                person_generation = data.get('person_generation', 'allow_adult')
+                safety_filter_level = data.get('safety_filter_level', 'block_none')
                 add_watermark = data.get('add_watermark', True)
+                output_mime_type = data.get('output_mime_type', 'image/png')
 
                 image_data_list = generate_image_imagen(
                     prompt=prompt,
@@ -86,7 +87,8 @@ def create_app():
                     negative_prompt=negative_prompt,
                     person_generation=person_generation,
                     safety_filter_level=safety_filter_level,
-                    add_watermark=add_watermark
+                    add_watermark=add_watermark,
+                    output_mime_type=output_mime_type
                 )
                 for image_filename, gcs_uri in image_data_list:
                     results.append({

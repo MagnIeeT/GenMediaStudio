@@ -91,15 +91,18 @@ def generate_image_imagen(
 
     project_id = os.environ.get("PROJECT_ID")
     location = os.environ.get("LOCATION")
-    client = genai.Client(vertexai=True, project=project_id, location=location)
 
-    # Use a gemini model for token counting
-    token_count_response = client.models.count_tokens(
+    # Use a separate client with a global endpoint for token counting
+    token_client = genai.Client(vertexai=True, project=project_id, location="global")
+    token_count_response = token_client.models.count_tokens(
         model='gemini-2.5-flash',
         contents=[prompt]
     )
     if token_count_response.total_tokens > MAX_PROMPT_TOKENS:
         raise ValueError(f"Prompt is too long. Maximum token count is {MAX_PROMPT_TOKENS}, but got {token_count_response.total_tokens}.")
+
+    # Use the regional client for image generation
+    client = genai.Client(vertexai=True, project=project_id, location=location)
 
     actual_model = IMAGEN_MODELS.get(model, "imagen-4.0-generate-preview-06-06")
 

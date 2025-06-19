@@ -16,7 +16,18 @@ export const { auth, handlers, signIn, signOut } = NextAuth({
       return !!auth && !!auth.user;
     },
     signIn: async ({ user }) => {
-      return user.email?.endsWith("@google.com") || false;
+      if (!user.email?.endsWith("@google.com")) return false;
+
+      const res = await fetch(
+        `${process.env.__NEXT_PRIVATE_ORIGIN}/api/user/login`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(user),
+        }
+      );
+      const data = await res.json();
+      return data.isAllowed;
     },
   },
 });

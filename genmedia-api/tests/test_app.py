@@ -2,6 +2,7 @@ import pytest
 from app import create_app
 from unittest.mock import patch, MagicMock
 import os
+from app.image_generation import VertexAIError
 
 @pytest.fixture
 def client():
@@ -72,6 +73,19 @@ def test_generate_image_imagen_endpoint(mock_generate_imagen, client):
         add_watermark=False,
         output_mime_type='image/jpeg'
     )
+
+@patch('app.generate_image_imagen', autospec=True)
+def test_generate_image_vertex_api_error(mock_generate_imagen, client):
+    # Arrange
+    error_details = {'code': 400, 'message': 'Image generation failed...'}
+    mock_generate_imagen.side_effect = VertexAIError("Vertex AI API Error", details=error_details)
+
+    # Act
+    response = client.post('/generate-image', json={'prompt': 'an apple', 'model': 'imagen4'})
+
+    # Assert
+    assert response.status_code == 500
+    assert response.json == {'vertex-api-error': error_details}
 
 def test_generate_image_missing_params(client):
     # Act

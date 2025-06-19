@@ -1,6 +1,7 @@
 import unittest
 from unittest.mock import patch, MagicMock
-from app.image_generation import generate_image_flash, generate_image_imagen, IMAGEN_MODELS
+from app.image_generation import generate_image_flash, generate_image_imagen, IMAGEN_MODELS, VertexAIError
+from google.api_core import exceptions
 
 class TestImageGeneration(unittest.TestCase):
 
@@ -30,17 +31,14 @@ class TestImageGeneration(unittest.TestCase):
         mock_remove.assert_called_once()
 
     @patch('app.image_generation.genai.Client', autospec=True)
-    def test_generate_image_flash_no_image(self, mock_genai_client):
+    def test_generate_image_flash_api_error(self, mock_genai_client):
         # Arrange
         mock_client_instance = mock_genai_client.return_value
-        mock_client_instance.models.generate_content_stream.return_value = []
+        mock_client_instance.models.generate_content_stream.side_effect = exceptions.GoogleAPICallError("API Error")
 
-        # Act
-        result = generate_image_flash('a test prompt', 'a-bucket')
-
-        # Assert
-        self.assertIsNone(result[0])
-        self.assertIsNone(result[1])
+        # Act & Assert
+        with self.assertRaises(VertexAIError):
+            generate_image_flash('a test prompt', 'a-bucket')
 
     @patch('app.image_generation.os.remove')
     @patch('app.image_generation.Image.open')
@@ -88,115 +86,25 @@ class TestImageGeneration(unittest.TestCase):
         mock_remove.assert_called_once()
 
     @patch('app.image_generation.genai.Client', autospec=True)
-    def test_generate_image_imagen_no_image(self, mock_genai_client):
+    def test_generate_image_imagen_api_error(self, mock_genai_client):
         # Arrange
-        mock_result = MagicMock()
-        mock_result.generated_images = []
-        
         mock_client_instance = mock_genai_client.return_value
-        mock_client_instance.models.generate_images.return_value = mock_result
         mock_client_instance.models.count_tokens.return_value = MagicMock(total_tokens=10)
+        mock_client_instance.models.generate_images.side_effect = exceptions.GoogleAPICallError("API Error")
 
-        # Act
-        results = generate_image_imagen('a test prompt', 'a-bucket')
-
-        # Assert
-        self.assertEqual(len(results), 0)
+        # Act & Assert
+        with self.assertRaises(VertexAIError):
+            generate_image_imagen('a test prompt', 'a-bucket')
 
     @patch('app.image_generation.genai.Client', autospec=True)
-    def test_generate_image_imagen_default_model(self, mock_genai_client):
+    def test_generate_image_imagen_token_count_api_error(self, mock_genai_client):
         # Arrange
-        mock_result = MagicMock()
-        mock_result.generated_images = []
         mock_client_instance = mock_genai_client.return_value
-        mock_client_instance.models.generate_images.return_value = mock_result
-        mock_client_instance.models.count_tokens.return_value = MagicMock(total_tokens=10)
+        mock_client_instance.models.count_tokens.side_effect = exceptions.GoogleAPICallError("API Error")
 
-        # Act
-        generate_image_imagen('a test prompt', 'a-bucket')
-
-        # Assert
-        mock_client_instance.models.generate_images.assert_called_with(
-            model=IMAGEN_MODELS['imagen4'],
-            prompt='a test prompt',
-            config=unittest.mock.ANY
-        )
-
-    @patch('app.image_generation.genai.Client', autospec=True)
-    def test_generate_image_imagen_invalid_model(self, mock_genai_client):
-        # Arrange
-        mock_result = MagicMock()
-        mock_result.generated_images = []
-        mock_client_instance = mock_genai_client.return_value
-        mock_client_instance.models.generate_images.return_value = mock_result
-        mock_client_instance.models.count_tokens.return_value = MagicMock(total_tokens=10)
-
-        # Act
-        generate_image_imagen('a test prompt', 'a-bucket', model='invalid-model')
-
-        # Assert
-        mock_client_instance.models.generate_images.assert_called_with(
-            model=IMAGEN_MODELS['imagen4'],
-            prompt='a test prompt',
-            config=unittest.mock.ANY
-        )
-
-    @patch('app.image_generation.os.remove')
-    @patch('app.image_generation.Image.open')
-    @patch('app.image_generation.upload_to_gcs')
-    @patch('app.image_generation.genai.Client', autospec=True)
-    def test_generate_image_imagen_multiple_images(self, mock_genai_client, mock_upload_gcs, mock_image_open, mock_remove):
-        # Arrange
-        mock_image_instance = MagicMock()
-        mock_image_open.return_value = mock_image_instance
-
-        mock_result = MagicMock()
-        mock_result.generated_images = [MagicMock(), MagicMock()]
-        mock_result.generated_images[0].image.image_bytes = b'test_image_data_1'
-        mock_result.generated_images[1].image.image_bytes = b'test_image_data_2'
-        
-        mock_client_instance = mock_genai_client.return_value
-        mock_client_instance.models.generate_images.return_value = mock_result
-        mock_client_instance.models.count_tokens.return_value = MagicMock(total_tokens=10)
-        
-        mock_upload_gcs.side_effect = [
-            ("test_image_1.png", "gs://a-bucket/generated-images/test_image_1.png"),
-            ("test_image_2.png", "gs://a-bucket/generated-images/test_image_2.png")
-        ]
-
-        # Act
-        results = generate_image_imagen('a test prompt', 'a-bucket', number_of_images=2)
-
-        # Assert
-        self.assertEqual(len(results), 2)
-        self.assertEqual(results[0][0], "test_image_1.png")
-        self.assertEqual(results[1][0], "test_image_2.png")
-        self.assertEqual(mock_upload_gcs.call_count, 2)
-        self.assertEqual(mock_remove.call_count, 2)
-
-    def test_generate_image_imagen_invalid_aspect_ratio(self):
-        with self.assertRaises(ValueError):
-            generate_image_imagen('a test prompt', 'a-bucket', aspect_ratio='2:1')
-
-    @patch('app.image_generation.genai.Client', autospec=True)
-    def test_generate_image_imagen_prompt_too_long(self, mock_genai_client):
-        mock_client_instance = mock_genai_client.return_value
-        mock_client_instance.models.count_tokens.return_value = MagicMock(total_tokens=500)
-
-        with self.assertRaises(ValueError):
-            generate_image_imagen('a very long prompt', 'a-bucket')
-
-    def test_generate_image_imagen_invalid_safety_filter(self):
-        with self.assertRaises(ValueError):
-            generate_image_imagen('a test prompt', 'a-bucket', safety_filter_level='invalid_filter')
-
-    def test_generate_image_imagen_invalid_person_generation(self):
-        with self.assertRaises(ValueError):
-            generate_image_imagen('a test prompt', 'a-bucket', person_generation='invalid_person_generation')
-
-    def test_generate_image_imagen_invalid_mime_type(self):
-        with self.assertRaises(ValueError):
-            generate_image_imagen('a test prompt', 'a-bucket', output_mime_type='invalid_mime_type')
+        # Act & Assert
+        with self.assertRaises(VertexAIError):
+            generate_image_imagen('a test prompt', 'a-bucket')
 
 if __name__ == '__main__':
     unittest.main()

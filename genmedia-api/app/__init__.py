@@ -4,7 +4,8 @@ from flask import Flask, request, jsonify, send_file
 from io import BytesIO
 from google.cloud import storage
 from agent import invoke_agent
-from .image_generation import generate_image_flash, generate_image_imagen, IMAGEN_MODELS
+from .image_generation import generate_image_flash, generate_image_imagen, IMAGEN_MODELS, VertexAIError
+
 
 def require_json(f):
     """A decorator to ensure the request contains JSON."""
@@ -100,6 +101,8 @@ def create_app():
                 return jsonify({"error": f"Invalid model specified. Use one of {valid_models}"}), 400
         except ValueError as e:
             return jsonify({"error": str(e)}), 400
+        except VertexAIError as e:
+            return jsonify({"vertex-api-error": e.details}), 500
         except Exception as e:
             app.logger.error(f"Error generating image: {str(e)}")
             return jsonify({"error": "Failed to generate image"}), 500

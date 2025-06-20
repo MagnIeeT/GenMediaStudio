@@ -1,10 +1,7 @@
-from flask import Flask
+from fastapi import FastAPI
+from .routes import router
 
 def create_app():
-    app = Flask(__name__)
-
-    from .routes import main_bp
-    app.register_blueprint(main_bp)
-
+    app = FastAPI()
+    app.include_router(router)
     return app
-

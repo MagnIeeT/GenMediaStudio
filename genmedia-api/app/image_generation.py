@@ -16,43 +16,7 @@ def save_binary_file(file_name, data):
     print(f"File saved to: {file_name}")
 
 
-def generate_image_flash(prompt: str, bucket_name: str):
-    """Generates an image using the flash model and uploads to GCS."""
-    project_id = os.environ.get("PROJECT_ID")
-    location = os.environ.get("LOCATION")
-    client = genai.Client(vertexai=True, project=project_id, location=location)
-    
-    model = "gemini-2.0-flash-preview-image-generation"
-    contents = [types.Content(role="user", parts=[types.Part.from_text(text=prompt)])]
-    generate_content_config = types.GenerateContentConfig(
-        response_modalities=["IMAGE", "TEXT"],
-    )
-    try:
-        for chunk in client.models.generate_content_stream(
-            model=model,
-            contents=contents,
-            config=generate_content_config,
-        ):
-            if (
-                chunk.candidates and chunk.candidates[0].content and chunk.candidates[0].content.parts
-                and chunk.candidates[0].content.parts[0].inline_data and chunk.candidates[0].content.parts[0].inline_data.data
-            ):
-                inline_data = chunk.candidates[0].content.parts[0].inline_data
-                data_buffer = inline_data.data
-                file_extension = mimetypes.guess_extension(inline_data.mime_type) or ".png"
-                
-                # Use the /tmp directory for the local file
-                local_file_name = f"/tmp/{uuid.uuid4()}{file_extension}"
-                save_binary_file(local_file_name, data_buffer)
-                
-                gcs_blob_name = f"generated-images/{os.path.basename(local_file_name)}"
-                image_filename, gcs_uri = upload_to_gcs(bucket_name, local_file_name, gcs_blob_name)
-                
-                os.remove(local_file_name) # Clean up local file
-                return image_filename, gcs_uri
-    except exceptions.GoogleAPICallError as e:
-        raise VertexAIError("Vertex AI API Error", details=e.message)
-    return None, None
+
 
 IMAGEN_MODELS = {
     "imagen4": "imagen-4.0-generate-preview-06-06",

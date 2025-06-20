@@ -88,7 +88,7 @@ test.describe('Image Generation API - Error Handling', () => {
       });
       expect(response.status()).toBe(400);
       const body = await response.json();
-      expect(body.error).toMatch(expectedError);
+      expect(body.detail).toMatch(expectedError);
     });
   }
 
@@ -103,7 +103,7 @@ test.describe('Image Generation API - Error Handling', () => {
     });
     expect(response.status()).toBe(400);
     const body = await response.json();
-    expect(body.error).toContain("The 'seed' parameter cannot be used when 'add_watermark' is set to true.");
+    expect(body.detail).toContain("The 'seed' parameter cannot be used when 'add_watermark' is set to true.");
   });
 
   test('should return 400 for an invalid model name', async ({ request }) => {
@@ -115,6 +115,6 @@ test.describe('Image Generation API - Error Handling', () => {
     });
     expect(response.status()).toBe(400);
     const body = await response.json();
-    expect(body.error).toContain('Invalid model specified.');
+    expect(body.detail).toContain('Invalid model specified.');
   });
 });

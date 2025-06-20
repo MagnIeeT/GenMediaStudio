@@ -1,94 +1,88 @@
-from flask import Blueprint, request, jsonify, send_file
+from fastapi import APIRouter, HTTPException, Depends
+from fastapi.responses import FileResponse
 import os
-from .utils import require_json, VertexAIError
+from pydantic import BaseModel
 from .gcs_utils import get_image_from_gcs
-from .image_generation import generate_image_flash, generate_image_imagen, IMAGEN_MODELS
+from .image_generation import generate_image_imagen, IMAGEN_MODELS
+from .utils import VertexAIError
 from agent import invoke_agent
 
-main_bp = Blueprint('main', __name__)
+router = APIRouter()
 
-@main_bp.route('/')
+class InteractRequest(BaseModel):
+    query: str
+
+class GenerateImageRequest(BaseModel):
+    prompt: str
+    model: str
+    number_of_images: int = 1
+    aspect_ratio: str = "1:1"
+    negative_prompt: str = ""
+    person_generation: str = "allow_adult"
+    safety_filter_level: str = "block_medium_and_above"
+    add_watermark: bool = True
+    output_mime_type: str = "image/png"
+    seed: int = None
+
+@router.get("/")
 def home():
-    return "Welcome to the GenMedia API!"
+    return {"message": "Welcome to the GenMedia API!"}
 
-@main_bp.route('/images/<path:filename>')
-def get_image(filename):
+@router.get("/images/{filename}")
+def get_image(filename: str):
     """Serves an image from the GCS bucket."""
     bucket_name = os.environ.get("GCS_BUCKET_NAME")
     image_data, mimetype = get_image_from_gcs(bucket_name, filename)
     if image_data:
-        return send_file(image_data, mimetype=mimetype)
-    return jsonify({"error": "Image not found"}), 404
+        return FileResponse(image_data, media_type=mimetype)
+    raise HTTPException(status_code=404, detail="Image not found")
 
-@main_bp.route('/interact', methods=['POST'])
-@require_json
-def interact_with_agent_route(data=None):
-    if not data or 'query' not in data:
-        return jsonify({"error": "Missing 'query' in request data"}), 400
+@router.post("/interact")
+def interact_with_agent_route(request: InteractRequest):
     try:
-        agent_response = invoke_agent(data)
-        return jsonify(agent_response), 200
+        agent_response = invoke_agent(request.dict())
+        return agent_response
     except Exception as e:
-        return jsonify({"error": "Failed to process request with ADK agent", "details": str(e)}), 500
+        raise HTTPException(status_code=500, detail=f"Failed to process request with ADK agent: {str(e)}")
 
-@main_bp.route('/generate-image', methods=['POST'])
-@require_json
-def generate_image_route(data=None):
-    prompt = data.get('prompt')
-    model = data.get('model')
+@router.post("/generate-image")
+def generate_image_route(request: GenerateImageRequest):
     bucket_name = os.environ.get("GCS_BUCKET_NAME")
 
-    if not all([prompt, model, bucket_name]):
-        return jsonify({"error": "Missing 'prompt', 'model', or GCS_BUCKET_NAME not set"}), 400
+    if not bucket_name:
+        raise HTTPException(status_code=500, detail="GCS_BUCKET_NAME not set")
 
     results = []
-    try:
-        if model == 'flash':
-            image_filename, gcs_uri = generate_image_flash(prompt, bucket_name)
-            if image_filename:
-                results.append({
-                    "image_url": f"/images/{image_filename}",
-                    "gcs_uri": gcs_uri
-                })
-        elif model in IMAGEN_MODELS:
-            number_of_images = data.get('number_of_images', 1)
-            aspect_ratio = data.get('aspect_ratio', '1:1')
-            negative_prompt = data.get('negative_prompt', '')
-            person_generation = data.get('person_generation', 'allow_adult')
-            safety_filter_level = data.get('safety_filter_level', 'block_medium_and_above')
-            add_watermark = data.get('add_watermark', True)
-            output_mime_type = data.get('output_mime_type', 'image/png')
-            seed = data.get('seed')
+    if request.model not in IMAGEN_MODELS:
+        raise HTTPException(status_code=400, detail=f"Invalid model specified. Use one of {list(IMAGEN_MODELS.keys())}")
 
-            image_data_list = generate_image_imagen(
-                prompt=prompt,
-                bucket_name=bucket_name,
-                model=model,
-                number_of_images=number_of_images,
-                aspect_ratio=aspect_ratio,
-                negative_prompt=negative_prompt,
-                person_generation=person_generation,
-                safety_filter_level=safety_filter_level,
-                add_watermark=add_watermark,
-                output_mime_type=output_mime_type,
-                seed=seed
-            )
-            for image_filename, gcs_uri in image_data_list:
-                results.append({
-                    "image_url": f"/images/{image_filename}",
-                    "gcs_uri": gcs_uri
-                })
-        else:
-            valid_models = list(IMAGEN_MODELS.keys())
-            return jsonify({"error": f"Invalid model specified. Use one of {valid_models}"}), 400
+    try:
+        image_data_list = generate_image_imagen(
+            prompt=request.prompt,
+            bucket_name=bucket_name,
+            model=request.model,
+            number_of_images=request.number_of_images,
+            aspect_ratio=request.aspect_ratio,
+            negative_prompt=request.negative_prompt,
+            person_generation=request.person_generation,
+            safety_filter_level=request.safety_filter_level,
+            add_watermark=request.add_watermark,
+            output_mime_type=request.output_mime_type,
+            seed=request.seed
+        )
+        for image_filename, gcs_uri in image_data_list:
+            results.append({
+                "image_url": f"/images/{image_filename}",
+                "gcs_uri": gcs_uri
+            })
     except ValueError as e:
-        return jsonify({"error": str(e)}), 400
+        raise HTTPException(status_code=400, detail=str(e))
     except VertexAIError as e:
-        return jsonify({"vertex-api-error": e.details}), 500
+        raise HTTPException(status_code=500, detail=e.details)
     except Exception as e:
-        return jsonify({"error": "Failed to generate image"}), 500
+        raise HTTPException(status_code=500, detail=f"Failed to generate image: {str(e)}")
 
     if results:
-        return jsonify({"generated_images": results}), 200
+        return {"generated_images": results}
     else:
-        return jsonify({"error": "Failed to generate image"}), 500
+        raise HTTPException(status_code=500, detail="Failed to generate image")

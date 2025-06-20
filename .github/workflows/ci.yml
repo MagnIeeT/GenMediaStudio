@@ -151,5 +151,6 @@ jobs:
             --source ./genmedia-api \
             --region asia-southeast1 \
             --project ${{ secrets.GCP_PROJECT_ID }} \
+            --service-account "github-actions-runner@${{ secrets.GCP_PROJECT_ID }}.iam.gserviceaccount.com" \
             --set-env-vars "GCP_PROJECT_ID=${{ secrets.GCP_PROJECT_ID }},GCS_BUCKET_NAME=${{ secrets.GCS_BUCKET_NAME }},GCP_LOCATION=${{ secrets.GCP_LOCATION }}" \
             --allow-unauthenticated

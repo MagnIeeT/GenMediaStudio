@@ -70,7 +70,7 @@ jobs:
           path: genmedia-api/venv/
 
       - name: Restore venv executable permissions
-        run: chmod +x genmedia-api/venv/bin/python
+        run: chmod +x venv/bin/python
 
       - name: Set up Node.js
         uses: actions/setup-node@v4

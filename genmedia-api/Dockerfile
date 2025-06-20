@@ -13,10 +13,5 @@ RUN pip install --no-cache-dir -r requirements.txt
 # Copy the rest of the application's code to the working directory
 COPY . .
 
-# Expose the port the app runs on
-EXPOSE 5001
-
-# Define the command to run the application
-# Use gunicorn for production environments
-# The --workers option can be adjusted based on your needs
-CMD ["gunicorn", "-w", "4", "-k", "uvicorn.workers.UvicornWorker", "run:app", "--bind", "0.0.0.0:5001"]
+# Command to run the application
+CMD ["uvicorn", "run:app", "--host", "0.0.0.0", "--port", "8080"]

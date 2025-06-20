@@ -1,4 +1,9 @@
 import { TitleBar } from "@/components/title-bar";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Color Palette",
+};
 
 export default function Page() {
   return (

@@ -1,4 +1,9 @@
 import { TitleBar } from "@/components/title-bar";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Fonts & Styling",
+};
 
 export default function Page() {
   return (

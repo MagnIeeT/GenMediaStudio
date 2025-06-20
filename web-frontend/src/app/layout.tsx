@@ -11,8 +11,11 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "GenStudio",
-  description: "Powered by Google Cloud Vertex AI",
+  title: {
+    template: "%s | GenStudio",
+    default: "GenStudio",
+  },
+  description: "A modern creative workspace powered by Google Cloud Vertex AI.",
 };
 
 export default async function RootLayout({

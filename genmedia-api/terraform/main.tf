@@ -53,3 +53,9 @@ resource "google_project_iam_member" "storage_object_admin" {
   role    = "roles/storage.objectAdmin"
   member  = google_service_account.github_actions_runner.member
 }
+
+resource "google_project_iam_member" "run_admin" {
+  project = var.project_id
+  role    = "roles/run.admin"
+  member  = google_service_account.github_actions_runner.member
+}

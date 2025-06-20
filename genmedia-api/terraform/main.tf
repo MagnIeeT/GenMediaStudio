@@ -67,3 +67,9 @@ resource "google_service_account_iam_member" "cloudbuild_service_account_user" {
   role               = "roles/iam.serviceAccountUser"
   member             = google_service_account.github_actions_runner.member
 }
+
+resource "google_service_account_iam_member" "self_service_account_user" {
+  service_account_id = google_service_account.github_actions_runner.name
+  role               = "roles/iam.serviceAccountUser"
+  member             = google_service_account.github_actions_runner.member
+}

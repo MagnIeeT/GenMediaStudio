@@ -38,7 +38,7 @@ To get started with the GenMedia API, follow these steps:
 
 ## Prerequisites
 
-Make sure the Flask API server is running. You can start it with the following command from the `genmedia-api` directory:
+Make sure the FastAPI server is running. You can start it with the following command from the `genmedia-api` directory:
 
 ```bash
 python run.py
@@ -82,6 +82,60 @@ This endpoint generates an image based on a text prompt using the Imagen models.
   - `add_watermark` (boolean, optional): Whether to add a watermark to the generated image. Defaults to `true`.
   - `output_mime_type` (string, optional): The output MIME type of the generated image. Supported values are `image/png` and `image/jpeg`. Defaults to `image/png`.
   - `seed` (integer, optional): The random seed for image generation. This isn't available when `add_watermark` is set to `true`.
+
+---
+
+## MCP Integration
+
+To connect to the MCP server, you can configure your MCP client with the following settings. Please ensure that the paths are correct for your environment and that you are using the Python executable from your virtual environment.
+
+```json
+{
+    "mcpServers": {
+        "genmediaApiServer": {
+            "httpUrl": "http://127.0.0.1:5001/mcp-server/mcp",
+            "command": "./venv/bin/python",
+            "args": ["run.py"],
+            "cwd": "genmedia-api",
+            "env": {
+                "PYTHONPATH": "."
+            }
+        }
+    }
+}
+```
+
+This will automatically expose all the API endpoints as tools to a client like Gemini CLI or Claude Code.
+
+### Testing the MCP Server
+
+A test client for the MCP server is available in `testmcp_client.py`. To use it, first start the API server:
+
+```bash
+python run.py
+```
+
+Then, in a separate terminal, run the test client:
+
+```bash
+python testmcp_client.py
+```
+
+This will connect to the MCP server at `http://127.0.0.1:5001/mcp-server/mcp`, list the available tools, and call the `generate_image` tool with a sample prompt.
+
+---
+
+## Troubleshooting
+
+### 403 PERMISSION_DENIED Error
+
+If you encounter a `403 PERMISSION_DENIED` error when calling the `generate_image_imagen` tool, it means the service account your application is using does not have the necessary permissions to use the Vertex AI models.
+
+To fix this, grant the "Vertex AI User" role to your service account by running the following `gcloud` command. Replace `YOUR_SERVICE_ACCOUNT_EMAIL` with the email of the service account you are using for authentication.
+
+```bash
+gcloud projects add-iam-policy-binding YOUR_PROJECT_ID --member="serviceAccount:YOUR_SERVICE_ACCOUNT_EMAIL" --role="roles/aiplatform.user"
+```
 
 ---
 
@@ -154,7 +208,7 @@ curl -X POST http://127.0.0.1:5001/generate-image \
 Response:
 ```json
 {
-  "error": "Invalid aspect ratio: 2:1. Supported ratios are: ['1:1', '3:4', '4:3', '9:16', '16:9']"
+  "detail": "Invalid aspect ratio: 2:1. Supported ratios are: ['1:1', '3:4', '4:3', '9:16', '16:9']"
 }
 ```
 
@@ -172,7 +226,7 @@ curl -X POST http://127.0.0.1:5001/generate-image \
 Response:
 ```json
 {
-  "error": "Prompt is too long. Maximum token count is 480, but got 500."
+  "detail": "Prompt is too long. Maximum token count is 480, but got 500."
 }
 ```
 

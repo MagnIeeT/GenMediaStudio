@@ -34,7 +34,7 @@ export default defineConfig({
 
   /* Run your local dev server before starting the tests */
   webServer: {
-    command: 'cd ../genmedia-api && source venv/bin/activate && python run.py',
+    command: 'source venv/bin/activate && python run.py',
     url: 'http://127.0.0.1:5001',
     reuseExistingServer: !process.env.CI,
   },

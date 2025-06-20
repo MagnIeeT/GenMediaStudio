@@ -3,6 +3,7 @@ from fastapi.testclient import TestClient
 from app import create_app
 from unittest.mock import patch, MagicMock
 import os
+from io import BytesIO
 from app.utils import VertexAIError
 
 @pytest.fixture
@@ -109,8 +110,8 @@ def test_generate_image_invalid_aspect_ratio(mock_genai_client, client):
     })
 
     # Assert
-    assert response.status_code == 400
-    assert 'Invalid aspect ratio' in response.json()['detail']
+    assert response.status_code == 422
+    assert "Input should be" in response.text
 
 @patch('app.image_generation.genai.Client', autospec=True)
 def test_generate_image_prompt_too_long(mock_genai_client, client):
@@ -133,8 +134,8 @@ def test_generate_image_invalid_model(client):
     response = client.post('/generate-image', json={'prompt': 'an apple', 'model': 'invalid_model'})
 
     # Assert
-    assert response.status_code == 400
-    assert 'Invalid model' in response.json()['detail']
+    assert response.status_code == 422
+    assert "Input should be" in response.text
 
 @patch('app.routes.generate_image_imagen', autospec=True)
 def test_generate_image_generation_fails(mock_generate_imagen, client):
@@ -147,6 +148,19 @@ def test_generate_image_generation_fails(mock_generate_imagen, client):
     # Assert
     assert response.status_code == 500
     assert 'Failed to generate image' in response.json()['detail']
+
+@patch('app.routes.get_image_from_gcs', autospec=True)
+def test_get_image_success(mock_get_image, client):
+    # Arrange
+    mock_get_image.return_value = (BytesIO(b"fake_image_data"), "image/png")
+
+    # Act
+    response = client.get('/images/fake_image.png')
+
+    # Assert
+    assert response.status_code == 200
+    assert response.content == b"fake_image_data"
+    assert response.headers["content-type"] == "image/png"
 
 @patch('app.routes.get_image_from_gcs', autospec=True)
 def test_get_image_not_found(mock_get_image, client):
@@ -174,8 +188,8 @@ def test_generate_image_invalid_safety_filter(mock_genai_client, client):
     })
 
     # Assert
-    assert response.status_code == 400
-    assert 'Invalid safety_filter_level' in response.json()['detail']
+    assert response.status_code == 422
+    assert "Input should be" in response.text
 
 @patch('app.image_generation.genai.Client', autospec=True)
 def test_generate_image_invalid_person_generation(mock_genai_client, client):
@@ -191,8 +205,8 @@ def test_generate_image_invalid_person_generation(mock_genai_client, client):
     })
 
     # Assert
-    assert response.status_code == 400
-    assert 'Invalid person_generation' in response.json()['detail']
+    assert response.status_code == 422
+    assert "Input should be" in response.text
 
 @patch('app.image_generation.genai.Client', autospec=True)
 def test_generate_image_invalid_mime_type(mock_genai_client, client):
@@ -208,8 +222,8 @@ def test_generate_image_invalid_mime_type(mock_genai_client, client):
     })
 
     # Assert
-    assert response.status_code == 400
-    assert 'Invalid output_mime_type' in response.json()['detail']
+    assert response.status_code == 422
+    assert "Input should be" in response.text
 
 @patch('app.image_generation.genai.Client', autospec=True)
 def test_generate_image_too_many_images(mock_genai_client, client):

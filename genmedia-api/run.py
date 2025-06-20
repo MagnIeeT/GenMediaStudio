@@ -130,4 +130,5 @@ app.mount("/mcp-server", mcp_app)
 app.router.lifespan_context = mcp_app.lifespan
 
 if __name__ == "__main__":
-    uvicorn.run(app, host="0.0.0.0", port=5001)
+    port = int(os.getenv("PORT", 5001))
+    uvicorn.run(app, host="0.0.0.0", port=port)

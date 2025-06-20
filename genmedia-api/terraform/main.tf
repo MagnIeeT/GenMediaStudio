@@ -11,6 +11,8 @@ provider "google" {
   project = var.project_id
 }
 
+data "google_project" "project" {}
+
 resource "google_service_account" "github_actions_runner" {
   account_id   = var.service_account_id
   display_name = "GitHub Actions Runner"
@@ -58,4 +60,10 @@ resource "google_project_iam_member" "run_admin" {
   project = var.project_id
   role    = "roles/run.admin"
   member  = google_service_account.github_actions_runner.member
+}
+
+resource "google_service_account_iam_member" "cloudbuild_service_account_user" {
+  service_account_id = "projects/${var.project_id}/serviceAccounts/${data.google_project.project.number}-compute@developer.gserviceaccount.com"
+  role               = "roles/iam.serviceAccountUser"
+  member             = google_service_account.github_actions_runner.member
 }

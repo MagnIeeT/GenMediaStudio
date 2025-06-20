@@ -69,6 +69,9 @@ jobs:
           name: python-venv
           path: genmedia-api/venv/
 
+      - name: Restore venv executable permissions
+        run: chmod +x genmedia-api/venv/bin/python
+
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
@@ -120,7 +123,7 @@ jobs:
           retention-days: 30
 
   deploy-to-cloud-run:
-    needs: python-tests
+    needs: e2e-tests
     runs-on: ubuntu-latest
     if: github.ref == 'refs/heads/main'
 

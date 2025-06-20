@@ -188,6 +188,10 @@ cython_debug/
 # Cursor
 #  Cursor is an AI-powered code editor. `.cursorignore` specifies files/directories to
 #  exclude from AI features like autocomplete and code analysis. Recommended for sensitive data
-#  refer to https://docs.cursor.com/context/ignore-files
+#  refer to https://docs.cursor.com/ignore-files
 .cursorignore
 .cursorindexingignore
+
+# Playwright reports
+playwright-report/
+test-results/

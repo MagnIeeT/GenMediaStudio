@@ -30,10 +30,9 @@ To get started with the GenMedia API, follow these steps:
         ```
     -   Edit the `.env` file with your specific Google Cloud project details and other settings.
 
-5.  **Install frontend dependencies (for E2E tests):**
-    -   Navigate to the `web-frontend` directory and install the required npm packages:
+5.  **Install E2E testing dependencies:**
+    -   Navigate to the `genmedia-api` directory and install the required npm packages:
         ```bash
-        cd ../web-frontend
         npm install
         ```
 
@@ -217,10 +216,10 @@ PYTHONPATH=. pytest
 
 This project uses Playwright for end-to-end testing against a live server instance. These tests validate the full request/response cycle for the API endpoints.
 
-To run the Playwright tests, navigate to the `web-frontend` directory and use the following command:
+To run the Playwright tests, use the following command from the `genmedia-api` directory:
 
 ```bash
-npx playwright test
+npm test
 ```
 
 The tests are configured to run serially to avoid hitting API rate limits.

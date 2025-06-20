@@ -28,7 +28,7 @@ print("------------------------------------")
 app = create_app()
 
 # 2. Create the FastMCP server
-mcp = FastMCP(name="GenMediaAPI")
+mcp = FastMCP(name="GenMediaAPI", stateless_http=True)
 
 # --- Tool Wrappers ---
 def generate_image_tool(

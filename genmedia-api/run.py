@@ -14,8 +14,8 @@ load_dotenv()
 # --- Debugging Step ---
 # Print the environment variables to verify they are loaded.
 print("--- Loading environment variables ---")
-project_id = os.getenv("PROJECT_ID")
-location = os.getenv("LOCATION")
+project_id = os.getenv("GCP_PROJECT_ID")
+location = os.getenv("GCP_LOCATION")
 bucket_name = os.getenv("GCS_BUCKET_NAME")
 
 print(f"PROJECT_ID: {project_id}")

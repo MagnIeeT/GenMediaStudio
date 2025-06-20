@@ -12,7 +12,7 @@ def create_agent():
         connection_params=StdioConnectionParams(
             server_params={
                 "command": "/Users/pauldatta/go/bin/mcp-veo-go",
-                "env": dict(os.environ, PROJECT_ID=os.getenv("PROJECT_ID")),
+                "env": dict(os.environ, PROJECT_ID=os.getenv("GCP_PROJECT_ID")),
             }
         ),
     )
@@ -21,7 +21,7 @@ def create_agent():
         connection_params=StdioConnectionParams(
             server_params={
                 "command": "/Users/pauldatta/go/bin/mcp-chirp3-go",
-                "env": dict(os.environ, PROJECT_ID=os.getenv("PROJECT_ID")),
+                "env": dict(os.environ, PROJECT_ID=os.getenv("GCP_PROJECT_ID")),
             }
         ),
     )
@@ -30,7 +30,7 @@ def create_agent():
         connection_params=StdioConnectionParams(
             server_params={
                 "command": "/Users/pauldatta/go/bin/mcp-imagen-go",
-                "env": dict(os.environ, PROJECT_ID=os.getenv("PROJECT_ID")),
+                "env": dict(os.environ, PROJECT_ID=os.getenv("GCP_PROJECT_ID")),
             }
         )
     )
@@ -39,7 +39,7 @@ def create_agent():
         connection_params=StdioConnectionParams(
             server_params={
                 "command": "/Users/pauldatta/go/bin/mcp-lyria-go",
-                "env": dict(os.environ, PROJECT_ID=os.getenv("PROJECT_ID")),
+                "env": dict(os.environ, PROJECT_ID=os.getenv("GCP_PROJECT_ID")),
             }
         )
     )
@@ -55,7 +55,7 @@ def create_agent():
         connection_params=StdioConnectionParams(
             server_params={
                 "command": "/Users/pauldatta/go/bin/mcp-avtool-go",
-                "env": dict(os.environ, PROJECT_ID=os.getenv("PROJECT_ID")),
+                "env": dict(os.environ, PROJECT_ID=os.getenv("GCP_PROJECT_ID")),
             }
         )
     )

@@ -21,7 +21,15 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: '3.11' # Or your desired python version
+          python-version: '3.11'
+
+      - name: Cache pip dependencies
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/pip
+          key: ${{ runner.os }}-pip-${{ hashFiles('**/requirements.txt') }}
+          restore-keys: |
+            ${{ runner.os }}-pip-
 
       - name: Install Python dependencies
         run: |
@@ -34,6 +42,12 @@ jobs:
           source venv/bin/activate
           PYTHONPATH=. pytest
 
+      - name: Upload Python venv
+        uses: actions/upload-artifact@v4
+        with:
+          name: python-venv
+          path: genmedia-api/venv/
+
   e2e-tests:
     needs: python-tests
     runs-on: ubuntu-latest
@@ -41,7 +55,6 @@ jobs:
       run:
         working-directory: ./genmedia-api
 
-    # These permissions are needed to interact with GitHub's OIDC Token endpoint.
     permissions:
       contents: read
       id-token: write
@@ -50,50 +63,56 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Set up Python
-        uses: actions/setup-python@v5
+      - name: Download Python venv
+        uses: actions/download-artifact@v4
         with:
-          python-version: '3.11'
-
-      - name: Install Python dependencies
-        run: |
-          python -m venv venv
-          source venv/bin/activate
-          pip install -r requirements.txt
+          name: python-venv
+          path: genmedia-api/venv/
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '18' # Or your desired node version
+          node-version: '18'
+
+      - name: Cache Node.js modules
+        uses: actions/cache@v4
+        with:
+          path: ~/.npm
+          key: ${{ runner.os }}-node-${{ hashFiles('**/package-lock.json') }}
+          restore-keys: |
+            ${{ runner.os }}-node-
 
       - name: Install Node.js dependencies
-        run: npm install
+        run: npm ci
+
+      - name: Cache Playwright Browsers
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright/
+          key: ${{ runner.os }}-playwright-${{ hashFiles('**/package-lock.json') }}
+          restore-keys: |
+            ${{ runner.os }}-playwright-
 
       - name: Install Playwright Browsers
         run: npx playwright install --with-deps
 
-      # Authenticate to Google Cloud using Workload Identity Federation.
-      # You will need to create a Workload Identity Pool and a Service Account in GCP
-      # and configure them as secrets in your GitHub repository.
-      # See: https://github.com/google-github-actions/auth
       - id: 'auth'
         name: 'Authenticate to Google Cloud'
         uses: 'google-github-actions/auth@v2'
         with:
-          workload_identity_provider: ${{ secrets.GCP_WORKLOAD_IDENTITY_PROVIDER }} # e.g. projects/123456789/locations/global/workloadIdentityPools/my-pool/providers/my-provider
-          service_account: ${{ secrets.GCP_SERVICE_ACCOUNT }} # e.g. my-service-account@my-project.iam.gserviceaccount.com
+          workload_identity_provider: ${{ secrets.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ secrets.GCP_SERVICE_ACCOUNT }}
 
       - name: Run E2E tests
         run: npm test
         env:
-          # The GCP Project ID and GCS Bucket Name are required for the tests to run.
-          # These should be set as secrets in your GitHub repository.
-          PROJECT_ID: ${{ secrets.GCP_PROJECT_ID }}
+          GCP_PROJECT_ID: ${{ secrets.GCP_PROJECT_ID }}
           GCS_BUCKET_NAME: ${{ secrets.GCS_BUCKET_NAME }}
-          CI: true # Let Playwright know it's running in a CI environment
+          GCP_LOCATION: ${{ secrets.GCP_LOCATION }}
+          CI: true
 
       - name: Upload Playwright report
-        if: always() # Always run this step, even if the tests fail
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: playwright-report
@@ -103,9 +122,8 @@ jobs:
   deploy-to-cloud-run:
     needs: python-tests
     runs-on: ubuntu-latest
-    if: github.ref == 'refs/heads/main' # Only run on pushes to main branch
+    if: github.ref == 'refs/heads/main'
 
-    # These permissions are needed to interact with GitHub's OIDC Token endpoint.
     permissions:
       contents: 'read'
       id-token: 'write'
@@ -114,7 +132,6 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      # Authenticate to Google Cloud using Workload Identity Federation.
       - id: 'auth'
         name: 'Authenticate to Google Cloud'
         uses: 'google-github-actions/auth@v2'
@@ -122,16 +139,14 @@ jobs:
           workload_identity_provider: ${{ secrets.GCP_WORKLOAD_IDENTITY_PROVIDER }}
           service_account: ${{ secrets.GCP_SERVICE_ACCOUNT }}
 
-      # Set up Google Cloud SDK.
       - name: 'Set up Cloud SDK'
         uses: 'google-github-actions/setup-gcloud@v2'
 
-      # Deploy to Cloud Run.
       - name: 'Deploy to Cloud Run'
         run: |
           gcloud run deploy genmedia-api \
             --source ./genmedia-api \
             --region asia-southeast1 \
             --project ${{ secrets.GCP_PROJECT_ID }} \
-            --set-env-vars "PROJECT_ID=${{ secrets.GCP_PROJECT_ID }},GCS_BUCKET_NAME=${{ secrets.GCS_BUCKET_NAME }},LOCATION=us-central1" \
+            --set-env-vars "GCP_PROJECT_ID=${{ secrets.GCP_PROJECT_ID }},GCS_BUCKET_NAME=${{ secrets.GCS_BUCKET_NAME }},GCP_LOCATION=${{ secrets.GCP_LOCATION }}" \
             --allow-unauthenticated

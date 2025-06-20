@@ -58,8 +58,8 @@ def generate_image_imagen(
     if output_mime_type not in SUPPORTED_MIME_TYPES:
         raise ValueError(f"Invalid output_mime_type: {output_mime_type}. Supported values are: {SUPPORTED_MIME_TYPES}")
 
-    project_id = os.environ.get("PROJECT_ID")
-    location = os.environ.get("LOCATION")
+    project_id = os.environ.get("GCP_PROJECT_ID")
+    location = os.environ.get("GCP_LOCATION")
 
     # Use a separate client with a global endpoint for token counting
     token_client = genai.Client(vertexai=True, project=project_id, location="global")

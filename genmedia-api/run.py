@@ -1,12 +1,14 @@
 
 from dotenv import load_dotenv
 import os
+from flask import request, jsonify
+from app import create_app
+from fastmcp import FastMCP
+from app.image_generation import generate_image_imagen
+from app.gcs_utils import get_image_from_gcs
 
 # Load environment variables from .env file
 load_dotenv()
-
-from app import create_app
-
 
 # --- Debugging Step ---
 # Print the environment variables to verify they are loaded.
@@ -23,6 +25,17 @@ print("------------------------------------")
 
 
 app = create_app()
+mcp = FastMCP(name="GenMediaAPI")
+
+# Register tools
+mcp.tool(generate_image_imagen)
+mcp.tool(get_image_from_gcs)
+
+
+@app.route('/mcp', methods=['POST'])
+def handle_mcp_request():
+    response = mcp.handle_request(request.json)
+    return jsonify(response)
 
 if __name__ == "__main__":
     app.run(debug=True, port=5001)

@@ -13,7 +13,7 @@ def client():
     with app.test_client() as client:
         yield client
 
-@patch('app.generate_image_flash', autospec=True)
+@patch('app.routes.generate_image_flash', autospec=True)
 def test_generate_image_flash_endpoint(mock_generate_flash, client):
     # Arrange
     mock_generate_flash.return_value = ("test_flash_image.png", "gs://test-bucket/generated-images/test_flash_image.png")
@@ -33,7 +33,7 @@ def test_generate_image_flash_endpoint(mock_generate_flash, client):
     }
     mock_generate_flash.assert_called_once_with('an apple', 'test-bucket')
 
-@patch('app.generate_image_imagen', autospec=True)
+@patch('app.routes.generate_image_imagen', autospec=True)
 def test_generate_image_imagen_endpoint(mock_generate_imagen, client):
     # Arrange
     mock_generate_imagen.return_value = [("test_imagen_image.png", "gs://test-bucket/generated-images/test_imagen_image.png")]
@@ -76,7 +76,7 @@ def test_generate_image_imagen_endpoint(mock_generate_imagen, client):
         seed=12345
     )
 
-@patch('app.generate_image_imagen', autospec=True)
+@patch('app.routes.generate_image_imagen', autospec=True)
 def test_generate_image_seed_with_watermark(mock_generate_imagen, client):
     # Arrange
     mock_generate_imagen.side_effect = ValueError("The 'seed' parameter cannot be used when 'add_watermark' is set to true.")
@@ -93,7 +93,7 @@ def test_generate_image_seed_with_watermark(mock_generate_imagen, client):
     assert response.status_code == 400
     assert "The 'seed' parameter cannot be used when 'add_watermark' is set to true." in response.json['error']
 
-@patch('app.generate_image_imagen', autospec=True)
+@patch('app.routes.generate_image_imagen', autospec=True)
 def test_generate_image_vertex_api_error(mock_generate_imagen, client):
     # Arrange
     error_details = {'code': 400, 'message': 'Image generation failed...'}
@@ -155,7 +155,7 @@ def test_generate_image_invalid_model(client):
     assert response.status_code == 400
     assert 'Invalid model' in response.json['error']
 
-@patch('app.generate_image_imagen', autospec=True)
+@patch('app.routes.generate_image_imagen', autospec=True)
 def test_generate_image_generation_fails(mock_generate_imagen, client):
     # Arrange
     mock_generate_imagen.return_value = []

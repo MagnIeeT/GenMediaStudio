@@ -1,20 +1,13 @@
-import base64
 import mimetypes
 import os
 from google import genai
 from google.genai import types
-from google.cloud import storage
 from PIL import Image
 from io import BytesIO
 import uuid
-import datetime
 from google.api_core import exceptions
-
-class VertexAIError(Exception):
-    """Custom exception for Vertex AI API errors."""
-    def __init__(self, message, details):
-        super().__init__(message)
-        self.details = details
+from .utils import VertexAIError
+from .gcs_utils import upload_to_gcs
 
 def save_binary_file(file_name, data):
     """Saves binary data to a local file."""
@@ -22,19 +15,6 @@ def save_binary_file(file_name, data):
         f.write(data)
     print(f"File saved to: {file_name}")
 
-def upload_to_gcs(bucket_name, source_file_name, destination_blob_name):
-    """Uploads a file to the bucket and returns its filename and GCS URI."""
-    storage_client = storage.Client()
-    bucket = storage_client.bucket(bucket_name)
-    blob = bucket.blob(destination_blob_name)
-
-    blob.upload_from_filename(source_file_name)
-    print(f"File {source_file_name} uploaded to {destination_blob_name}.")
-    
-    filename = os.path.basename(destination_blob_name)
-    gcs_uri = f"gs://{bucket_name}/{destination_blob_name}"
-    
-    return filename, gcs_uri
 
 def generate_image_flash(prompt: str, bucket_name: str):
     """Generates an image using the flash model and uploads to GCS."""

@@ -94,5 +94,5 @@ jobs:
             --source . \
             --region asia-southeast1 \
             --project ${{ secrets.GCP_PROJECT_ID }} \
-            --service-account "github-actions-runner@${{ secrets.GCP_PROJECT_ID }}.iam.gserviceaccount.com" \
+            --service-account "genstudio-app@${{ secrets.GCP_PROJECT_ID }}.iam.gserviceaccount.com" \
             --allow-unauthenticated

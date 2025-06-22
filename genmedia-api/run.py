@@ -28,7 +28,7 @@ print("------------------------------------")
 app = create_app()
 
 # 2. Create the FastMCP server
-mcp = FastMCP(name="GenMediaAPI", stateless_http=True)
+mcp = FastMCP(name="GenMediaAPI")
 
 # --- Tool Wrappers ---
 def generate_image_tool(
@@ -124,10 +124,11 @@ mcp.tool(get_image_tool, name="get_image_url")
 
 
 # 4. Create the MCP sub-application
-mcp_app = mcp.http_app(path='/mcp')
+mcp_app = mcp.http_app(path='/mcp', stateless_http=True)
 
 # 5. Mount the MCP server as a sub-application
 app.mount("/mcp-server", mcp_app)
+
 
 # 6. Set the lifespan context for the main app
 app.router.lifespan_context = mcp_app.lifespan

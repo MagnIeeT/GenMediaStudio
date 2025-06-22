@@ -1,8 +1,8 @@
 from fastapi import APIRouter, HTTPException, Depends
-from fastapi.responses import Response
+from fastapi.responses import Response, RedirectResponse
 import os
 from pydantic import BaseModel
-from .gcs_utils import get_image_from_gcs
+from .gcs_utils import get_image_from_gcs, generate_signed_url
 from .image_generation import (
     generate_image_imagen, 
     IMAGEN_MODELS, 
@@ -11,7 +11,7 @@ from .image_generation import (
     SUPPORTED_PERSON_GENERATION,
     SUPPORTED_MIME_TYPES
 )
-from .utils import VertexAIError
+from .utils import VertexAIError, SignedUrlError
 from agent import invoke_agent
 from enum import Enum
 
@@ -65,12 +65,23 @@ def home():
 
 @router.get("/images/{filename}")
 def get_image(filename: str):
-    """Serves an image from the GCS bucket."""
+    """Returns a new signed URL for an existing image in the GCS bucket."""
     bucket_name = os.environ.get("GCS_BUCKET_NAME")
-    image_data, mimetype = get_image_from_gcs(bucket_name, filename)
-    if image_data:
-        return Response(content=image_data.getvalue(), media_type=mimetype)
-    raise HTTPException(status_code=404, detail="Image not found")
+    if not bucket_name:
+        raise HTTPException(status_code=500, detail="GCS_BUCKET_NAME not configured")
+
+    blob_name = f"generated-images/{filename}"
+    
+    try:
+        signed_url = generate_signed_url(bucket_name, blob_name)
+        if signed_url:
+            return {"signed_url": signed_url}
+    except SignedUrlError as e:
+        if "not found" in str(e).lower():
+            raise HTTPException(status_code=404, detail=str(e))
+        raise HTTPException(status_code=500, detail={"message": str(e), "details": e.details})
+    
+    raise HTTPException(status_code=404, detail="Image not found or failed to generate signed URL")
 
 @router.post("/interact")
 def interact_with_agent_route(request: InteractRequest):
@@ -106,14 +117,17 @@ def generate_image_route(request: GenerateImageRequest):
             seed=request.seed
         )
         for image_filename, gcs_uri in image_data_list:
+            blob_name = f"generated-images/{image_filename}"
+            signed_url = generate_signed_url(bucket_name, blob_name)
             results.append({
                 "image_url": f"/images/{image_filename}",
-                "gcs_uri": gcs_uri
+                "gcs_uri": gcs_uri,
+                "signed_url": signed_url
             })
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
-    except VertexAIError as e:
-        raise HTTPException(status_code=500, detail=e.details)
+    except (VertexAIError, SignedUrlError) as e:
+        raise HTTPException(status_code=500, detail=e.details if hasattr(e, 'details') else str(e))
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Failed to generate image: {str(e)}")
 

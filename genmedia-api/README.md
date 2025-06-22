@@ -230,30 +230,53 @@ Response:
 }
 ```
 
+### Refresh a Signed URL
+
+This endpoint provides a new, temporary signed URL for an existing image.
+
+- **URL**: `/images/{filename}`
+- **Method**: `GET`
+- **Success Response**:
+  ```json
+  {
+    "signed_url": "https://storage.googleapis.com/..."
+  }
+  ```
+
 ---
-## Choosing Between `image_url` and `gcs_uri`
 
-The API returns two URLs to provide flexibility for different use cases.
+## Choosing Between `image_url`, `gcs_uri`, and `signed_url`
 
-### `image_url` (`/images/...`)
+The API returns three URLs to provide flexibility for different use cases.
 
--   **How it Works:** This is a **proxied URL**. When your application requests this URL, it hits this API, which then securely fetches the image from the private Google Cloud Storage bucket and streams it back to the client.
--   **When to Use It:** Testing or with prototypes - might be slow though (obviously)
+### `signed_url` (https://storage.googleapis.com/...)
+
+-   **How it Works:** This is a temporary, secure link to the image directly in Google Cloud Storage. It grants time-limited access to the private object.
+-   **When to Use It:** This is the **recommended URL for most use cases**, especially for displaying images in a web frontend.
 -   **Pros:**
-    -   **Simple and Secure:** Your GCS bucket remains completely private. The client doesn't need any special permissions or credentials.
-    -   **Hides Implementation Details:** You can change your storage backend later without affecting your clients.
+    -   **High Performance & Low Latency:** The client fetches the image directly from GCS, which is fast and efficient.
+    -   **Secure:** The link expires automatically, preventing permanent public access.
 -   **Con:**
-    -   **Higher Latency:** Because this API acts as a middleman, there is a slight performance overhead. The image is downloaded to the API server and then uploaded to the client, which can be slower for very large files or high-traffic scenarios.
+    -   **Temporary:** The URL will stop working after a set time (currently 15 minutes).
+
+### `image_url` (`/images/{filename}`)
+
+-   **How it Works:** This is an API endpoint that, when called, generates a *new* `signed_url` and returns it in a JSON response. It acts as a manual refresh mechanism.
+-   **When to Use It:** Use this endpoint if a `signed_url` has expired and you need to generate a new one for a client.
+-   **Pros:**
+    -   **Simple Refresh:** Provides a consistent way to get a new, valid URL for an image.
+-   **Con:**
+    -   **Requires an API Call:** It's an extra step compared to using the `signed_url` directly.
 
 ### `gcs_uri` (`gs://...`)
 
 -   **How it Works:** This is the direct and permanent identifier for the object in Google Cloud Storage.
 -   **When to Use It:** This is ideal for **backend services, data pipelines, or other server-side processes** that have their own secure authentication to Google Cloud.
 -   **Pros:**
-    -   **High Performance:** Your backend services can access the file directly from Google's infrastructure with very low latency.
     -   **Permanent Reference:** This URI is the canonical identifier for the object.
 -   **Con:**
     -   **Not for Public Use:** This URI is not a web link and cannot be used directly in a browser `<img>` tag. It requires the client to be authenticated with Google Cloud and have the necessary permissions to access the bucket.
+
 
 ---
 ## Running Tests

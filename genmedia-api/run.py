@@ -5,7 +5,7 @@ import uvicorn
 from app import create_app
 from fastmcp import FastMCP
 from app.image_generation import generate_image_imagen
-from app.gcs_utils import get_image_from_gcs
+from app.gcs_utils import get_image_from_gcs, generate_signed_url
 import base64
 
 # Load environment variables from .env file
@@ -44,12 +44,10 @@ def generate_image_tool(
     seed: int = None,
 ):
     """
-    Generates one or more images based on a detailed text prompt using Google's Imagen models and uploads them to a GCS bucket.
+    Generates one or more images and returns a temporary signed URL for each.
 
-    This tool is ideal for creating high-quality images from textual descriptions.
-    It supports various customization options, including aspect ratio, negative prompts, and safety filters.
-
-    The GCS bucket name is automatically retrieved from the `GCS_BUCKET_NAME` environment variable.
+    This is the primary tool for creating new images. It returns a temporary, secure URL (`signed_url`)
+    that can be used directly to display or download the image. This URL is recommended for most use cases.
 
     Args:
         prompt: The detailed text description of the image to generate.
@@ -64,7 +62,8 @@ def generate_image_tool(
         seed: A random seed for reproducible image generation.
 
     Returns:
-        A list of dictionaries, where each dictionary contains the proxied `image_url` and the direct `gcs_uri` for a generated image.
+        A list of dictionaries, where each dictionary contains the `signed_url` (a temporary, direct link to the image),
+        the `image_url` (an API endpoint to refresh the signed URL), and the `gcs_uri` (the permanent GCS path).
     """
     bucket_name = os.getenv("GCS_BUCKET_NAME")
     if not bucket_name:
@@ -86,39 +85,43 @@ def generate_image_tool(
 
     results = []
     for image_filename, gcs_uri in image_data_list:
+        blob_name = f"generated-images/{image_filename}"
+        signed_url = generate_signed_url(bucket_name, blob_name)
         results.append({
             "image_url": f"/images/{image_filename}",
-            "gcs_uri": gcs_uri
+            "gcs_uri": gcs_uri,
+            "signed_url": signed_url
         })
     return results
 
 def get_image_tool(filename: str):
     """
-    Retrieves a specific image from Google Cloud Storage and returns it as a base64 encoded string.
+    Generates a new, temporary signed URL for an existing image file.
 
-    This tool is useful for fetching previously generated images for display or further processing.
-    The GCS bucket name is automatically retrieved from the `GCS_BUCKET_NAME` environment variable.
+    Use this tool when you have the filename of an image and need a fresh, temporary URL to access it.
+    This is useful if a previous signed URL has expired.
 
     Args:
         filename: The name of the image file to retrieve (e.g., 'my-image.png').
 
     Returns:
-        A dictionary containing the base64 encoded image data and its MIME type.
+        A dictionary containing the new `signed_url`.
         Returns an error dictionary if the image is not found.
     """
     bucket_name = os.getenv("GCS_BUCKET_NAME")
     if not bucket_name:
         raise ValueError("GCS_BUCKET_NAME environment variable not set")
     
-    image_data_io, mimetype = get_image_from_gcs(bucket_name, filename)
-    if image_data_io:
-        encoded_image = base64.b64encode(image_data_io.getvalue()).decode('utf-8')
-        return {"image_data": encoded_image, "mimetype": mimetype}
-    return {"error": "Image not found"}
+    blob_name = f"generated-images/{filename}"
+    signed_url = generate_signed_url(bucket_name, blob_name)
+    if signed_url:
+        return {"signed_url": signed_url}
+    return {"error": "Image not found or failed to generate signed URL"}
 
 # 3. Register tools with the MCP server
 mcp.tool(generate_image_tool, name="generate_image")
-mcp.tool(get_image_tool, name="get_image")
+mcp.tool(get_image_tool, name="get_image_url")
+
 
 # 4. Create the MCP sub-application
 mcp_app = mcp.http_app(path='/mcp')

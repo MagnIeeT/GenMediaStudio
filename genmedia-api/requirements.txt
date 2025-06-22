@@ -8,3 +8,4 @@ google-cloud-storage
 pillow
 pytest
 fastmcp
+google-auth

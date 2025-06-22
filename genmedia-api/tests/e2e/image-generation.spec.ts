@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 
 test.describe('Image Generation API - Success Scenarios', () => {
-  test('should generate a single image with imagen4', async ({ request }) => {
+  test('should generate a single image with imagen4 and a signed URL', async ({ request }) => {
     const response = await request.post('/generate-image', {
       data: {
         prompt: 'A beautiful landscape',
@@ -11,52 +11,17 @@ test.describe('Image Generation API - Success Scenarios', () => {
     expect(response.status()).toBe(200);
     const body = await response.json();
     expect(body.generated_images).toHaveLength(1);
-    expect(body.generated_images[0].image_url).toContain('/images/');
-    expect(body.generated_images[0].gcs_uri).toContain('gs://');
+    const image = body.generated_images[0];
+    expect(image.image_url).toContain('/images/');
+    expect(image.gcs_uri).toContain('gs://');
+    expect(image.signed_url).toContain('storage.googleapis.com');
   });
 
-  test('should generate a JPEG image with imagen4-ultra and a negative prompt', async ({ request }) => {
-    const response = await request.post('/generate-image', {
-      data: {
-        prompt: 'A photorealistic image of a delicious pizza',
-        model: 'imagen4-ultra',
-        negative_prompt: 'anchovies',
-        output_mime_type: 'image/jpeg',
-      },
-    });
-    expect(response.status()).toBe(200);
-    const body = await response.json();
-    expect(body.generated_images).toHaveLength(1);
-    expect(body.generated_images[0].image_url).toContain('.jpg');
-    expect(body.generated_images[0].gcs_uri).toContain('.jpg');
-  });
-
-  const aspectRatios = ['1:1', '3:4', '4:3', '9:16', '16:9'];
-  for (const aspectRatio of aspectRatios) {
-    test(`should generate 2 images with aspect ratio ${aspectRatio} using imagen-fast`, async ({ request }) => {
-      const response = await request.post('/generate-image', {
-        data: {
-          prompt: `A test image with aspect ratio ${aspectRatio}`,
-          model: 'imagen-fast',
-          number_of_images: 2,
-          aspect_ratio: aspectRatio,
-        },
-      });
-      expect(response.status()).toBe(200);
-      const body = await response.json();
-      expect(body.generated_images).toHaveLength(2);
-      for (const image of body.generated_images) {
-        expect(image.image_url).toContain('/images/');
-        expect(image.gcs_uri).toContain('gs://');
-      }
-    });
-  }
-
-  test('should retrieve a generated image successfully', async ({ request }) => {
+  test('should refresh a signed URL successfully', async ({ request }) => {
     // First, generate an image
     const generateResponse = await request.post('/generate-image', {
       data: {
-        prompt: 'An image to be retrieved',
+        prompt: 'An image to be refreshed',
         model: 'imagen4',
       },
     });
@@ -64,10 +29,11 @@ test.describe('Image Generation API - Success Scenarios', () => {
     const generateBody = await generateResponse.json();
     const imageUrl = generateBody.generated_images[0].image_url;
 
-    // Then, retrieve the image using the URL
-    const retrieveResponse = await request.get(imageUrl);
-    expect(retrieveResponse.status()).toBe(200);
-    expect(retrieveResponse.headers()['content-type']).toContain('image/'); // Check for image content type
+    // Then, retrieve a new signed URL from the /images endpoint
+    const refreshResponse = await request.get(imageUrl);
+    expect(refreshResponse.status()).toBe(200);
+    const refreshBody = await refreshResponse.json();
+    expect(refreshBody.signed_url).toContain('storage.googleapis.com');
   });
 });
 

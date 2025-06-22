@@ -112,6 +112,7 @@ jobs:
           GCP_PROJECT_ID: ${{ secrets.GCP_PROJECT_ID }}
           GCS_BUCKET_NAME: ${{ secrets.GCS_BUCKET_NAME }}
           GCP_LOCATION: ${{ secrets.GCP_LOCATION }}
+          SIGNING_SERVICE_ACCOUNT_EMAIL: ${{ secrets.GCP_SERVICE_ACCOUNT }}
           CI: true
 
       - name: Upload Playwright report

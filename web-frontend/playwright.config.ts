@@ -9,8 +9,8 @@ const baseURL = `http://localhost:${PORT}`;
 export default defineConfig({
   timeout: 30 * 1000,
   testDir: path.join(__dirname, "e2e"),
-  retries: 2,
-  outputDir: "test-results/",
+  reporter: 'html',
+  retries: process.env.CI ? 2 : 0,
 
   // https://playwright.dev/docs/test-advanced#launching-a-development-web-server-during-the-tests
   webServer: {

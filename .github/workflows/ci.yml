@@ -4,9 +4,13 @@ on:
   push:
     branches:
       - main
+    paths:
+      - "genmedia-api/**"
   pull_request:
     branches:
       - main
+    paths:
+      - "genmedia-api/**"
 
 jobs:
   python-tests:

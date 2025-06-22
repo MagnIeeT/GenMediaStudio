@@ -32,34 +32,34 @@ def generate_signed_url(bucket_name, blob_name):
         )
         storage_client = storage.Client(credentials=signing_credentials)
     else:
-        # In a deployed environment, the default client uses the attached service account
-        storage_client = storage.Client()
+        # In a deployed environment, use the IAM API to sign the URL
+        credentials, project_id = google.auth.default()
+        storage_client = storage.Client(credentials=credentials)
+        
+        bucket = storage_client.bucket(bucket_name)
+        blob = bucket.blob(blob_name)
 
-    bucket = storage_client.bucket(bucket_name)
-    blob = bucket.blob(blob_name)
+        if not blob.exists():
+            raise SignedUrlError("Image not found in GCS bucket.", details={"bucket": bucket_name, "blob": blob_name})
 
-    if not blob.exists():
-        raise SignedUrlError("Image not found in GCS bucket.", details={"bucket": bucket_name, "blob": blob_name})
+        expiration = datetime.timedelta(minutes=15)
 
-    expiration = datetime.timedelta(minutes=15)
-
-    try:
-        # The blob object was created from the (potentially impersonated) client,
-        # so it will use the correct credentials for signing.
-        url = blob.generate_signed_url(
-            version="v4",
-            expiration=expiration,
-            method="GET",
-        )
-        return url
-    except Exception as e:
-        error_message = (
-            "Failed to generate signed URL. If running locally, ensure you have authenticated via "
-            "`gcloud auth application-default login` and have permissions to impersonate the "
-            f"service account specified in SIGNING_SERVICE_ACCOUNT_EMAIL ('{service_account_email}'). "
-            "Your user account needs the 'Service Account Token Creator' role on the target service account."
-        )
-        raise SignedUrlError(error_message, details=str(e)) from e
+        try:
+            # Use the IAM credentials API to sign the URL
+            url = blob.generate_signed_url(
+                version="v4",
+                expiration=expiration,
+                method="GET",
+                service_account_email=credentials.service_account_email,
+                access_token=credentials.token,
+            )
+            return url
+        except Exception as e:
+            error_message = (
+                f"Failed to generate signed URL in production: {e}. "
+                "Ensure the service account has the 'Service Account Token Creator' role."
+            )
+            raise SignedUrlError(error_message, details=str(e)) from e
 
 
 def upload_to_gcs(bucket_name, source_file_name, destination_blob_name):

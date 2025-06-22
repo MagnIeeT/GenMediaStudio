@@ -4,7 +4,10 @@ import type { User } from "next-auth";
 
 export const adminApp =
   getApps().length === 0
-    ? initializeApp({ credential: applicationDefault() })
+    ? initializeApp({
+        credential: applicationDefault(),
+        projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID,
+      })
     : getApps()[0];
 export const db = getFirestore(adminApp);
 

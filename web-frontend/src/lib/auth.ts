@@ -5,6 +5,7 @@ import { serverTrpc } from "./trpc/server-client";
 export const { auth, handlers, signIn, signOut } = NextAuth({
   pages: {
     signIn: "/auth",
+    error: "/auth/error",
   },
   providers: [
     Google({

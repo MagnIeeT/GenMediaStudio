@@ -12,7 +12,6 @@ from .image_generation import (
     SUPPORTED_MIME_TYPES
 )
 from .utils import VertexAIError, SignedUrlError
-from agent import invoke_agent
 from enum import Enum
 
 router = APIRouter()
@@ -43,9 +42,6 @@ class PersonGenerationEnum(str, Enum):
 class MimeTypeEnum(str, Enum):
     png = "image/png"
     jpeg = "image/jpeg"
-
-class InteractRequest(BaseModel):
-    query: str
 
 class GenerateImageRequest(BaseModel):
     prompt: str
@@ -82,14 +78,6 @@ def get_image(filename: str):
         raise HTTPException(status_code=500, detail={"message": str(e), "details": e.details})
     
     raise HTTPException(status_code=404, detail="Image not found or failed to generate signed URL")
-
-@router.post("/interact")
-def interact_with_agent_route(request: InteractRequest):
-    try:
-        agent_response = invoke_agent(request.dict())
-        return agent_response
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Failed to process request with ADK agent: {str(e)}")
 
 @router.post("/generate-image")
 def generate_image_route(request: GenerateImageRequest):

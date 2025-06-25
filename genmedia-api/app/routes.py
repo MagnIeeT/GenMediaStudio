@@ -11,6 +11,7 @@ from .image_generation import (
     SUPPORTED_PERSON_GENERATION,
     SUPPORTED_MIME_TYPES
 )
+from .audio_generation import generate_audio_tts, DEFAULT_TTS_VOICE
 from .utils import VertexAIError, SignedUrlError
 from enum import Enum
 
@@ -54,6 +55,11 @@ class GenerateImageRequest(BaseModel):
     add_watermark: bool = True
     output_mime_type: MimeTypeEnum = MimeTypeEnum.png
     seed: int = None
+
+class GenerateAudioRequest(BaseModel):
+    text: str
+    style: str
+    voice_name: str = DEFAULT_TTS_VOICE
 
 @router.get("/")
 def home():
@@ -123,3 +129,54 @@ def generate_image_route(request: GenerateImageRequest):
         return {"generated_images": results}
     else:
         raise HTTPException(status_code=500, detail="Failed to generate image")
+
+@router.post("/generate-audio")
+def generate_audio_route(request: GenerateAudioRequest):
+    bucket_name = os.environ.get("GCS_BUCKET_NAME")
+    if not bucket_name:
+        raise HTTPException(status_code=500, detail="GCS_BUCKET_NAME not set")
+
+    try:
+        audio_filename, gcs_uri = generate_audio_tts(
+            text_to_speak=request.text,
+            style=request.style,
+            bucket_name=bucket_name,
+            voice_name=request.voice_name
+        )
+        
+        blob_name = f"generated-audio/{audio_filename}"
+        signed_url = generate_signed_url(bucket_name, blob_name)
+        
+        return {
+            "audio_url": f"/audio/{audio_filename}", 
+            "gcs_uri": gcs_uri,
+            "signed_url": signed_url
+        }
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    except VertexAIError as e:
+        raise HTTPException(status_code=500, detail=e.details if hasattr(e, 'details') else str(e))
+    except SignedUrlError as e:
+        raise HTTPException(status_code=500, detail={"message": str(e), "details": e.details})
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Failed to generate audio: {str(e)}")
+
+@router.get("/audio/{filename}")
+def get_audio(filename: str):
+    """Returns a new signed URL for an existing audio file in the GCS bucket."""
+    bucket_name = os.environ.get("GCS_BUCKET_NAME")
+    if not bucket_name:
+        raise HTTPException(status_code=500, detail="GCS_BUCKET_NAME not configured")
+
+    blob_name = f"generated-audio/{filename}"
+    
+    try:
+        signed_url = generate_signed_url(bucket_name, blob_name)
+        if signed_url:
+            return {"signed_url": signed_url}
+    except SignedUrlError as e:
+        if "not found" in str(e).lower():
+             raise HTTPException(status_code=404, detail=str(e))
+        raise HTTPException(status_code=500, detail={"message": str(e), "details": e.details})
+    
+    raise HTTPException(status_code=404, detail="Audio file not found or failed to generate signed URL")

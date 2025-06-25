@@ -18,20 +18,6 @@ export const SIDEBAR_CONFIG: {
       title: "Brand Kit",
       url: "/brand-kit",
       icon: Frame,
-      items: [
-        {
-          title: "Color Palette",
-          url: "/color-palette",
-        },
-        {
-          title: "Logo Set",
-          url: "/logo-set",
-        },
-        {
-          title: "Fonts & Styling",
-          url: "/fonts-styling",
-        },
-      ],
     },
     {
       title: "Templates",

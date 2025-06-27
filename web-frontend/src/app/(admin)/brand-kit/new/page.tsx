@@ -1,3 +1,4 @@
+import BrandKitForm from "@/components/brand-kit/brand-kit-form";
 import { TitleBar } from "@/components/title-bar";
 import { Metadata } from "next";
 
@@ -12,7 +13,7 @@ export default function Page() {
         title="Create Brand Kit"
         description="Create a new brand kit to represent your brand, including color palette, logo set, and font styles."
       />
-      {/* Brand Kit Form */}
+      <BrandKitForm />
     </>
   );
 }

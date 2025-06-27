@@ -1,4 +1,4 @@
-import Editor from "@/components/templates/editor";
+import EditorLoader from "@/components/templates/editor-loader";
 import { TitleBar } from "@/components/title-bar";
 import { Metadata } from "next";
 
@@ -13,7 +13,7 @@ export default function Page() {
         title="Create Template"
         description="Create a new template to guide your AI generations, ensuring consistent style and content."
       />
-      <Editor />
+      <EditorLoader />
     </>
   );
 }

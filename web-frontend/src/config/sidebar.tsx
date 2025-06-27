@@ -23,16 +23,6 @@ export const SIDEBAR_CONFIG: {
       title: "Templates",
       url: "/templates",
       icon: LayoutTemplate,
-      items: [
-        {
-          title: "Create",
-          url: "/create",
-        },
-        {
-          title: "Library",
-          url: "/library",
-        },
-      ],
     },
     {
       title: "Image Generation",

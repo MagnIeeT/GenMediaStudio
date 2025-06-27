@@ -2,6 +2,7 @@ import { AppSidebar } from "@/components/app-sidebar";
 import { Header } from "@/components/header";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { auth } from "@/lib/auth";
+import { cookies } from "next/headers";
 
 export default async function RootLayout({
   children,
@@ -9,8 +10,10 @@ export default async function RootLayout({
   children: React.ReactNode;
 }>) {
   const session = await auth();
+  const sidebarState = (await cookies()).get("sidebar_state");
+  const isSidebarOpen = sidebarState?.value !== "false";
   return (
-    <SidebarProvider>
+    <SidebarProvider defaultOpen={isSidebarOpen}>
       <AppSidebar session={session} />
       <SidebarInset>
         <Header />

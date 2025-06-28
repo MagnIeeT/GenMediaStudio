@@ -1,10 +1,25 @@
 "use client";
 
-import { Button } from "@/components/ui/button";
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarGroup,
+  SidebarGroupLabel,
+  SidebarHeader,
+  SidebarInset,
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+  SidebarProvider,
+} from "@/components/ui/sidebar";
 import Konva from "konva";
+import { Edit2Icon } from "lucide-react";
 import { useLayoutEffect, useRef, useState } from "react";
 import { Image, Layer, Rect, Stage, Text, Transformer } from "react-konva";
 import useImage from "use-image";
+import { Input } from "../ui/input";
+import { Label } from "../ui/label";
+import { EditorHeader } from "./editor-header";
 
 interface ShapeProps {
   id: string;
@@ -265,35 +280,38 @@ const ShapeNode = ({
 
 export default function Editor() {
   const containerRef = useRef<HTMLDivElement>(null);
-  const [size, setSize] = useState({ width: 0, height: 0 });
+  const [size, setSize] = useState({ width: 1, height: 1 });
   const [texts, setTexts] = useState<ShapeProps[]>([]);
   const [images, setImages] = useState<ShapeProps[]>([]);
   const [shapes, setShapes] = useState<ShapeProps[]>([]);
   const [selectedId, _selectShape] = useState<string | null>(null);
-  const [activeTab, setActiveTab] = useState("elements");
+  const [aspectRatio, setAspectRatio] = useState(9 / 16);
 
   const selectShape = (id: string | null) => {
     _selectShape(id);
-    if (id) {
-      setActiveTab("properties");
-    } else {
-      setActiveTab("elements");
-    }
   };
 
   useLayoutEffect(() => {
     function updateSize() {
       if (containerRef.current) {
-        setSize({
-          width: containerRef.current.offsetWidth,
-          height: containerRef.current.offsetHeight,
-        });
+        const { offsetWidth, offsetHeight } = containerRef.current;
+        let newWidth, newHeight;
+
+        if (offsetWidth / offsetHeight > aspectRatio) {
+          newHeight = offsetHeight;
+          newWidth = offsetHeight * aspectRatio;
+        } else {
+          newWidth = offsetWidth;
+          newHeight = offsetWidth / aspectRatio;
+        }
+
+        setSize({ width: newWidth, height: newHeight });
       }
     }
     window.addEventListener("resize", updateSize);
     updateSize();
     return () => window.removeEventListener("resize", updateSize);
-  }, []);
+  }, [aspectRatio]);
 
   const addText = () => {
     setTexts([
@@ -365,61 +383,59 @@ export default function Editor() {
   };
 
   return (
-    <div className="flex w-full h-full">
-      <div className="w-72 border-r bg-zinc-700 flex flex-col">
-        <div className="flex-shrink-0 border-b">
-          <div className="flex">
-            <button
-              className={`flex-1 p-3 text-sm font-semibold ${
-                activeTab === "elements"
-                  ? "bg-zinc-600 border-b-2 border-blue-500"
-                  : "text-zinc-500"
-              }`}
-              onClick={() => setActiveTab("elements")}
-            >
-              Elements
-            </button>
-            <button
-              className={`flex-1 p-3 text-sm font-semibold ${
-                activeTab === "properties"
-                  ? "bg-zinc-600 border-b-2 border-blue-500"
-                  : "text-zinc-500"
-              }`}
-              onClick={() => setActiveTab("properties")}
-            >
-              Properties
-            </button>
-          </div>
-        </div>
-        <div className="flex-1 p-4 space-y-4 overflow-y-auto">
-          {activeTab === "elements" && (
-            <div>
-              <h3 className="text-lg font-semibold mb-4">Elements</h3>
-              <Button onClick={addText} className="w-full">
-                Add Text
-              </Button>
-              <Button onClick={addImage} className="w-full mt-2">
-                Add Image
-              </Button>
-              <Button onClick={addShape} className="w-full mt-2">
-                Add Rectangle
-              </Button>
-            </div>
-          )}
-          {activeTab === "properties" && (
-            <div>
-              <h3 className="text-lg font-semibold mb-4">Properties</h3>
+    <SidebarProvider className="flex h-full items-start">
+      <Sidebar collapsible="none" variant="inset">
+        <SidebarHeader>
+          <SidebarMenuButton size="lg" asChild>
+            <a href="#">
+              <div className="bg-violet-500 text-sidebar-primary-foreground flex aspect-square size-8 items-center justify-center rounded-lg">
+                <Edit2Icon className="size-4" />
+              </div>
+              <div className="grid flex-1 text-left text-sm leading-tight">
+                <span className="truncate font-medium">Template Editor</span>
+                <span className="truncate text-xs text-zinc-400">
+                  GenStudio
+                </span>
+              </div>
+            </a>
+          </SidebarMenuButton>
+        </SidebarHeader>
+        <SidebarContent>
+          <SidebarGroup>
+            <SidebarGroupLabel>Elements</SidebarGroupLabel>
+            <SidebarMenu>
+              <SidebarMenuItem>
+                <SidebarMenuButton onClick={addText}>
+                  Add Text
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+              <SidebarMenuItem>
+                <SidebarMenuButton onClick={addImage}>
+                  Add Image
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+              <SidebarMenuItem>
+                <SidebarMenuButton onClick={addShape}>
+                  Add Rectangle
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            </SidebarMenu>
+          </SidebarGroup>
+          <SidebarGroup>
+            <SidebarGroupLabel>Properties</SidebarGroupLabel>
+            <SidebarMenu className="p-2">
               {selectedShape ? (
                 <div className="space-y-4">
                   {selectedShape.text !== undefined && (
                     <div>
-                      <label className="text-sm font-medium">Font Size</label>
-                      <input
+                      <Label>Font Size</Label>
+                      <Input
                         type="number"
-                        className="w-full p-2 border rounded mt-1"
                         value={selectedShape.fontSize || 20}
                         onChange={(e) =>
-                          updateShape({ fontSize: parseInt(e.target.value) })
+                          updateShape({
+                            fontSize: parseInt(e.target.value),
+                          })
                         }
                       />
                     </div>
@@ -427,8 +443,8 @@ export default function Editor() {
                   {(selectedShape.text !== undefined ||
                     selectedShape.shapeType !== undefined) && (
                     <div>
-                      <label className="text-sm font-medium">Fill Color</label>
-                      <input
+                      <Label>Fill Color</Label>
+                      <Input
                         type="color"
                         className="w-full p-1 h-10 border rounded mt-1"
                         value={selectedShape.fill || "#000000"}
@@ -438,72 +454,91 @@ export default function Editor() {
                   )}
                 </div>
               ) : (
-                <p className="text-sm text-zinc-400">No element selected</p>
+                <p className="text-sm text-gray-500">No element selected</p>
               )}
+            </SidebarMenu>
+          </SidebarGroup>
+        </SidebarContent>
+      </Sidebar>
+      <SidebarInset className="h-full">
+        <EditorHeader
+          aspectRatio={aspectRatio}
+          setAspectRatio={setAspectRatio}
+        />
+        <div className="h-full bg-zinc-800 flex flex-col">
+          <div
+            className="flex-1 flex items-center justify-center p-4"
+            ref={containerRef}
+          >
+            <div
+              style={{
+                width: size.width,
+                height: size.height,
+                backgroundColor: "white",
+              }}
+            >
+              <Stage
+                width={size.width}
+                height={size.height}
+                onMouseDown={(e) => {
+                  const clickedOnEmpty = e.target === e.target.getStage();
+                  if (clickedOnEmpty) {
+                    selectShape(null);
+                  }
+                }}
+              >
+                <Layer>
+                  {texts.map((text, i) => (
+                    <TextNode
+                      key={i}
+                      shapeProps={text}
+                      isSelected={text.id === selectedId}
+                      onSelect={() => {
+                        selectShape(text.id);
+                      }}
+                      onChange={(newAttrs) => {
+                        const txts = texts.slice();
+                        txts[i] = newAttrs;
+                        setTexts(txts);
+                      }}
+                    />
+                  ))}
+                  {images.map((image, i) => (
+                    <URLImage
+                      key={i}
+                      shapeProps={image}
+                      isSelected={image.id === selectedId}
+                      onSelect={() => {
+                        selectShape(image.id);
+                      }}
+                      onChange={(newAttrs) => {
+                        const imgs = images.slice();
+                        imgs[i] = newAttrs;
+                        setImages(imgs);
+                      }}
+                    />
+                  ))}
+                  {shapes.map((shape, i) => (
+                    <ShapeNode
+                      key={i}
+                      shapeProps={shape}
+                      isSelected={shape.id === selectedId}
+                      onSelect={() => {
+                        selectShape(shape.id);
+                      }}
+                      onChange={(newAttrs) => {
+                        const shps = shapes.slice();
+                        shps[i] = newAttrs;
+                        setShapes(shps);
+                      }}
+                    />
+                  ))}
+                </Layer>
+              </Stage>
             </div>
-          )}
+          </div>
         </div>
-      </div>
-      <div ref={containerRef} className="flex-1 h-full bg-zinc-800">
-        <Stage
-          width={size.width}
-          height={size.height}
-          onMouseDown={(e) => {
-            const clickedOnEmpty = e.target === e.target.getStage();
-            if (clickedOnEmpty) {
-              selectShape(null);
-            }
-          }}
-        >
-          <Layer>
-            {texts.map((text, i) => (
-              <TextNode
-                key={i}
-                shapeProps={text}
-                isSelected={text.id === selectedId}
-                onSelect={() => {
-                  selectShape(text.id);
-                }}
-                onChange={(newAttrs) => {
-                  const txts = texts.slice();
-                  txts[i] = newAttrs;
-                  setTexts(txts);
-                }}
-              />
-            ))}
-            {images.map((image, i) => (
-              <URLImage
-                key={i}
-                shapeProps={image}
-                isSelected={image.id === selectedId}
-                onSelect={() => {
-                  selectShape(image.id);
-                }}
-                onChange={(newAttrs) => {
-                  const imgs = images.slice();
-                  imgs[i] = newAttrs;
-                  setImages(imgs);
-                }}
-              />
-            ))}
-            {shapes.map((shape, i) => (
-              <ShapeNode
-                key={i}
-                shapeProps={shape}
-                isSelected={shape.id === selectedId}
-                onSelect={() => {
-                  selectShape(shape.id);
-                }}
-                onChange={(newAttrs) => {
-                  const shps = shapes.slice();
-                  shps[i] = newAttrs;
-                  setShapes(shps);
-                }}
-              />
-            ))}
-          </Layer>
-        </Stage>
-      </div>
-    </div>
+      </SidebarInset>
+    </SidebarProvider>
   );
 }

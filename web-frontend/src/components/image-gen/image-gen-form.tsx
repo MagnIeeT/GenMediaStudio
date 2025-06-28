@@ -2,6 +2,13 @@
 
 import { Button } from "@/components/ui/button";
 import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import {
   Form,
   FormControl,
   FormField,
@@ -21,6 +28,9 @@ import { Textarea } from "@/components/ui/textarea";
 import ApiService from "@/lib/api";
 import { GenerateImageDto, generateImageSchema } from "@/types/image-gen";
 import { zodResolver } from "@hookform/resolvers/zod";
+import Image from "next/image";
+import Link from "next/link";
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { Input } from "../ui/input";
 
@@ -50,6 +60,7 @@ const SAFETY_FILTER_LEVEL: Record<
 };
 
 export default function ImageGenForm() {
+  const [generatedImages, setGeneratedImages] = useState<string[]>([]);
   const form = useForm<GenerateImageDto>({
     resolver: zodResolver(generateImageSchema),
     defaultValues: {
@@ -66,12 +77,41 @@ export default function ImageGenForm() {
   async function onSubmit(data: GenerateImageDto) {
     const api = new ApiService();
     const resp = await api.images.generate(data);
-    console.log(data, resp);
+    if (resp.generated_images && resp.generated_images.length > 0) {
+      setGeneratedImages(resp.generated_images.map((img) => img.signed_url));
+    }
     form.reset();
   }
 
   return (
     <div className="flex flex-col gap-12">
+      <Dialog
+        open={generatedImages.length > 0}
+        onOpenChange={() => setGeneratedImages([])}
+      >
+        <DialogContent className="sm:max-w-2xl">
+          <DialogHeader>
+            <DialogTitle>Generated Images</DialogTitle>
+          </DialogHeader>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {generatedImages.map((image, idx) => (
+              <Image
+                key={idx}
+                src={image}
+                alt={`Generated image ${idx + 1}`}
+                draggable={false}
+                width={512}
+                height={512}
+              />
+            ))}
+          </div>
+          <DialogFooter>
+            <Link href="/image-gen">
+              <Button variant="destructive">Close</Button>
+            </Link>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
       <Form {...form}>
         <form
           className="flex flex-col gap-8"
@@ -259,8 +299,11 @@ export default function ImageGenForm() {
             <Button variant="destructive" type="reset">
               Reset
             </Button>
-            <Button disabled={!form.formState.isValid} type="submit">
-              Generate
+            <Button
+              disabled={!form.formState.isValid || form.formState.isSubmitting}
+              type="submit"
+            >
+              {form.formState.isSubmitting ? "Generating..." : "Generate"}
             </Button>
           </div>
         </form>

@@ -1,5 +1,5 @@
 import { InteractRequest } from "@/types/api";
-import { GenerateImageDto } from "@/types/image-gen";
+import { GenerateImageDto, GenerateImageResponse } from "@/types/image-gen";
 
 class BaseApiService {
   protected getApiUrl() {
@@ -20,7 +20,7 @@ class BaseApiService {
     return response.json();
   }
 
-  protected async post<T>(endpoint: string, data: T) {
+  protected async post<T, U>(endpoint: string, data: T): Promise<U> {
     const response = await fetch(`${this.getApiUrl()}/${endpoint}`, {
       method: "POST",
       headers: {
@@ -41,7 +41,10 @@ class ImageService extends BaseApiService {
   }
 
   generate(data: GenerateImageDto) {
-    return this.post("generate-image", data);
+    return this.post<GenerateImageDto, GenerateImageResponse>(
+      "generate-image",
+      data
+    );
   }
 }
 

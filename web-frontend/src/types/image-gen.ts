@@ -23,3 +23,11 @@ export const generateImageSchema = z.object({
 });
 
 export type GenerateImageDto = z.infer<typeof generateImageSchema>;
+
+export interface GenerateImageResponse {
+  generated_images: {
+    image_url: string;
+    gcs_uri: string;
+    signed_url: string;
+  }[];
+}

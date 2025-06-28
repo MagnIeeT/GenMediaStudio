@@ -1,12 +1,12 @@
 import type { NavItem, ProjectItem } from "@/types/sidebar";
 import {
-  Bot,
   Frame,
+  Images,
   LayoutTemplate,
   Map,
   PartyPopper,
   PieChart,
-  Settings2,
+  Video,
 } from "lucide-react";
 
 export const SIDEBAR_CONFIG: {
@@ -27,12 +27,12 @@ export const SIDEBAR_CONFIG: {
     {
       title: "Image Generation",
       url: "/image-gen",
-      icon: Bot,
+      icon: Images,
     },
     {
-      title: "Settings",
-      url: "/settings",
-      icon: Settings2,
+      title: "Video Generation",
+      url: "/video-gen",
+      icon: Video,
     },
   ],
   projects: [

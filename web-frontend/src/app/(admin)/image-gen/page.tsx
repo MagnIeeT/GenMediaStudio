@@ -15,7 +15,7 @@ export default function Page() {
     <>
       <TitleBar
         title="Image Generation"
-        description="Create templates to guide your AI generations, ensuring consistent style and content."
+        description="Generate high-quality images from text prompts, with options for style, mood, and content."
       />
       {hasImages ? null : (
         <div className="flex items-center justify-center h-full">

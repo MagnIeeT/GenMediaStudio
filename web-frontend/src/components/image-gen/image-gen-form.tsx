@@ -134,7 +134,7 @@ export default function ImageGenForm() {
                   <FormItem>
                     <FormLabel>Number of Images</FormLabel>
                     <FormControl>
-                      <Input type="number" min={1} max={8} {...field} />
+                      <Input type="number" min={1} max={4} {...field} />
                     </FormControl>
                     <FormMessage>{fieldState.error?.message ?? ""}</FormMessage>
                   </FormItem>

@@ -3,7 +3,7 @@ import { z } from "zod/v4";
 export const generateImageSchema = z.object({
   prompt: z.string().min(1, { message: "Prompt cannot be empty." }),
   model: z.enum(["imagen4", "imagen4-ultra", "imagen-fast"]),
-  number_of_images: z.number().min(1).max(8).optional(),
+  number_of_images: z.number().min(1).max(4).optional(),
   aspect_ratio: z.enum(["1:1", "3:4", "4:3", "9:16", "16:9"]).optional(),
   negative_prompt: z.string().optional(),
   person_generation: z

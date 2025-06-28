@@ -78,7 +78,7 @@ export function NavUser({ user }: { user?: User }) {
             <DropdownMenuSeparator />
             <DropdownMenuGroup>
               <Link href="/settings">
-                <DropdownMenuItem>
+                <DropdownMenuItem className="cursor-pointer">
                   <Settings2 />
                   Settings
                 </DropdownMenuItem>

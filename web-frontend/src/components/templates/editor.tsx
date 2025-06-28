@@ -58,6 +58,9 @@ const URLImage = ({
           if (node) {
             const scaleX = node.scaleX();
             const scaleY = node.scaleY();
+
+            node.scaleX(1);
+            node.scaleY(1);
             onChange({
               ...shapeProps,
               x: node.x(),
@@ -109,6 +112,9 @@ const TextNode = ({
           if (node) {
             const scaleX = node.scaleX();
             const scaleY = node.scaleY();
+
+            node.scaleX(1);
+            node.scaleY(1);
             onChange({
               ...shapeProps,
               x: node.x(),
@@ -239,6 +245,9 @@ const ShapeNode = ({
           if (node) {
             const scaleX = node.scaleX();
             const scaleY = node.scaleY();
+
+            node.scaleX(1);
+            node.scaleY(1);
             onChange({
               ...shapeProps,
               x: node.x(),

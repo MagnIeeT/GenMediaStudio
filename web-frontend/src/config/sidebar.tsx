@@ -26,25 +26,13 @@ export const SIDEBAR_CONFIG: {
     },
     {
       title: "Image Generation",
-      url: "/image-generation",
+      url: "/image-gen",
       icon: Bot,
-      items: [
-        {
-          title: "Product Shots",
-          url: "/product-shots",
-        },
-      ],
     },
     {
       title: "Settings",
       url: "/settings",
       icon: Settings2,
-      items: [
-        {
-          title: "General",
-          url: "/general",
-        },
-      ],
     },
   ],
   projects: [

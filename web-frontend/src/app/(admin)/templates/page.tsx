@@ -1,5 +1,6 @@
-import CreateTemplateBtn from "@/components/templates/create-btn";
 import { TitleBar } from "@/components/title-bar";
+import { Fab } from "@/components/ui/fab";
+import { PlusIcon } from "lucide-react";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -13,7 +14,9 @@ export default function Page() {
         title="Templates"
         description="Create templates to guide your AI generations, ensuring consistent style and content."
       />
-      <CreateTemplateBtn />
+      <Fab href="/templates/new" tooltip="Create Template">
+        <PlusIcon />
+      </Fab>
     </>
   );
 }

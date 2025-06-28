@@ -1,6 +1,7 @@
 import BrandKits from "@/components/brand-kit/brand-kits";
-import CreateBrandKitBtn from "@/components/brand-kit/create-btn";
 import { TitleBar } from "@/components/title-bar";
+import { Fab } from "@/components/ui/fab";
+import { PlusIcon } from "lucide-react";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -15,7 +16,9 @@ export default function Page() {
         description="The brand kit contains all the assets you need to represent your brand, including color palette, logo set, and font styles."
       />
       <BrandKits />
-      <CreateBrandKitBtn />
+      <Fab href="/brand-kit/new" tooltip="Create Brand Kit">
+        <PlusIcon />
+      </Fab>
     </>
   );
 }

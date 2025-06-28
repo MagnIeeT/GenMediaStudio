@@ -1,10 +1,11 @@
-import { GenerateImageRequest, InteractRequest } from '@/types/api';
+import { InteractRequest } from "@/types/api";
+import { GenerateImageDto } from "@/types/image-gen";
 
 class BaseApiService {
   protected getApiUrl() {
     const baseUrl = process.env.NEXT_PUBLIC_API_URL || process.env.API_URL;
     if (!baseUrl) {
-      throw new Error('API_URL is not defined in the environment variables');
+      throw new Error("API_URL is not defined in the environment variables");
     }
     return baseUrl;
   }
@@ -19,9 +20,9 @@ class BaseApiService {
 
   protected async post<T>(endpoint: string, data: T) {
     const response = await fetch(`${this.getApiUrl()}/${endpoint}`, {
-      method: 'POST',
+      method: "POST",
       headers: {
-        'Content-Type': 'application/json',
+        "Content-Type": "application/json",
       },
       body: JSON.stringify(data),
     });
@@ -37,14 +38,14 @@ class ImageService extends BaseApiService {
     return `${this.getApiUrl()}/images/${filename}`;
   }
 
-  generate(data: GenerateImageRequest) {
-    return this.post('generate-image', data);
+  generate(data: GenerateImageDto) {
+    return this.post("generate-image", data);
   }
 }
 
 class AgentService extends BaseApiService {
   interact(data: InteractRequest) {
-    return this.post('interact', data);
+    return this.post("interact", data);
   }
 }
 

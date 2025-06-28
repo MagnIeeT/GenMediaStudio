@@ -25,12 +25,12 @@ export default function Page() {
             description="You haven't generated any images yet. Get started by creating a new one."
             action={{
               label: "Generate Image",
-              href: "/image-gen",
+              href: "/image-gen/new",
             }}
           />
         </div>
       )}
-      <Fab href="/image-gen" tooltip="New Image">
+      <Fab href="/image-gen/new" tooltip="New Image">
         <PlusIcon />
       </Fab>
     </>

@@ -12,7 +12,7 @@ export default function Page() {
   const hasTemplates = false;
 
   return (
-    <>
+    <div className="container flex flex-col flex-1 gap-6 px-6 py-8 sm:px-10 lg:px-12">
       <TitleBar
         title="Templates"
         description="Create templates to guide your AI generations, ensuring consistent style and content."
@@ -35,6 +35,6 @@ export default function Page() {
       <Fab href="/templates/new" tooltip="Create Template">
         <Plus />
       </Fab>
-    </>
+    </div>
   );
 }

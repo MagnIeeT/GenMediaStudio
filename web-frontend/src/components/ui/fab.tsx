@@ -3,6 +3,12 @@ import { cva, type VariantProps } from "class-variance-authority";
 import Link from "next/link";
 import * as React from "react";
 
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
 import { Tooltip, TooltipContent, TooltipTrigger } from "./tooltip";
 
@@ -41,12 +47,19 @@ const fabVariants = cva(
   }
 );
 
+interface FabAction {
+  label: string;
+  icon: React.ReactNode;
+  href?: string;
+}
+
 export interface FabProps
   extends React.ButtonHTMLAttributes<HTMLButtonElement>,
     VariantProps<typeof fabVariants> {
   asChild?: boolean;
   tooltip?: string;
   href?: string;
+  actions?: FabAction[];
 }
 
 const Fab = React.forwardRef<HTMLButtonElement, FabProps>(
@@ -59,6 +72,7 @@ const Fab = React.forwardRef<HTMLButtonElement, FabProps>(
       asChild = false,
       tooltip,
       href,
+      actions,
       ...props
     },
     ref
@@ -82,6 +96,37 @@ const Fab = React.forwardRef<HTMLButtonElement, FabProps>(
     ) : (
       button
     );
+
+    if (actions) {
+      return (
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>{button}</DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="mb-2">
+            {actions.map((action, index) => {
+              const menuItem = (
+                <DropdownMenuItem
+                  key={index}
+                  className="cursor-pointer flex gap-x-4"
+                >
+                  {action.icon}
+                  <span>{action.label}</span>
+                </DropdownMenuItem>
+              );
+
+              if (action.href) {
+                return (
+                  <Link key={index} href={action.href}>
+                    {menuItem}
+                  </Link>
+                );
+              }
+
+              return menuItem;
+            })}
+          </DropdownMenuContent>
+        </DropdownMenu>
+      );
+    }
 
     if (href) {
       return <Link href={href}>{buttonWithTooltip}</Link>;

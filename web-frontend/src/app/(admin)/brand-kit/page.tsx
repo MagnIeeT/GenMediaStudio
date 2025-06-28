@@ -1,7 +1,7 @@
 import BrandKits from "@/components/brand-kit/brand-kits";
 import { TitleBar } from "@/components/title-bar";
 import { Fab } from "@/components/ui/fab";
-import { PlusIcon } from "lucide-react";
+import { Plus } from "lucide-react";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -17,7 +17,7 @@ export default function Page() {
       />
       <BrandKits />
       <Fab href="/brand-kit/new" tooltip="Create Brand Kit">
-        <PlusIcon />
+        <Plus />
       </Fab>
     </>
   );

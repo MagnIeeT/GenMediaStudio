@@ -1,7 +1,7 @@
 import { TitleBar } from "@/components/title-bar";
 import { Fab } from "@/components/ui/fab";
 import { NonIdealState } from "@/components/ui/non-ideal-state";
-import { Images, PlusIcon } from "lucide-react";
+import { Images, LayoutTemplate, Plus, Type } from "lucide-react";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -10,6 +10,23 @@ export const metadata: Metadata = {
 
 export default function Page() {
   const hasImages = false;
+  const actions = [
+    {
+      label: "Create with Prompt",
+      icon: <Type />,
+      href: "/image-gen/new",
+    },
+    {
+      label: "Create with Template",
+      icon: <LayoutTemplate />,
+      href: "/image-gen/new-with-template",
+    },
+    {
+      label: "Create with Product Image",
+      icon: <Images />,
+      href: "/image-gen/new-with-product",
+    },
+  ];
 
   return (
     <>
@@ -30,8 +47,8 @@ export default function Page() {
           />
         </div>
       )}
-      <Fab href="/image-gen/new" tooltip="New Image">
-        <PlusIcon />
+      <Fab actions={actions} tooltip="New Image">
+        <Plus />
       </Fab>
     </>
   );

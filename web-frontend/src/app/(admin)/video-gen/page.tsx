@@ -1,7 +1,7 @@
 import { TitleBar } from "@/components/title-bar";
 import { Fab } from "@/components/ui/fab";
 import { NonIdealState } from "@/components/ui/non-ideal-state";
-import { Images, PlusIcon } from "lucide-react";
+import { Images, Plus } from "lucide-react";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -31,7 +31,7 @@ export default function Page() {
         </div>
       )}
       <Fab href="/video-gen/new" tooltip="New Video">
-        <PlusIcon />
+        <Plus />
       </Fab>
     </>
   );

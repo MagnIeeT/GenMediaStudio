@@ -1,4 +1,6 @@
-export const BRAND_KITS = [
+import { BrandKit } from "@/types/brand-kit";
+
+export const BRAND_KITS: BrandKit[] = [
   {
     id: "brand-kit-1",
     name: "Brand Kit 1",

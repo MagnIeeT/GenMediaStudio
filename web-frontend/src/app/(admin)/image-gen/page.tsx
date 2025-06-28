@@ -1,20 +1,36 @@
-import { Fab } from "@/components/ui/fab";
 import { TitleBar } from "@/components/title-bar";
+import { Fab } from "@/components/ui/fab";
+import { NonIdealState } from "@/components/ui/non-ideal-state";
+import { Images, PlusIcon } from "lucide-react";
 import type { Metadata } from "next";
-import { PlusIcon } from "lucide-react";
 
 export const metadata: Metadata = {
   title: "Image Generation",
 };
 
 export default function Page() {
+  const hasImages = false;
+
   return (
     <>
       <TitleBar
         title="Image Generation"
         description="Create templates to guide your AI generations, ensuring consistent style and content."
       />
-      <Fab tooltip="New Image">
+      {hasImages ? null : (
+        <div className="flex items-center justify-center h-full">
+          <NonIdealState
+            icon={<Images className="w-16 h-16 text-muted-foreground" />}
+            title="No Images Yet"
+            description="You haven't generated any images yet. Get started by creating a new one."
+            action={{
+              label: "Generate Image",
+              href: "/image-gen",
+            }}
+          />
+        </div>
+      )}
+      <Fab href="/image-gen" tooltip="New Image">
         <PlusIcon />
       </Fab>
     </>

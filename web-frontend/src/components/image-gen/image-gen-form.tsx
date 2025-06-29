@@ -33,6 +33,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
+import FeelingLuckyBtn from "./feeling-lucky-btn";
 
 const MODELS: Record<GenerateImageDto["model"], string> = {
   "imagen-fast": "Imagen 4 Fast",
@@ -124,7 +125,10 @@ export default function ImageGenForm() {
               name="prompt"
               render={({ field, fieldState }) => (
                 <FormItem>
-                  <FormLabel>Prompt</FormLabel>
+                  <div className="flex items-center justify-between">
+                    <FormLabel>Prompt</FormLabel>
+                    <FeelingLuckyBtn form={form} />
+                  </div>
                   <FormControl>
                     <Textarea
                       placeholder="A dog wearing a party hat"

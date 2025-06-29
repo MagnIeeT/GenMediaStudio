@@ -1,5 +1,6 @@
 "use client";
 
+import { generateImageAction } from "@/actions/image-gen";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -26,7 +27,6 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import ApiService from "@/lib/api";
 import { GenerateImageDto, generateImageSchema } from "@/types/image-gen";
 import { zodResolver } from "@hookform/resolvers/zod";
 import Image from "next/image";
@@ -76,8 +76,7 @@ export default function ImageGenForm() {
   });
 
   async function onSubmit(data: GenerateImageDto) {
-    const api = new ApiService();
-    const resp = await api.images.generate(data);
+    const resp = await generateImageAction(data);
     if (resp.generated_images && resp.generated_images.length > 0) {
       setGeneratedImages(resp.generated_images.map((img) => img.signed_url));
     }

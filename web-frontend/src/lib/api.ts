@@ -3,11 +3,9 @@ import { GenerateImageDto, GenerateImageResponse } from "@/types/image-gen";
 
 class BaseApiService {
   protected getApiUrl() {
-    const baseUrl = process.env.NEXT_PUBLIC_API_URL;
+    const baseUrl = process.env.API_URL;
     if (!baseUrl) {
-      throw new Error(
-        "NEXT_PUBLIC_API_URL is not defined in the environment variables"
-      );
+      throw new Error("API_URL is not defined in the environment variables");
     }
     return baseUrl;
   }

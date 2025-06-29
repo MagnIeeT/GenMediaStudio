@@ -1,5 +1,7 @@
 "use client";
 
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import {
   Sidebar,
   SidebarContent,
@@ -17,8 +19,6 @@ import { Edit2Icon } from "lucide-react";
 import { useLayoutEffect, useRef, useState } from "react";
 import { Image, Layer, Rect, Stage, Text, Transformer } from "react-konva";
 import useImage from "use-image";
-import { Input } from "../ui/input";
-import { Label } from "../ui/label";
 import { EditorHeader } from "./editor-header";
 
 interface ShapeProps {

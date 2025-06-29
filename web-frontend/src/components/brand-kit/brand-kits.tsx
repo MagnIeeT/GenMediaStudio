@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
@@ -8,7 +9,6 @@ import {
 import { NonIdealState } from "@/components/ui/non-ideal-state";
 import { BRAND_KITS } from "@/config/brand-kits";
 import { Frame } from "lucide-react";
-import { Button } from "../ui/button";
 
 export default function BrandKits() {
   if (BRAND_KITS.length === 0) {

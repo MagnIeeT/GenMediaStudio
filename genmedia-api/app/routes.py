@@ -130,7 +130,7 @@ def create_brand_kit_route(brand_kit: bk.BrandKitCreate):
     try:
         return bk.create_brand_kit(brand_kit)
     except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=409, detail=str(e))
 
 @router.get("/brand-kits/{brand_kit_id}", response_model=bk.BrandKit)
 def get_brand_kit_route(brand_kit_id: str):

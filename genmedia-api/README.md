@@ -243,6 +243,118 @@ This endpoint provides a new, temporary signed URL for an existing image.
   }
   ```
 
+### Brand Kit APIs
+
+The Brand Kit APIs allow you to manage brand kits, which include colors, logos, and fonts.
+
+#### Create a Brand Kit
+
+- **URL**: `/brand-kits`
+- **Method**: `POST`
+- **Body**:
+  ```json
+  {
+    "id": "brand-kit-1",
+    "name": "Brand Kit 1",
+    "colors": {
+      "primary_color": "#dce0d9",
+      "secondary_color": "#fbf6ef",
+      "accent_color": "#ead7c3"
+    },
+    "logo_set": {
+      "horizontal_dark": "https://via.placeholder.com/150",
+      "horizontal_light": "https://via.placeholder.com/150",
+      "vertical_dark": "https://via.placeholder.com/150",
+      "vertical_light": "https://via.placeholder.com/150",
+      "square_dark": "https://via.placeholder.com/150",
+      "square_light": "https://via.placeholder.com/150"
+    },
+    "font_family": "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap",
+    "web_source": "https://www.giva.com"
+  }
+  ```
+- **cURL Command**:
+  ```bash
+  curl -X POST http://127.0.0.1:5001/brand-kits \
+  -H "Content-Type: application/json" \
+  -d '{
+    "id": "brand-kit-1",
+    "name": "Brand Kit 1",
+    "colors": {
+      "primary_color": "#dce0d9",
+      "secondary_color": "#fbf6ef",
+      "accent_color": "#ead7c3"
+    },
+    "logo_set": {
+      "horizontal_dark": "https://via.placeholder.com/150",
+      "horizontal_light": "https://via.placeholder.com/150",
+      "vertical_dark": "https://via.placeholder.com/150",
+      "vertical_light": "https://via.placeholder.com/150",
+      "square_dark": "https://via.placeholder.com/150",
+      "square_light": "https://via.placeholder.com/150"
+    },
+    "font_family": "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap",
+    "web_source": "https://www.giva.com"
+  }'
+  ```
+
+#### Get a Brand Kit
+
+- **URL**: `/brand-kits/{brand_kit_id}`
+- **Method**: `GET`
+- **cURL Command**:
+  ```bash
+  curl http://127.0.0.1:5001/brand-kits/brand-kit-1
+  ```
+
+#### Get All Brand Kits
+
+- **URL**: `/brand-kits`
+- **Method**: `GET`
+- **cURL Command**:
+  ```bash
+  curl http://127.0.0.1:5001/brand-kits
+  ```
+
+#### Update a Brand Kit
+
+- **URL**: `/brand-kits/{brand_kit_id}`
+- **Method**: `PUT`
+- **Body**: (Same as the create request)
+- **cURL Command**:
+  ```bash
+  curl -X PUT http://127.0.0.1:5001/brand-kits/brand-kit-1 \
+  -H "Content-Type: application/json" \
+  -d '{
+    "id": "brand-kit-1",
+    "name": "Updated Brand Kit 1",
+    "colors": {
+      "primary_color": "#000000",
+      "secondary_color": "#ffffff",
+      "accent_color": "#ff0000"
+    },
+    "logo_set": {
+      "horizontal_dark": "https://via.placeholder.com/150",
+      "horizontal_light": "https://via.placeholder.com/150",
+      "vertical_dark": "https://via.placeholder.com/150",
+      "vertical_light": "https://via.placeholder.com/150",
+      "square_dark": "https://via.placeholder.com/150",
+      "square_light": "https://via.placeholder.com/150"
+    },
+    "font_family": "https://fonts.googleapis.com/css2?family=Roboto&display=swap",
+    "web_source": "https://www.example.com"
+  }'
+  ```
+
+#### Delete a Brand Kit
+
+- **URL**: `/brand-kits/{brand_kit_id}`
+- **Method**: `DELETE`
+- **cURL Command**:
+  ```bash
+  curl -X DELETE http://127.0.0.1:5001/brand-kits/brand-kit-1
+  ```
+
 ---
 
 ## Choosing Between `image_url`, `gcs_uri`, and `signed_url`

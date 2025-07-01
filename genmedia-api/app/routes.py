@@ -13,6 +13,7 @@ from .image_generation import (
 )
 from .utils import VertexAIError, SignedUrlError
 from enum import Enum
+from . import brand_kit as bk
 
 router = APIRouter()
 
@@ -123,3 +124,34 @@ def generate_image_route(request: GenerateImageRequest):
         return {"generated_images": results}
     else:
         raise HTTPException(status_code=500, detail="Failed to generate image")
+
+@router.post("/brand-kits", response_model=bk.BrandKit)
+def create_brand_kit_route(brand_kit: bk.BrandKit):
+    try:
+        return bk.create_brand_kit(brand_kit)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+@router.get("/brand-kits/{brand_kit_id}", response_model=bk.BrandKit)
+def get_brand_kit_route(brand_kit_id: str):
+    brand_kit = bk.get_brand_kit(brand_kit_id)
+    if not brand_kit:
+        raise HTTPException(status_code=404, detail="Brand kit not found")
+    return brand_kit
+
+@router.get("/brand-kits", response_model=list[bk.BrandKit])
+def get_all_brand_kits_route():
+    return bk.get_all_brand_kits()
+
+@router.put("/brand-kits/{brand_kit_id}", response_model=bk.BrandKit)
+def update_brand_kit_route(brand_kit_id: str, brand_kit_update: bk.BrandKit):
+    updated_kit = bk.update_brand_kit(brand_kit_id, brand_kit_update)
+    if not updated_kit:
+        raise HTTPException(status_code=404, detail="Brand kit not found")
+    return updated_kit
+
+@router.delete("/brand-kits/{brand_kit_id}")
+def delete_brand_kit_route(brand_kit_id: str):
+    if not bk.delete_brand_kit(brand_kit_id):
+        raise HTTPException(status_code=404, detail="Brand kit not found")
+    return {"message": "Brand kit deleted successfully"}

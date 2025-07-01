@@ -254,7 +254,6 @@ The Brand Kit APIs allow you to manage brand kits, which include colors, logos, 
 - **Body**:
   ```json
   {
-    "id": "brand-kit-1",
     "name": "Brand Kit 1",
     "colors": {
       "primary_color": "#dce0d9",
@@ -278,7 +277,6 @@ The Brand Kit APIs allow you to manage brand kits, which include colors, logos, 
   curl -X POST http://127.0.0.1:5001/brand-kits \
   -H "Content-Type: application/json" \
   -d '{
-    "id": "brand-kit-1",
     "name": "Brand Kit 1",
     "colors": {
       "primary_color": "#dce0d9",

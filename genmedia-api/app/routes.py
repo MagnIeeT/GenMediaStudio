@@ -126,7 +126,7 @@ def generate_image_route(request: GenerateImageRequest):
         raise HTTPException(status_code=500, detail="Failed to generate image")
 
 @router.post("/brand-kits", response_model=bk.BrandKit)
-def create_brand_kit_route(brand_kit: bk.BrandKit):
+def create_brand_kit_route(brand_kit: bk.BrandKitCreate):
     try:
         return bk.create_brand_kit(brand_kit)
     except ValueError as e:
@@ -144,10 +144,10 @@ def get_all_brand_kits_route():
     return bk.get_all_brand_kits()
 
 @router.put("/brand-kits/{brand_kit_id}", response_model=bk.BrandKit)
-def update_brand_kit_route(brand_kit_id: str, brand_kit_update: bk.BrandKit):
-    if brand_kit_id != brand_kit_update.id:
-        raise HTTPException(status_code=400, detail="Brand kit ID in URL and body do not match")
-    updated_kit = bk.update_brand_kit(brand_kit_id, brand_kit_update)
+def update_brand_kit_route(brand_kit_id: str, brand_kit_update: bk.BrandKitCreate):
+    # The id is now sourced from the url and the body is a create model
+    full_brand_kit = bk.BrandKit(id=brand_kit_id, **brand_kit_update.model_dump())
+    updated_kit = bk.update_brand_kit(brand_kit_id, full_brand_kit)
     if not updated_kit:
         raise HTTPException(status_code=404, detail="Brand kit not found")
     return updated_kit

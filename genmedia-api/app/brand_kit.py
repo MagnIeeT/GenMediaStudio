@@ -1,42 +1,66 @@
 import os
-from pydantic import BaseModel, HttpUrl
+import uuid
+from datetime import datetime
+from pydantic import BaseModel, Field
 from typing import Optional
 from google.cloud import firestore
 from google.api_core.exceptions import Conflict
 
 db = firestore.Client(project=os.environ.get("GCP_PROJECT_ID"))
 
+
 class BrandKitColors(BaseModel):
     primary_color: str
     secondary_color: str
     accent_color: str
 
+
 class LogoSet(BaseModel):
-    horizontal_dark: HttpUrl
-    horizontal_light: HttpUrl
-    vertical_dark: HttpUrl
-    vertical_light: HttpUrl
-    square_dark: HttpUrl
-    square_light: HttpUrl
+    horizontal_dark: str
+    horizontal_light: str
+    vertical_dark: str
+    vertical_light: str
+    square_dark: str
+    square_light: str
+
 
 class BrandKit(BaseModel):
-    id: str
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
     name: str
     colors: BrandKitColors
     logo_set: LogoSet
-    font_family: HttpUrl
-    web_source: Optional[HttpUrl] = None
+    font_family: str
+    web_source: Optional[str] = None
+    created_at: Optional[datetime] = None
+    last_updated_at: Optional[datetime] = None
+
+
+class BrandKitCreate(BaseModel):
+    name: str
+    colors: BrandKitColors
+    logo_set: LogoSet
+    font_family: str
+    web_source: Optional[str] = None
 
 # Firestore collection
 brand_kits_collection = db.collection('brand_kits')
 
-def create_brand_kit(brand_kit: BrandKit) -> BrandKit:
+def create_brand_kit(brand_kit_create: BrandKitCreate) -> BrandKit:
+    brand_kit_data = brand_kit_create.model_dump()
+    brand_kit = BrandKit(**brand_kit_data)
     brand_kit_ref = brand_kits_collection.document(brand_kit.id)
     try:
-        brand_kit_ref.create(brand_kit.dict())
+        brand_kit_doc = brand_kit.model_dump()
+        brand_kit_doc["created_at"] = firestore.SERVER_TIMESTAMP
+        brand_kit_doc["last_updated_at"] = firestore.SERVER_TIMESTAMP
+        brand_kit_ref.create(brand_kit_doc)
     except Conflict:
         raise ValueError(f"Brand kit with id {brand_kit.id} already exists")
-    return brand_kit
+    
+    created_kit = get_brand_kit(brand_kit.id)
+    if created_kit is None:
+        raise ValueError(f"Could not retrieve brand kit with id {brand_kit.id} after creation.")
+    return created_kit
 
 def get_brand_kit(brand_kit_id: str) -> Optional[BrandKit]:
     brand_kit_doc = brand_kits_collection.document(brand_kit_id).get()
@@ -52,13 +76,25 @@ def update_brand_kit_transaction(transaction, brand_kit_ref, brand_kit_update):
     snapshot = brand_kit_ref.get(transaction=transaction)
     if not snapshot.exists:
         return None
-    transaction.set(brand_kit_ref, brand_kit_update.dict())
-    return brand_kit_update
+    
+    update_data = brand_kit_update.model_dump()
+    # id and created_at should not be updated by the client
+    update_data.pop("id", None)
+    update_data.pop("created_at", None)
+
+    update_data["last_updated_at"] = firestore.SERVER_TIMESTAMP
+    transaction.update(brand_kit_ref, update_data)
+    return True
 
 def update_brand_kit(brand_kit_id: str, brand_kit_update: BrandKit) -> Optional[BrandKit]:
     brand_kit_ref = brand_kits_collection.document(brand_kit_id)
     transaction = db.transaction()
-    return update_brand_kit_transaction(transaction, brand_kit_ref, brand_kit_update)
+    was_updated = update_brand_kit_transaction(transaction, brand_kit_ref, brand_kit_update)
+    
+    if was_updated:
+        return get_brand_kit(brand_kit_id)
+        
+    return None
 
 def delete_brand_kit(brand_kit_id: str) -> bool:
     brand_kit_ref = brand_kits_collection.document(brand_kit_id)

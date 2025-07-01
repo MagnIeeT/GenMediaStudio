@@ -145,6 +145,8 @@ def get_all_brand_kits_route():
 
 @router.put("/brand-kits/{brand_kit_id}", response_model=bk.BrandKit)
 def update_brand_kit_route(brand_kit_id: str, brand_kit_update: bk.BrandKit):
+    if brand_kit_id != brand_kit_update.id:
+        raise HTTPException(status_code=400, detail="Brand kit ID in URL and body do not match")
     updated_kit = bk.update_brand_kit(brand_kit_id, brand_kit_update)
     if not updated_kit:
         raise HTTPException(status_code=404, detail="Brand kit not found")

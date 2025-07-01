@@ -1,20 +1,20 @@
 import { FirestoreAdapter } from "@/lib/firebase-admin";
+import { publicProcedure, router } from "@/lib/trpc/server";
 import type { User } from "next-auth";
-import { z } from "zod";
-import { publicProcedure, router } from "../server";
+import { z } from "zod/v4";
 
 const adapter = FirestoreAdapter();
 
 const userSchema = z.object({
   id: z.string(),
   name: z.string().nullish(),
-  email: z.string().email("Invalid email address"),
-  image: z.string().url().nullish(),
+  email: z.email("Invalid email address"),
+  image: z.url().nullish(),
 });
 
 export const userRouter = router({
   getMetadata: publicProcedure
-    .input(z.object({ email: z.string().email() }))
+    .input(z.object({ email: z.email() }))
     .query(async ({ input }) => {
       try {
         const id = await adapter.getUserIdByEmail(input.email);

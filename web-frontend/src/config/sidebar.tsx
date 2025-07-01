@@ -1,12 +1,12 @@
 import type { NavItem, ProjectItem } from "@/types/sidebar";
 import {
-  Bot,
   Frame,
+  Images,
   LayoutTemplate,
   Map,
   PartyPopper,
   PieChart,
-  Settings2,
+  Video,
 } from "lucide-react";
 
 export const SIDEBAR_CONFIG: {
@@ -18,57 +18,21 @@ export const SIDEBAR_CONFIG: {
       title: "Brand Kit",
       url: "/brand-kit",
       icon: Frame,
-      items: [
-        {
-          title: "Color Palette",
-          url: "/color-palette",
-        },
-        {
-          title: "Logo Set",
-          url: "/logo-set",
-        },
-        {
-          title: "Fonts & Styling",
-          url: "/fonts-styling",
-        },
-      ],
     },
     {
       title: "Templates",
       url: "/templates",
       icon: LayoutTemplate,
-      items: [
-        {
-          title: "Create",
-          url: "/create",
-        },
-        {
-          title: "Library",
-          url: "/library",
-        },
-      ],
     },
     {
       title: "Image Generation",
-      url: "/image-generation",
-      icon: Bot,
-      items: [
-        {
-          title: "Product Shots",
-          url: "/product-shots",
-        },
-      ],
+      url: "/image-gen",
+      icon: Images,
     },
     {
-      title: "Settings",
-      url: "/settings",
-      icon: Settings2,
-      items: [
-        {
-          title: "General",
-          url: "/general",
-        },
-      ],
+      title: "Video Generation",
+      url: "/video-gen",
+      icon: Video,
     },
   ],
   projects: [

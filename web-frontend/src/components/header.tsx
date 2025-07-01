@@ -13,8 +13,8 @@ import {
 import { Separator } from "@/components/ui/separator";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { SIDEBAR_CONFIG } from "@/config/sidebar";
-import React from "react";
 import { NavItem } from "@/types/sidebar";
+import React from "react";
 
 // Helper to find a title from sidebar config by url segment
 function findTitleByUrl(segment: string, items: NavItem[]): string | null {
@@ -43,7 +43,9 @@ function getBreadcrumbs(segments: string[]) {
       segment.charAt(0).toUpperCase() + segment.slice(1);
     breadcrumbs.push({ href: "/" + path, label });
     // Dive into subitems if possible
-    const found = items.find((i) => i.url && i.url.replace(/^\/|\/$/g, "") === segment);
+    const found = items.find(
+      (i) => i.url && i.url.replace(/^\/|\/$/g, "") === segment
+    );
     if (found && found.items) items = found.items;
     else items = [];
   }
@@ -84,7 +86,7 @@ export function Header() {
                       <BreadcrumbPage>{crumb.label}</BreadcrumbPage>
                     </BreadcrumbItem>
                   ) : (
-                    <BreadcrumbItem className="hidden md:block" >
+                    <BreadcrumbItem className="hidden md:block">
                       <BreadcrumbLink href={crumb.href}>
                         {crumb.label}
                       </BreadcrumbLink>

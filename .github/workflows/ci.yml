@@ -6,11 +6,14 @@ on:
       - main
     paths:
       - "genmedia-api/**"
+      - ".github/workflows/**"
   pull_request:
     branches:
       - main
     paths:
       - "genmedia-api/**"
+      - ".github/workflows/**"
+  workflow_dispatch:
 
 jobs:
   python-tests:

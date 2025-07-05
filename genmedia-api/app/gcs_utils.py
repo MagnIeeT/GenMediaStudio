@@ -2,11 +2,7 @@ import os
 from google.cloud import storage
 from io import BytesIO
 import datetime
-
-import os
-from google.cloud import storage
-from io import BytesIO
-import datetime
+from typing import Optional
 from .utils import SignedUrlError
 import google.auth
 from google.auth.impersonated_credentials import Credentials as ImpersonatedCredentials
@@ -105,4 +101,48 @@ def get_image_from_gcs(bucket_name, filename):
         return BytesIO(image_data), blob.content_type
     except Exception as e:
         print(f"Error fetching image from GCS: {str(e)}")
+        return None, None
+
+
+import base64
+import uuid # For generating unique names for blobs
+
+# TODO: Add error handling for GCS operations (e.g., bucket not found, permission denied)
+def upload_base64_to_gcs(bucket_name: str, base64_string: str, desired_blob_name: Optional[str] = None, mime_type: str = "image/png"):
+    """Decodes a base64 string and uploads it as an image to GCS."""
+
+    # Decode the base64 string
+    try:
+        # Ensure the base64 string is correctly padded
+        padding = '=' * (4 - (len(base64_string) % 4))
+        image_data = base64.b64decode(base64_string + padding)
+    except base64.binascii.Error as e:
+        print(f"Error decoding base64 string: {e}")
+        # Consider raising an exception or returning an error response
+        return None, None
+
+    # Create a GCS client
+    storage_client = storage.Client()
+    bucket = storage_client.bucket(bucket_name)
+
+    # Generate a unique blob name if not provided
+    if desired_blob_name:
+        blob_name = f"generated-images/{desired_blob_name}"
+    else:
+        blob_name = f"generated-images/{uuid.uuid4()}.png"
+
+
+    blob = bucket.blob(blob_name)
+
+    # Upload the image data
+    try:
+        blob.upload_from_string(image_data, content_type=mime_type)
+        gcs_uri = f"gs://{bucket_name}/{blob_name}"
+        print(f"Image uploaded to {gcs_uri}")
+
+        # Return the filename and GCS URI (or other relevant info)
+        return os.path.basename(blob_name), gcs_uri
+    except Exception as e:
+        print(f"Error uploading image to GCS: {e}")
+        # Consider raising an exception or returning an error response
         return None, None

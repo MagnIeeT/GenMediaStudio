@@ -79,3 +79,9 @@ resource "google_service_account_iam_member" "self_service_account_user" {
   role               = "roles/iam.serviceAccountUser"
   member             = google_service_account.github_actions_runner.member
 }
+
+resource "google_project_iam_member" "artifact_registry_writer" {
+  project = var.project_id
+  role    = "roles/artifactregistry.writer"
+  member  = google_service_account.github_actions_runner.member
+}

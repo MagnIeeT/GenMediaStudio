@@ -34,8 +34,8 @@ jobs:
         id: cache-venv
         uses: actions/cache@v4
         with:
-          path: venv
-          key: ${{ runner.os }}-python-3.11-venv-${{ hashFiles('requirements.txt') }}
+          path: genmedia-api/venv
+          key: ${{ runner.os }}-python-3.11-venv-${{ hashFiles('genmedia-api/requirements.txt') }}
           restore-keys: |
             ${{ runner.os }}-python-3.11-venv-
 
@@ -75,8 +75,8 @@ jobs:
         id: cache-venv
         uses: actions/cache@v4
         with:
-          path: venv
-          key: ${{ runner.os }}-python-3.11-venv-${{ hashFiles('requirements.txt') }}
+          path: genmedia-api/venv
+          key: ${{ runner.os }}-python-3.11-venv-${{ hashFiles('genmedia-api/requirements.txt') }}
           restore-keys: |
             ${{ runner.os }}-python-3.11-venv-
 

@@ -85,3 +85,10 @@ resource "google_project_iam_member" "artifact_registry_writer" {
   role    = "roles/artifactregistry.writer"
   member  = google_service_account.github_actions_runner.member
 }
+
+resource "google_artifact_registry_repository" "genmedia_api_repo" {
+  location      = "asia-southeast1"
+  repository_id = "genmedia-api"
+  description   = "Docker repository for GenMedia API"
+  format        = "DOCKER"
+}

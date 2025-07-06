@@ -198,3 +198,6 @@ test-results/
 
 # Gemini logs
 **/.gemini/logs.json
+
+# macOS
+.DS_Store

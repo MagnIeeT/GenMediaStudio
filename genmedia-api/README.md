@@ -85,6 +85,75 @@ This endpoint generates an image based on a text prompt using the Imagen models.
 
 ---
 
+### Virtual Try-On (VTON)
+
+This endpoint performs a virtual try-on by applying a product image to a person's image.
+
+- **URL**: `/virtual-try-on`
+- **Method**: `POST`
+- **Headers**: `Content-Type: application/json`
+- **Body**:
+  ```json
+  {
+    "person_image": {
+      "base64": "<base64_encoded_person_image_string>",
+      "mime_type": "image/jpeg"
+    },
+    "product_image": {
+      "gcs_uri": "gs://your-bucket/path/to/product_image.png",
+      "mime_type": "image/png"
+    },
+    "sample_count": 1,
+    "base_steps": 32,
+    "seed": null,
+    "safety_setting": "block_medium_and_above",
+    "person_generation": "allow_adult",
+    "add_watermark": true
+  }
+  ```
+  - `person_image` (object, required): Image of the person/model.
+    - `base64` (string, optional): Base64 encoded string of the person's image.
+    - `gcs_uri` (string, optional): GCS URI of an existing person's image (e.g., `gs://bucket/person.jpg`).
+    - `mime_type` (string, required if `base64` is provided, otherwise optional, defaults to `image/png`): MIME type of the person's image (e.g., `image/png`, `image/jpeg`, `image/webp`).
+    - *Note: Either `base64` or `gcs_uri` must be provided for `person_image`.*
+  - `product_image` (object, required): Image of the product.
+    - `base64` (string, optional): Base64 encoded string of the product's image.
+    - `gcs_uri` (string, optional): GCS URI of an existing product's image (e.g., `gs://bucket/product.webp`).
+    - `mime_type` (string, required if `base64` is provided, otherwise optional, defaults to `image/png`): MIME type of the product's image.
+    - *Note: Either `base64` or `gcs_uri` must be provided for `product_image`.*
+  - `sample_count` (integer, optional): Number of VTON images to generate. Defaults to 1. Range: 1-4.
+  - `base_steps` (integer, optional): Controls image generation quality vs. latency. Higher steps trade off quality with latency. Default is 32. Must be greater than 0.
+  - `seed` (integer, optional): Random seed for image generation. Not available when `add_watermark` is set to `true`.
+  - `safety_setting` (string, optional): Safety filter level. Supported values are `block_low_and_above`, `block_medium_and_above`, `block_only_high`, `block_none`. Defaults to `block_medium_and_above`.
+  - `person_generation` (string, optional): Specifies how to handle person generation. Supported values are `dont_allow`, `allow_adult`, `allow_all`. Defaults to `allow_adult`.
+  - `add_watermark` (boolean, optional): Whether to add a Google watermark to the generated image. Defaults to `true`.
+
+- **Success Response (200 OK)**:
+  ```json
+  {
+    "original_person_image": {
+      "gcs_uri": "gs://your-bucket/vton-inputs/uploaded_person_image.jpg",
+      "signed_url": "https://storage.googleapis.com/..."
+    },
+    "original_product_image": {
+      "gcs_uri": "gs://your-bucket/path/to/product_image.png",
+      "signed_url": "https://storage.googleapis.com/..."
+    },
+    "generated_images": [
+      {
+        "gcs_uri": "gs://your-bucket/vton-generated-images/generated_vton_image_1.png",
+        "signed_url": "https://storage.googleapis.com/..."
+      }
+      // ... more images if sample_count > 1
+    ]
+  }
+  ```
+  - `original_person_image` (object, optional): Details of the person image if it was uploaded via base64 during the request. Includes `gcs_uri` and `signed_url`.
+  - `original_product_image` (object, optional): Details of the product image if it was uploaded via base64 during the request. Includes `gcs_uri` and `signed_url`.
+  - `generated_images` (list of objects): Each object contains the `gcs_uri` and a temporary `signed_url` for a generated VTON image.
+
+---
+
 ## MCP Integration
 
 To connect to the MCP server, you can configure your MCP client with the following settings. Please ensure that the paths are correct for your environment and that you are using the Python executable from your virtual environment.

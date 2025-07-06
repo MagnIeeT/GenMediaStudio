@@ -90,6 +90,66 @@ def upload_to_gcs(bucket_name, source_file_name, destination_blob_name):
     
     return filename, gcs_uri
 
+
+import base64
+import uuid
+import mimetypes
+
+def upload_base64_to_gcs(bucket_name: str, base64_string: str, desired_blob_name: Optional[str] = None, mime_type: str = "image/png"):
+    """
+    Decodes a base64 string and uploads it to GCS.
+
+    Args:
+        bucket_name: The GCS bucket to upload to.
+        base64_string: The base64 encoded image string.
+        desired_blob_name: Optional. The desired name for the blob in GCS.
+                           If None, a unique name will be generated.
+                           This should be the full path within the bucket, e.g., "uploaded-images/my-image.png".
+        mime_type: The MIME type of the image (e.g., "image/png", "image/jpeg").
+
+    Returns:
+        A tuple of (filename, gcs_uri) of the uploaded file.
+    """
+    storage_client = storage.Client()
+    bucket = storage_client.bucket(bucket_name)
+
+    # Decode the base64 string
+    try:
+        image_bytes = base64.b64decode(base64_string)
+    except Exception as e:
+        # Consider raising a more specific error or logging
+        print(f"Error decoding base64 string: {e}")
+        raise ValueError("Invalid base64 string provided.") from e
+
+    if not desired_blob_name:
+        file_extension = mimetypes.guess_extension(mime_type) or ".png" # Default to .png if type unknown
+        blob_name_without_path = f"{uuid.uuid4()}{file_extension}"
+        # Store uploaded base64 images in a specific folder, e.g., "user-uploads/"
+        # This path needs to be decided. For now, let's use "vton-inputs/"
+        final_blob_name = f"vton-inputs/{blob_name_without_path}"
+    else:
+        final_blob_name = desired_blob_name
+        # Ensure the desired_blob_name is not just a filename but a path
+        if "/" not in final_blob_name:
+            final_blob_name = f"vton-inputs/{final_blob_name}"
+
+
+    blob = bucket.blob(final_blob_name)
+
+    try:
+        blob.upload_from_string(image_bytes, content_type=mime_type)
+    except Exception as e:
+        # Consider raising a more specific error or logging
+        print(f"Error uploading to GCS: {e}")
+        raise IOError(f"Failed to upload image to GCS bucket {bucket_name} at {final_blob_name}.") from e
+
+    gcs_uri = f"gs://{bucket_name}/{final_blob_name}"
+    filename = os.path.basename(final_blob_name)
+    print(f"Base64 image uploaded to {gcs_uri} with MIME type {mime_type}.")
+
+    return filename, gcs_uri
+
+
 def get_image_from_gcs(bucket_name, filename):
     """Serves an image from the GCS bucket."""
     storage_client = storage.Client()

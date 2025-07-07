@@ -9,11 +9,18 @@ from .image_generation import (
     SUPPORTED_ASPECT_RATIOS, 
     SUPPORTED_SAFETY_FILTER_LEVELS,
     SUPPORTED_PERSON_GENERATION,
-    SUPPORTED_MIME_TYPES
+    SUPPORTED_MIME_TYPES,
+    VirtualTryOnRequest,
+    VirtualTryOnResponse,
+    ImageResponse,
+    VtonParameters,
+    generate_virtual_try_on_image
 )
+from .gcs_utils import upload_base64_to_gcs # For uploading input images if provided as base64
 from .utils import VertexAIError, SignedUrlError
 from enum import Enum
 from . import brand_kit as bk
+import uuid # For generating unique filenames if needed (though upload_base64_to_gcs handles this)
 
 router = APIRouter()
 
@@ -157,3 +164,88 @@ def delete_brand_kit_route(brand_kit_id: str):
     if not bk.delete_brand_kit(brand_kit_id):
         raise HTTPException(status_code=404, detail="Brand kit not found")
     return {"message": "Brand kit deleted successfully"}
+
+@router.post("/virtual-try-on", response_model=VirtualTryOnResponse)
+async def virtual_try_on_route(request: VirtualTryOnRequest):
+    bucket_name = os.environ.get("GCS_BUCKET_NAME")
+    if not bucket_name:
+        raise HTTPException(status_code=500, detail="GCS_BUCKET_NAME not configured")
+
+    person_image_gcs_uri = request.person_image.gcs_uri
+    person_image_mime_type = request.person_image.mime_type
+    product_image_gcs_uri = request.product_image.gcs_uri
+    product_image_mime_type = request.product_image.mime_type
+
+    response_data = VirtualTryOnResponse(generated_images=[])
+
+    try:
+        # Upload person image if base64 is provided
+        if request.person_image.base64:
+            if not request.person_image.mime_type:
+                raise HTTPException(status_code=400, detail="person_image.mime_type is required if base64 is provided.")
+            # Let upload_base64_to_gcs handle unique name generation in vton-inputs/
+            _, person_image_gcs_uri = upload_base64_to_gcs(
+                bucket_name,
+                request.person_image.base64,
+                mime_type=request.person_image.mime_type
+            )
+            # Store original image details for response
+            person_signed_url = generate_signed_url(bucket_name, person_image_gcs_uri.replace(f"gs://{bucket_name}/", ""))
+            response_data.original_person_image = ImageResponse(gcs_uri=person_image_gcs_uri, signed_url=person_signed_url)
+
+
+        # Upload product image if base64 is provided
+        if request.product_image.base64:
+            if not request.product_image.mime_type:
+                raise HTTPException(status_code=400, detail="product_image.mime_type is required if base64 is provided.")
+            _, product_image_gcs_uri = upload_base64_to_gcs(
+                bucket_name,
+                request.product_image.base64,
+                mime_type=request.product_image.mime_type
+            )
+            product_signed_url = generate_signed_url(bucket_name, product_image_gcs_uri.replace(f"gs://{bucket_name}/", ""))
+            response_data.original_product_image = ImageResponse(gcs_uri=product_image_gcs_uri, signed_url=product_signed_url)
+
+        # Ensure GCS URIs are present before calling VTON service
+        if not person_image_gcs_uri or not product_image_gcs_uri:
+            raise HTTPException(status_code=400, detail="Could not obtain GCS URIs for person or product image.")
+
+        # Prepare VTON parameters
+        vton_params = VtonParameters(
+            sampleCount=request.sample_count,
+            baseSteps=request.base_steps,
+            seed=request.seed,
+            safetySetting=request.safety_setting,
+            personGeneration=request.person_generation,
+            addWatermark=request.add_watermark
+        )
+
+        generated_gcs_uris = await generate_virtual_try_on_image(
+            person_image_gcs_uri=person_image_gcs_uri,
+            person_image_mime_type=person_image_mime_type, # Pass mime_type from request
+            product_image_gcs_uri=product_image_gcs_uri,
+            product_image_mime_type=product_image_mime_type, # Pass mime_type from request
+            params=vton_params
+        )
+
+        for gcs_uri in generated_gcs_uris:
+            # The gcs_uri from generate_virtual_try_on_image is complete, e.g. "gs://bucket/path/image.png"
+            # For generate_signed_url, we need the blob_name, which is "path/image.png"
+            blob_name = gcs_uri.replace(f"gs://{bucket_name}/", "")
+            signed_url = generate_signed_url(bucket_name, blob_name)
+            response_data.generated_images.append(ImageResponse(gcs_uri=gcs_uri, signed_url=signed_url))
+
+    except ValueError as e: # Catches Pydantic validation errors and others
+        raise HTTPException(status_code=400, detail=str(e))
+    except (VertexAIError, SignedUrlError, IOError) as e: # IOError for GCS upload failures
+        error_detail = e.details if hasattr(e, 'details') and e.details else str(e)
+        raise HTTPException(status_code=500, detail=error_detail)
+    except Exception as e:
+        # Log the exception for debugging
+        print(f"Unexpected error in /virtual-try-on: {type(e).__name__} - {str(e)}")
+        raise HTTPException(status_code=500, detail=f"An unexpected error occurred: {str(e)}")
+
+    if not response_data.generated_images and not (response_data.original_person_image or response_data.original_product_image) :
+         raise HTTPException(status_code=500, detail="VTON processing failed to produce images and no input images were uploaded.")
+
+    return response_data

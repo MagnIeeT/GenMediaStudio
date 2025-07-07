@@ -4,9 +4,11 @@ import os
 import uvicorn
 from app import create_app
 from fastmcp import FastMCP
-from app.image_generation import generate_image_imagen
-from app.gcs_utils import get_image_from_gcs, generate_signed_url
+from app.image_generation import generate_image_imagen, generate_virtual_try_on_image, VtonParameters
+from app.gcs_utils import get_image_from_gcs, generate_signed_url, upload_base64_to_gcs
+from app.utils import VertexAIError # For error handling
 import base64
+import asyncio # For running async function
 
 # Load environment variables from .env file
 load_dotenv()
@@ -118,9 +120,107 @@ def get_image_tool(filename: str):
         return {"signed_url": signed_url}
     return {"error": "Image not found or failed to generate signed URL"}
 
+
+async def virtual_try_on_tool(
+    person_image_gcs_uri: str,
+    person_image_mime_type: str, # e.g., "image/jpeg" or "image/png"
+    product_image_gcs_uri: str,
+    product_image_mime_type: str, # e.g., "image/jpeg" or "image/png"
+    sample_count: int = 1,
+    base_steps: int = 32,
+    seed: int = None,
+    safety_setting: str = "block_medium_and_above",
+    person_generation: str = "allow_adult",
+    add_watermark: bool = True,
+):
+    """
+    Performs Virtual Try-On given a person image and a product image (both as GCS URIs).
+
+    Args:
+        person_image_gcs_uri: GCS URI of the person's image.
+        person_image_mime_type: MIME type of the person's image (e.g., "image/png", "image/jpeg").
+        product_image_gcs_uri: GCS URI of the product's image.
+        product_image_mime_type: MIME type of the product's image (e.g., "image/png", "image/jpeg").
+        sample_count: Number of images to generate (1-4).
+        base_steps: Controls image generation quality vs. latency.
+        seed: Random seed for generation.
+        safety_setting: Safety filter level.
+        person_generation: Controls generation of people.
+        add_watermark: Whether to add a watermark.
+
+    Returns:
+        A list of dictionaries, where each dictionary contains the `gcs_uri` and `signed_url`
+        for a generated VTON image.
+        Returns an error dictionary if VTON fails or no images are generated.
+    """
+    bucket_name = os.getenv("GCS_BUCKET_NAME")
+    if not bucket_name:
+        # FastMCP tools should ideally raise exceptions that MCP can convert to errors
+        raise ValueError("GCS_BUCKET_NAME environment variable not set")
+
+    vton_params = VtonParameters(
+        sampleCount=sample_count,
+        baseSteps=base_steps,
+        seed=seed,
+        safetySetting=safety_setting,
+        personGeneration=person_generation,
+        addWatermark=add_watermark
+    )
+
+    try:
+        # Since generate_virtual_try_on_image is async, we need to await it.
+        # If the tool itself cannot be async for FastMCP, we'd need to run this
+        # in an event loop. Assuming FastMCP can handle async tool functions.
+        generated_gcs_uris = await generate_virtual_try_on_image(
+            person_image_gcs_uri=person_image_gcs_uri,
+            person_image_mime_type=person_image_mime_type,
+            product_image_gcs_uri=product_image_gcs_uri,
+            product_image_mime_type=product_image_mime_type,
+            params=vton_params
+        )
+    except VertexAIError as e:
+        # Log the error or handle it as needed for MCP
+        print(f"VTON Tool Error (VertexAIError): {e.details}")
+        return {"error": "VTON generation failed.", "details": e.details}
+    except ValueError as e: # Catch other validation errors
+        print(f"VTON Tool Error (ValueError): {str(e)}")
+        return {"error": "VTON input validation failed.", "details": str(e)}
+    except Exception as e: # Catch any other unexpected errors
+        print(f"VTON Tool Error (Exception): {str(e)}")
+        return {"error": "An unexpected error occurred during VTON.", "details": str(e)}
+
+    results = []
+    if generated_gcs_uris:
+        for gcs_uri in generated_gcs_uris:
+            blob_name = gcs_uri.replace(f"gs://{bucket_name}/", "")
+            try:
+                signed_url = generate_signed_url(bucket_name, blob_name)
+                results.append({
+                    "gcs_uri": gcs_uri,
+                    "signed_url": signed_url
+                })
+            except Exception as e:
+                print(f"Error generating signed URL for {gcs_uri}: {str(e)}")
+                results.append({
+                    "gcs_uri": gcs_uri,
+                    "signed_url": None, # Indicate signed URL generation failure
+                    "error": f"Failed to generate signed URL: {str(e)}"
+                })
+
+    if not results:
+        return {"error": "VTON processing returned no images or failed to get signed URLs."}
+
+    return {"generated_vton_images": results}
+
+
 # 3. Register tools with the MCP server
 mcp.tool(generate_image_tool, name="generate_image")
 mcp.tool(get_image_tool, name="get_image_url")
+# Register the new VTON tool
+# If virtual_try_on_tool is async, FastMCP needs to support it.
+# If not, we might need `asyncio.run(virtual_try_on_tool(...))` if called from sync context,
+# but tool registration itself should be fine.
+mcp.tool(virtual_try_on_tool, name="virtual_try_on")
 
 
 # 4. Create the MCP sub-application

@@ -206,13 +206,6 @@ def generate_photoshoot_image_imagen3(
         A list of tuples, each (gcs_uri, filename) for generated images.
     """
 
-    print(f"Starting image generation with params:")
-    print(f"  input_image_gcs_uri: {input_image_gcs_uri}")
-    print(f"  prompt: {prompt[:100]}...")
-    print(f"  num_images: {num_images}")
-    print(f"  aspect_ratio: {aspect_ratio}")
-    print(f"  operation_mode: {operation_mode}")
-    print(f"  output_mime_type: {output_mime_type}")
     
     client = genai.Client(vertexai=True, project=project_id, location=location)
 

@@ -1,7 +1,8 @@
 from fastapi import APIRouter, HTTPException, Depends
 from fastapi.responses import Response, RedirectResponse
 import os
-from pydantic import BaseModel
+from pydantic import BaseModel, Field, HttpUrl
+from typing import Optional
 from .gcs_utils import get_image_from_gcs, generate_signed_url
 from .image_generation import (
     generate_image_imagen, 
@@ -443,3 +444,220 @@ async def generate_product_photoshoot_image(request: ProductPhotoshootGenerateRe
     except Exception as e:
         print(f"Unexpected error in /product-photoshoot/generate-image: {type(e).__name__} - {str(e)}")
         raise HTTPException(status_code=500, detail=f"An unexpected error occurred: {str(e)}")
+
+# --- Ad Generation Models ---
+class AdGenerationPromptRequest(BaseModel):
+    prompt: str = Field(..., description="User's initial prompt for the ad")
+    brand_kit_id: Optional[str] = Field(None, description="Optional ID of the brand kit to use for guidelines")
+    url: Optional[HttpUrl] = Field(None, description="Optional website URL to analyze for brand insights")
+    gemini_model: str = Field("gemini-2.0-flash-exp", description="Gemini model to use for prompt generation")
+
+class AdGenerationPromptResponse(BaseModel):
+    brand_kit_id: Optional[str] = Field(None, description="ID of the brand kit used (if any)")
+    url: Optional[str] = Field(None, description="Website URL analyzed (if any)")
+    original_prompt: str = Field(..., description="User's original prompt")
+    enhanced_prompt: str = Field(..., description="Enhanced prompt following brand guidelines")
+    brand_kit_name: Optional[str] = Field(None, description="Name of the brand kit used (if any)")
+
+# --- Ad Generation Endpoints ---
+
+@router.post("/ad-generation/suggest-prompt", response_model=AdGenerationPromptResponse)
+async def suggest_ad_prompt(request: AdGenerationPromptRequest):
+    """
+    Generate an enhanced ad prompt using brand kit guidelines and/or website analysis with Gemini AI.
+    """
+    # Validate that at least one source is provided
+    if not request.brand_kit_id and not request.url:
+        raise HTTPException(
+            status_code=400, 
+            detail="Either 'brand_kit_id' or 'url' must be provided for prompt enhancement"
+        )
+    
+    # Get the brand kit if provided
+    brand_kit = None
+    if request.brand_kit_id:
+        brand_kit = bk.get_brand_kit(request.brand_kit_id)
+        if not brand_kit:
+            raise HTTPException(status_code=404, detail=f"Brand kit with ID '{request.brand_kit_id}' not found")
+    
+    gcp_project_id = os.environ.get("GCP_PROJECT_ID")
+    gcp_location = os.environ.get("GCP_LOCATION")
+    
+    if not gcp_project_id or not gcp_location:
+        raise HTTPException(status_code=500, detail="GCP_PROJECT_ID or GCP_LOCATION not configured for Gemini.")
+    
+    try:
+        # Create the enhanced prompt using Gemini
+        enhanced_prompt = await generate_ad_prompt_with_brand_guidelines(
+            user_prompt=request.prompt,
+            brand_kit=brand_kit,
+            url=str(request.url) if request.url else None,
+            gemini_model_name=request.gemini_model,
+            project_id=gcp_project_id,
+            location=gcp_location
+        )
+        
+        return AdGenerationPromptResponse(
+            brand_kit_id=request.brand_kit_id,
+            url=str(request.url) if request.url else None,
+            original_prompt=request.prompt,
+            enhanced_prompt=enhanced_prompt,
+            brand_kit_name=brand_kit.name if brand_kit else None
+        )
+    
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    except Exception as e:
+        print(f"Unexpected error in /ad-generation/suggest-prompt: {type(e).__name__} - {str(e)}")
+        raise HTTPException(status_code=500, detail=f"An unexpected error occurred: {str(e)}")
+
+
+async def generate_ad_prompt_with_brand_guidelines(
+    user_prompt: str,
+    brand_kit: bk.BrandKit = None,
+    url: str = None,
+    gemini_model_name: str = "gemini-2.0-flash-exp",
+    project_id: str = "",
+    location: str = ""
+) -> str:
+    """
+    Use Gemini to enhance a user prompt with brand kit guidelines and/or website analysis for ad generation.
+    Uses URL context tool to analyze websites for brand insights.
+    """
+    from google import genai
+    from google.genai.types import Tool, GenerateContentConfig
+    from google.genai import types
+    
+    # Determine the URL to analyze (brand kit website or provided URL)
+    analysis_url = None
+    if brand_kit and brand_kit.web_source:
+        analysis_url = brand_kit.web_source
+    elif url:
+        analysis_url = url
+    
+    # Create brand guidelines if brand kit is provided
+    brand_guidelines = ""
+    if brand_kit:
+        brand_guidelines = f"""
+Brand Guidelines for {brand_kit.name}:
+- Primary Color: {brand_kit.colors.primary_color}
+- Secondary Color: {brand_kit.colors.secondary_color}
+- Accent Color: {brand_kit.colors.accent_color}
+- Font Family: {brand_kit.font_family}
+- Logo Set Available: Horizontal (dark/light), Vertical (dark/light), Square (dark/light)
+"""
+        if brand_kit.web_source:
+            brand_guidelines += f"- Brand Website: {brand_kit.web_source}"
+    
+    # Create system prompt based on available information
+    if analysis_url:
+        if brand_kit:
+            # Both brand kit and URL available
+            system_prompt = f"""You are an expert advertising creative director and prompt engineer. Your task is to enhance user prompts for AI image generation to create compelling advertisements that follow specific brand guidelines.
+
+{brand_guidelines}
+
+I have provided you with the brand's website URL {analysis_url}. Please analyze the website to understand:
+1. The brand's visual style, design aesthetic, and overall tone
+2. The brand's messaging, values, and target audience
+3. The website's color scheme, typography, and visual elements
+4. The brand's product/service positioning and unique selling points
+
+Instructions:
+1. Take the user's original prompt and enhance it to create a professional advertisement
+2. Incorporate the brand colors naturally into the design description
+3. Analyze the website's visual style and incorporate similar aesthetic elements
+4. Reflect the brand's tone, messaging, and values from the website content
+5. Suggest appropriate placement for the brand logo (specify which variant would work best)
+6. Consider the font family and website typography for any text elements in the ad
+7. Make the prompt detailed enough for an AI image generator to create a high-quality advertisement
+8. Focus on composition, lighting, and visual hierarchy that matches the brand's website aesthetic
+9. Ensure the final prompt will result in a cohesive brand-consistent advertisement that feels authentic to the brand
+
+Return only the enhanced prompt - no explanations or additional text."""
+            
+            user_message = f"Original prompt: {user_prompt}\n\nPlease analyze the brand website {analysis_url} and enhance this prompt to create a brand-consistent advertisement following the guidelines above."
+        else:
+            # Only URL available, no brand kit
+            system_prompt = f"""You are an expert advertising creative director and prompt engineer. Your task is to enhance user prompts for AI image generation to create compelling advertisements by analyzing a website to understand the brand.
+
+I have provided you with a website URL {analysis_url}. Please analyze the website to understand:
+1. The brand's visual style, design aesthetic, and overall tone
+2. The brand's messaging, values, and target audience
+3. The website's color scheme, typography, and visual elements
+4. The brand's product/service positioning and unique selling points
+5. Any brand colors, fonts, or logo styles visible on the site
+
+Instructions:
+1. Take the user's original prompt and enhance it to create a professional advertisement
+2. Incorporate the brand colors and visual style from the website naturally into the design description
+3. Reflect the brand's tone, messaging, and values from the website content
+4. Suggest appropriate placement for any brand logos or text elements based on the site's design
+5. Consider the website's typography for any text elements in the ad
+6. Make the prompt detailed enough for an AI image generator to create a high-quality advertisement
+7. Focus on composition, lighting, and visual hierarchy that matches the brand's website aesthetic
+8. Ensure the final prompt will result in a cohesive brand-consistent advertisement that feels authentic to the brand
+
+Return only the enhanced prompt - no explanations or additional text."""
+            
+            user_message = f"Original prompt: {user_prompt}\n\nPlease analyze the website {analysis_url} and enhance this prompt to create a brand-consistent advertisement following the guidelines above."
+    else:
+        # Only brand kit available, no website
+        system_prompt = f"""You are an expert advertising creative director and prompt engineer. Your task is to enhance user prompts for AI image generation to create compelling advertisements that follow specific brand guidelines.
+
+{brand_guidelines}
+
+Instructions:
+1. Take the user's original prompt and enhance it to create a professional advertisement
+2. Incorporate the brand colors naturally into the design description
+3. Suggest appropriate placement for the brand logo (specify which variant would work best)
+4. Consider the font family for any text elements in the ad
+5. Make the prompt detailed enough for an AI image generator to create a high-quality advertisement
+6. Focus on composition, lighting, and visual hierarchy
+7. Ensure the final prompt will result in a cohesive brand-consistent advertisement
+
+Return only the enhanced prompt - no explanations or additional text."""
+        
+        user_message = f"Original prompt: {user_prompt}\n\nPlease enhance this prompt to create a brand-consistent advertisement following the guidelines above."
+    
+    try:
+        client = genai.Client(vertexai=True, project=project_id, location=location)
+        
+        # Create URL context tool if any website is available for analysis
+        config = None
+        if analysis_url:
+            url_context_tool = Tool(
+                url_context=types.UrlContext()
+            )
+            config = GenerateContentConfig(
+                tools=[url_context_tool],
+                response_modalities=["TEXT"],
+            )
+        
+        # Create the content with combined prompt (Gemini doesn't support system role)
+        combined_prompt = f"{system_prompt}\n\n{user_message}"
+        contents = [
+            {"role": "user", "parts": [{"text": combined_prompt}]}
+        ]
+        
+        # Generate content with or without URL context tool
+        if config:
+            response = client.models.generate_content(
+                model=gemini_model_name,
+                contents=contents,
+                config=config
+            )
+        else:
+            response = client.models.generate_content(
+                model=gemini_model_name,
+                contents=contents
+            )
+        
+        if response.candidates and response.candidates[0].content.parts:
+            enhanced_prompt = response.candidates[0].content.parts[0].text.strip()
+            return enhanced_prompt
+        else:
+            raise ValueError("Gemini did not return a valid response")
+            
+    except Exception as e:
+        raise ValueError(f"Failed to generate enhanced prompt with Gemini: {str(e)}")

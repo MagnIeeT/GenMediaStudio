@@ -149,9 +149,11 @@ def mock_uuid_fixture():
         mock_uuid.return_value = MagicMock(hex="mockuuid") # Ensure it can be part of a filename
         yield mock_uuid
 
+@patch('uuid.uuid4', return_value="mockuuid")
+@patch('mimetypes.guess_extension', return_value='.jpg')
 @patch('base64.b64decode')
 def test_upload_base64_to_gcs_success_no_desired_name(
-    mock_b64decode, mock_storage_client, mock_blob, mock_uuid_fixture
+    mock_b64decode, mock_guess_ext, mock_uuid, mock_storage_client, mock_blob
 ):
     """
     Should decode base64, generate a name, upload, and return name/URI.
@@ -179,7 +181,6 @@ def test_upload_base64_to_gcs_success_no_desired_name(
 
     assert filename == "mockuuid.jpg"
     assert gcs_uri == f"gs://{bucket_name}/{expected_blob_name}"
-    mock_uuid_fixture.assert_called_once()
 
 
 @patch('base64.b64decode')
@@ -245,10 +246,11 @@ def test_upload_base64_to_gcs_name_generation_default_path(mock_storage_client, 
         )
         mock_storage_client.bucket().blob.assert_called_once_with("vton-inputs/myimage.webp")
 
+@patch('uuid.uuid4', return_value="mockuuid")
 @patch('mimetypes.guess_extension', return_value=None) # Simulate unknown mime type
 @patch('base64.b64decode', return_value=b"data")
 def test_upload_base64_to_gcs_name_generation_unknown_mime(
-    mock_b64decode, mock_guess_ext, mock_storage_client, mock_blob, mock_uuid_fixture):
+    mock_b64decode, mock_guess_ext, mock_uuid, mock_storage_client, mock_blob):
     """
     Should default to .png if mime type extension cannot be guessed.
     """

@@ -181,8 +181,6 @@ async def virtual_try_on_route(request: VirtualTryOnRequest):
     try:
         # Upload person image if base64 is provided
         if request.person_image.base64:
-            if not request.person_image.mime_type:
-                raise HTTPException(status_code=400, detail="person_image.mime_type is required if base64 is provided.")
             # Let upload_base64_to_gcs handle unique name generation in vton-inputs/
             _, person_image_gcs_uri = upload_base64_to_gcs(
                 bucket_name,
@@ -196,8 +194,6 @@ async def virtual_try_on_route(request: VirtualTryOnRequest):
 
         # Upload product image if base64 is provided
         if request.product_image.base64:
-            if not request.product_image.mime_type:
-                raise HTTPException(status_code=400, detail="product_image.mime_type is required if base64 is provided.")
             _, product_image_gcs_uri = upload_base64_to_gcs(
                 bucket_name,
                 request.product_image.base64,

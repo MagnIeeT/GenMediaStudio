@@ -2,6 +2,7 @@ import unittest
 from unittest.mock import patch, MagicMock
 from app.image_generation import generate_image_imagen, IMAGEN_MODELS, VertexAIError
 from google.api_core import exceptions
+import requests
 
 class TestImageGeneration(unittest.TestCase):
 

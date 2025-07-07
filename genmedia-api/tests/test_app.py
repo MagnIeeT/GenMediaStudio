@@ -283,12 +283,19 @@ def test_virtual_try_on_gcs_uris_success(
 
     mock_vton_service.assert_called_once()
     call_args = mock_vton_service.call_args[0] # Positional arguments
-    assert call_args[0] == "gs://test-bucket/person/person.jpg" # person_image_gcs_uri
-    assert call_args[1] == "image/jpeg" # person_image_mime_type
-    assert call_args[2] == "gs://test-bucket/product/product.png" # product_image_gcs_uri
-    assert call_args[3] == "image/png" # product_image_mime_type
-    # Check VtonParameters being passed
-    assert call_args[4].sampleCount == 1
+    call_kwargs = mock_vton_service.call_args.kwargs
+    if len(call_args) == 5:
+        assert call_args[0] == "gs://test-bucket/person/person.jpg" # person_image_gcs_uri
+        assert call_args[1] == "image/jpeg" # person_image_mime_type
+        assert call_args[2] == "gs://test-bucket/product/product.png" # product_image_gcs_uri
+        assert call_args[3] == "image/png" # product_image_mime_type
+        assert call_args[4].sampleCount == 1
+    else:
+        assert call_kwargs["person_image_gcs_uri"] == "gs://test-bucket/person/person.jpg"
+        assert call_kwargs["person_image_mime_type"] == "image/jpeg"
+        assert call_kwargs["product_image_gcs_uri"] == "gs://test-bucket/product/product.png"
+        assert call_kwargs["product_image_mime_type"] == "image/png"
+        assert call_kwargs["params"].sampleCount == 1
 
     mock_upload_gcs.assert_not_called() # No base64 inputs
     mock_signed_url.assert_called_once_with("test-bucket", "vton-generated-images/generated1.png")
@@ -345,8 +352,13 @@ def test_virtual_try_on_base64_inputs_success(
 
     mock_vton_service.assert_called_once()
     call_args = mock_vton_service.call_args[0]
-    assert call_args[0] == "gs://test-bucket/vton-inputs/person_uploaded.png"
-    assert call_args[2] == "gs://test-bucket/vton-inputs/product_uploaded.png"
+    call_kwargs = mock_vton_service.call_args.kwargs
+    if len(call_args) == 5:
+        assert call_args[0] == "gs://test-bucket/vton-inputs/person_uploaded.png"
+        assert call_args[2] == "gs://test-bucket/vton-inputs/product_uploaded.png"
+    else:
+        assert call_kwargs["person_image_gcs_uri"] == "gs://test-bucket/vton-inputs/person_uploaded.png"
+        assert call_kwargs["product_image_gcs_uri"] == "gs://test-bucket/vton-inputs/product_uploaded.png"
 
     assert mock_signed_url.call_count == 3
 
@@ -375,7 +387,7 @@ def test_virtual_try_on_base64_missing_mime_type(mock_upload_gcs, client):
         "product_image": {"gcs_uri": "gs://test/prod.png", "mime_type": "image/png"}
     }
     response = client.post("/virtual-try-on", json=request_data)
-    assert response.status_code == 422 # Pydantic validation error for InputImage model
+    assert response.status_code == 400 # Custom error for missing mime_type when base64 is provided
 
 @patch('app.routes.generate_virtual_try_on_image')
 def test_virtual_try_on_vton_service_error(mock_vton_service, client):

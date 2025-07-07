@@ -74,7 +74,7 @@ class VtonApiResponse(BaseModel):
 class InputImage(BaseModel):
     base64: Optional[str] = Field(None, description="Base64 encoded image string.")
     gcs_uri: Optional[str] = Field(None, description="GCS URI for an existing image.")
-    mime_type: Optional[str] = Field("image/png", description="MIME type of the input image if base64 is provided.")
+    mime_type: Optional[str] = Field(None, description="MIME type of the input image if base64 is provided.")
 
     @validator('mime_type')
     def validate_mime_type(cls, v):
@@ -101,6 +101,8 @@ class VirtualTryOnRequest(BaseModel):
     # Ensure at least one field is provided for each image
     @validator('person_image')
     def check_person_image_fields(cls, v):
+        if v.base64 and not v.mime_type:
+            raise ValueError("'mime_type' is required when 'base64' is provided for person_image.")
         if not v.base64 and not v.gcs_uri:
             raise ValueError("Either 'base64' or 'gcs_uri' must be provided for person_image.")
         if v.base64 and v.gcs_uri:
@@ -109,6 +111,8 @@ class VirtualTryOnRequest(BaseModel):
 
     @validator('product_image')
     def check_product_image_fields(cls, v):
+        if v.base64 and not v.mime_type:
+            raise ValueError("'mime_type' is required when 'base64' is provided for product_image.")
         if not v.base64 and not v.gcs_uri:
             raise ValueError("Either 'base64' or 'gcs_uri' must be provided for product_image.")
         if v.base64 and v.gcs_uri:

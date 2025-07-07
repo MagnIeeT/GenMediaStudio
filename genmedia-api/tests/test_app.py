@@ -387,7 +387,7 @@ def test_virtual_try_on_base64_missing_mime_type(mock_upload_gcs, client):
         "product_image": {"gcs_uri": "gs://test/prod.png", "mime_type": "image/png"}
     }
     response = client.post("/virtual-try-on", json=request_data)
-    assert response.status_code == 400 # Custom error for missing mime_type when base64 is provided
+    assert response.status_code == 422 # Pydantic validation error
 
 @patch('app.routes.generate_virtual_try_on_image')
 def test_virtual_try_on_vton_service_error(mock_vton_service, client):

@@ -24,9 +24,10 @@ import uuid
 
 router = APIRouter()
 
-VTON_INPUT_FOLDER = "vton-inputs"
+
 PHOTOSHOOT_INPUT_FOLDER = "photoshoot-inputs"
 PHOTOSHOOT_GENERATED_FOLDER = "photoshoot-generated"
+VTON_INPUT_FOLDER = "vton-inputs"
 
 # --- Pydantic Enums (Shared or specific as needed) ---
 # These are already in photoshoot_models.py, but if routes.py needs them directly
@@ -200,6 +201,7 @@ def delete_brand_kit_route(brand_kit_id: str):
 
 @router.post("/virtual-try-on", response_model=VirtualTryOnResponse)
 async def virtual_try_on_route(request: VirtualTryOnRequest):
+    
     bucket_name = os.environ.get("GCS_BUCKET_NAME")
     if not bucket_name:
         raise HTTPException(status_code=500, detail="GCS_BUCKET_NAME not configured")
@@ -277,8 +279,7 @@ async def virtual_try_on_route(request: VirtualTryOnRequest):
             baseSteps=request.base_steps,
             seed=request.seed,
             safetySetting=request.safety_setting,
-            personGeneration=request.person_generation,
-            addWatermark=False
+            personGeneration=request.person_generation
         )
 
         generated_gcs_uris = await generate_virtual_try_on_image(
@@ -410,6 +411,7 @@ async def generate_product_photoshoot_image(request: ProductPhotoshootGenerateRe
             prompt=request.prompt,
             num_images=request.number_of_images,
             aspect_ratio=request.aspect_ratio.value if request.aspect_ratio else "1:1", # Pass enum value
+            operation_mode=request.operation_mode.value if request.operation_mode else "background_swap", # Pass enum value
             output_mime_type=request.output_mime_type.value if request.output_mime_type else "image/png",
             output_bucket_name=output_bucket_name,
             output_folder=PHOTOSHOOT_GENERATED_FOLDER,

@@ -24,6 +24,10 @@ class MimeTypeEnum(str, Enum):
     jpeg = "image/jpeg"
     webp = "image/webp" # Adding webp as it's common
 
+class OperationModeEnum(str, Enum):
+    background_swap = "background_swap"
+    outpaint = "outpaint"
+
 class ProductPhotoshootPromptRequest(BaseModel):
     image_base64: Optional[str] = Field(None, description="Base64 encoded image string.")
     image_gcs_uri: Optional[str] = Field(None, description="GCS URI for an existing image.")
@@ -56,6 +60,7 @@ class ProductPhotoshootGenerateRequest(BaseModel):
     prompt: str = Field(..., description="The prompt to use for image generation (e.g., from /suggest-prompt endpoint).")
     number_of_images: int = Field(1, ge=1, le=4, description="Number of images to generate.")
     aspect_ratio: Optional[AspectRatioEnum] = Field(AspectRatioEnum.ratio_1x1, description="Aspect ratio for the generated images.")
+    operation_mode: Optional[OperationModeEnum] = Field(OperationModeEnum.background_swap, description="Operation mode: background_swap or outpaint.")
     output_mime_type: Optional[MimeTypeEnum] = Field(MimeTypeEnum.png, description="Output MIME type for generated images.")
 
     @field_validator('input_image_gcs_uri')

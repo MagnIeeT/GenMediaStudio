@@ -178,7 +178,8 @@ def generate_photoshoot_image_imagen3(
     input_image_gcs_uri: str,
     prompt: str,
     num_images: int,
-    aspect_ratio: str, # Note: Imagen3 edit_image might not use aspect_ratio directly if base image dictates dimensions
+    aspect_ratio: str,
+    operation_mode: str, # "background_swap" or "outpaint"
     output_mime_type: str, # For saving the output
     output_bucket_name: str,
     output_folder: str,
@@ -187,12 +188,14 @@ def generate_photoshoot_image_imagen3(
 ) -> list[tuple[str, str]]:
     """
     Generates a new image by editing the background of an input product image using Imagen3.
+    Supports both background swap and outpainting operations.
 
     Args:
         input_image_gcs_uri: GCS URI of the product image.
         prompt: The new background prompt (likely from Gemini).
         num_images: Number of images to generate.
         aspect_ratio: Desired aspect ratio (may be constrained by edit mode).
+        operation_mode: Either "background_swap" or "outpaint".
         output_mime_type: MIME type for the output image (e.g., "image/png").
         output_bucket_name: GCS bucket to save generated images.
         output_folder: GCS folder within the bucket to save images.
@@ -203,6 +206,13 @@ def generate_photoshoot_image_imagen3(
         A list of tuples, each (gcs_uri, filename) for generated images.
     """
 
+    print(f"Starting image generation with params:")
+    print(f"  input_image_gcs_uri: {input_image_gcs_uri}")
+    print(f"  prompt: {prompt[:100]}...")
+    print(f"  num_images: {num_images}")
+    print(f"  aspect_ratio: {aspect_ratio}")
+    print(f"  operation_mode: {operation_mode}")
+    print(f"  output_mime_type: {output_mime_type}")
     
     client = genai.Client(vertexai=True, project=project_id, location=location)
 
@@ -221,18 +231,33 @@ def generate_photoshoot_image_imagen3(
         reference_id=0
     )
 
-    # Create mask reference for automatic background detection
-    mask_ref = MaskReferenceImage(
-        reference_id=1,
-        reference_image=None,
-        config=MaskReferenceConfig(
-            mask_mode="MASK_MODE_BACKGROUND",
-        ),
-    )
+    # Configure mask and edit mode based on operation_mode
+    if operation_mode == "background_swap":
+        # For background swap: use automatic background detection
+        mask_ref = MaskReferenceImage(
+            reference_id=1,
+            reference_image=None,
+            config=MaskReferenceConfig(
+                mask_mode="MASK_MODE_BACKGROUND",
+            ),
+        )
+        edit_mode = "EDIT_MODE_BGSWAP"
+    elif operation_mode == "outpaint":
+        # For outpainting: use foreground detection (preserves the main subject)
+        mask_ref = MaskReferenceImage(
+            reference_id=1,
+            reference_image=None,
+            config=MaskReferenceConfig(
+                mask_mode="MASK_MODE_FOREGROUND",
+            ),
+        )
+        edit_mode = "EDIT_MODE_OUTPAINT"
+    else:
+        raise ValueError(f"Invalid operation_mode: {operation_mode}. Must be 'background_swap' or 'outpaint'.")
 
-    # Use EditImageConfig with number_of_images and aspect_ratio parameters
+    # Use EditImageConfig with the determined edit mode
     config = EditImageConfig(
-        edit_mode="EDIT_MODE_BGSWAP",
+        edit_mode=edit_mode,
         number_of_images=num_images,
         aspect_ratio=aspect_ratio,
     )

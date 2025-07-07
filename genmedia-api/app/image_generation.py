@@ -40,7 +40,6 @@ class VtonParameters(BaseModel):
     seed: Optional[int] = Field(None, description="Random seed for image generation. Not available when addWatermark is true.")
     safetySetting: Optional[str] = Field("block_medium_and_above", description="Safety filter level.")
     personGeneration: Optional[str] = Field("allow_adult", description="Controls generation of people.")
-    addWatermark: Optional[bool] = Field(True, description="Whether to add an invisible watermark. Default is true.")
     # storageUri: Optional[str] = Field(None, description="GCS URI to store the generated images. If not provided, images are returned as base64.")
     # outputOptionsMimeType: Optional[str] = Field("image/png", alias="outputOptions.mimeType", description="Output image format.")
     # outputOptionsCompressionQuality: Optional[int] = Field(None, alias="outputOptions.compressionQuality", ge=0, le=100, description="Compression quality for JPEG output.")
@@ -337,6 +336,7 @@ async def generate_virtual_try_on_image(
                 _, gcs_uri = upload_base64_to_gcs(
                     bucket_name=bucket_name,
                     base64_string=generated_image_base64,
+                    default_folder="vton-generated-images",
                     desired_blob_name=generated_blob_name,
                     mime_type=generated_image_mime_type
                 )

@@ -8,7 +8,7 @@ import uuid
 from google.api_core import exceptions
 from .utils import VertexAIError
 from .gcs_utils import upload_to_gcs #, upload_base64_to_gcs # No, gcs_utils is for the other way around
-from pydantic import BaseModel, Field, HttpUrl, validator
+from pydantic import BaseModel, Field, HttpUrl, field_validator
 from typing import Optional, List, Union, Dict # Added Dict here for later use if needed
 
 
@@ -24,7 +24,7 @@ class VtonImage(BaseModel):
     image: Union[VtonImageGcsInput, VtonImageBytesInput]
     mimeType: Optional[str] = Field("image/png", description="MIME type of the input image. Defaults to image/png. Acceptable formats: PNG, WEBP, JPEG.")
 
-    @validator('mimeType')
+    @field_validator('mimeType')
     def validate_mime_type(cls, v):
         if v not in ["image/png", "image/jpeg", "image/webp"]:
             raise ValueError("Invalid mimeType. Must be one of 'image/png', 'image/jpeg', 'image/webp'.")
@@ -45,13 +45,13 @@ class VtonParameters(BaseModel):
     # outputOptionsMimeType: Optional[str] = Field("image/png", alias="outputOptions.mimeType", description="Output image format.")
     # outputOptionsCompressionQuality: Optional[int] = Field(None, alias="outputOptions.compressionQuality", ge=0, le=100, description="Compression quality for JPEG output.")
 
-    @validator('safetySetting')
+    @field_validator('safetySetting')
     def validate_safety_setting(cls, v):
         if v not in SUPPORTED_SAFETY_FILTER_LEVELS: # Assuming VTON uses similar safety levels
             raise ValueError(f"Invalid safetySetting. Supported values are: {SUPPORTED_SAFETY_FILTER_LEVELS}")
         return v
 
-    @validator('personGeneration')
+    @field_validator('personGeneration')
     def validate_person_generation(cls, v):
         if v not in SUPPORTED_PERSON_GENERATION: # Assuming VTON uses similar person generation options
             raise ValueError(f"Invalid personGeneration. Supported values are: {SUPPORTED_PERSON_GENERATION}")
@@ -76,13 +76,13 @@ class InputImage(BaseModel):
     gcs_uri: Optional[str] = Field(None, description="GCS URI for an existing image.")
     mime_type: Optional[str] = Field(None, description="MIME type of the input image if base64 is provided.")
 
-    @validator('mime_type')
+    @field_validator('mime_type')
     def validate_mime_type(cls, v):
         if v not in ["image/png", "image/jpeg", "image/webp"]:
             raise ValueError("Invalid mime_type. Must be one of 'image/png', 'image/jpeg', 'image/webp'.")
         return v
 
-    @validator('gcs_uri')
+    @field_validator('gcs_uri')
     def validate_gcs_uri(cls, v):
         if v and not v.startswith("gs://"):
             raise ValueError("Invalid gcs_uri. Must start with 'gs://'.")
@@ -99,7 +99,7 @@ class VirtualTryOnRequest(BaseModel):
     add_watermark: Optional[bool] = Field(True, description="Whether to add an invisible watermark. Default is true.")
 
     # Ensure at least one field is provided for each image
-    @validator('person_image')
+    @field_validator('person_image')
     def check_person_image_fields(cls, v):
         if v.base64 and not v.mime_type:
             raise ValueError("'mime_type' is required when 'base64' is provided for person_image.")
@@ -109,7 +109,7 @@ class VirtualTryOnRequest(BaseModel):
             raise ValueError("Provide either 'base64' or 'gcs_uri' for person_image, not both.")
         return v
 
-    @validator('product_image')
+    @field_validator('product_image')
     def check_product_image_fields(cls, v):
         if v.base64 and not v.mime_type:
             raise ValueError("'mime_type' is required when 'base64' is provided for product_image.")
@@ -119,13 +119,13 @@ class VirtualTryOnRequest(BaseModel):
             raise ValueError("Provide either 'base64' or 'gcs_uri' for product_image, not both.")
         return v
 
-    @validator('safety_setting')
+    @field_validator('safety_setting')
     def validate_safety_setting(cls, v):
         if v not in SUPPORTED_SAFETY_FILTER_LEVELS:
             raise ValueError(f"Invalid safety_setting. Supported values are: {SUPPORTED_SAFETY_FILTER_LEVELS}")
         return v
 
-    @validator('person_generation')
+    @field_validator('person_generation')
     def validate_person_generation(cls, v):
         if v not in SUPPORTED_PERSON_GENERATION:
             raise ValueError(f"Invalid person_generation. Supported values are: {SUPPORTED_PERSON_GENERATION}")

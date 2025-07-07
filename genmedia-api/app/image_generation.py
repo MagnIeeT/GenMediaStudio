@@ -96,7 +96,6 @@ class VirtualTryOnRequest(BaseModel):
     seed: Optional[int] = Field(None, description="Random seed for image generation. Not available when add_watermark is true.")
     safety_setting: Optional[str] = Field("block_medium_and_above", description="Safety filter level.")
     person_generation: Optional[str] = Field("allow_adult", description="Controls generation of people.")
-    add_watermark: Optional[bool] = Field(True, description="Whether to add an invisible watermark. Default is true.")
 
     # Ensure at least one field is provided for each image
     @field_validator('person_image')

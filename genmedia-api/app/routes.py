@@ -16,13 +16,46 @@ from .image_generation import (
     VtonParameters,
     generate_virtual_try_on_image
 )
-from .gcs_utils import upload_base64_to_gcs # For uploading input images if provided as base64
+from .gcs_utils import upload_base64_to_gcs, copy_gcs_object_and_get_new_uri # For uploading input images
 from .utils import VertexAIError, SignedUrlError
 from enum import Enum
 from . import brand_kit as bk
-import uuid # For generating unique filenames if needed (though upload_base64_to_gcs handles this)
+import uuid
 
 router = APIRouter()
+
+VTON_INPUT_FOLDER = "vton-inputs"
+PHOTOSHOOT_INPUT_FOLDER = "photoshoot-inputs"
+PHOTOSHOOT_GENERATED_FOLDER = "photoshoot-generated"
+
+# --- Pydantic Enums (Shared or specific as needed) ---
+# These are already in photoshoot_models.py, but if routes.py needs them directly
+# for other request models or shared validation, they can be here or imported from a common app.enums.
+
+# Example: from .photoshoot_models import AspectRatioEnum as PSApectRatioEnum # Alias if names conflict
+
+# --- Helper Functions ---
+def get_photoshoot_bucket_name():
+    bucket_name = os.environ.get("PHOTOSHOOT_GCS_BUCKET_NAME")
+    if not bucket_name:
+        bucket_name = os.environ.get("GCS_BUCKET_NAME")
+    if not bucket_name:
+        raise HTTPException(status_code=500, detail="PHOTOSHOOT_GCS_BUCKET_NAME or GCS_BUCKET_NAME not configured.")
+    return bucket_name
+
+# --- Model Imports ---
+from .photoshoot_models import (
+    ProductPhotoshootPromptRequest,
+    ProductPhotoshootPromptResponse,
+    ProductPhotoshootGenerateRequest,
+    ProductPhotoshootGenerateResponse,
+    GeneratedImageDetail
+)
+from . import photoshoot_service # Import the new service
+
+# For downloading image from GCS to pass bytes to Gemini
+from google.cloud import storage
+from io import BytesIO
 
 class ModelEnum(str, Enum):
     imagen4 = "imagen4"
@@ -179,32 +212,64 @@ async def virtual_try_on_route(request: VirtualTryOnRequest):
     response_data = VirtualTryOnResponse(generated_images=[])
 
     try:
-        # Upload person image if base64 is provided
+        # --- Handle Person Image ---
         if request.person_image.base64:
-            # Let upload_base64_to_gcs handle unique name generation in vton-inputs/
             _, person_image_gcs_uri = upload_base64_to_gcs(
-                bucket_name,
-                request.person_image.base64,
+                bucket_name=bucket_name,
+                base64_string=request.person_image.base64,
+                default_folder=VTON_INPUT_FOLDER,
                 mime_type=request.person_image.mime_type
             )
             # Store original image details for response
-            person_signed_url = generate_signed_url(bucket_name, person_image_gcs_uri.replace(f"gs://{bucket_name}/", ""))
+            person_blob_name = person_image_gcs_uri.replace(f"gs://{bucket_name}/", "")
+            person_signed_url = generate_signed_url(bucket_name, person_blob_name)
             response_data.original_person_image = ImageResponse(gcs_uri=person_image_gcs_uri, signed_url=person_signed_url)
+        elif request.person_image.gcs_uri:
+            source_person_bucket = request.person_image.gcs_uri.split('/')[2]
+            source_person_blob = '/'.join(request.person_image.gcs_uri.split('/')[3:])
+            person_image_gcs_uri, new_person_filename = copy_gcs_object_and_get_new_uri(
+                source_bucket_name=source_person_bucket,
+                source_blob_name=source_person_blob,
+                dest_bucket_name=bucket_name, # Assuming same bucket for inputs
+                dest_folder=VTON_INPUT_FOLDER,
+                new_filename_stem="person"
+            )
+            person_blob_name = person_image_gcs_uri.replace(f"gs://{bucket_name}/", "")
+            person_signed_url = generate_signed_url(bucket_name, person_blob_name)
+            response_data.original_person_image = ImageResponse(gcs_uri=person_image_gcs_uri, signed_url=person_signed_url)
+        # person_image_mime_type is already set from request or defaults in Pydantic model
 
-
-        # Upload product image if base64 is provided
+        # --- Handle Product Image ---
         if request.product_image.base64:
             _, product_image_gcs_uri = upload_base64_to_gcs(
-                bucket_name,
-                request.product_image.base64,
+                bucket_name=bucket_name,
+                base64_string=request.product_image.base64,
+                default_folder=VTON_INPUT_FOLDER,
                 mime_type=request.product_image.mime_type
             )
-            product_signed_url = generate_signed_url(bucket_name, product_image_gcs_uri.replace(f"gs://{bucket_name}/", ""))
+            product_blob_name = product_image_gcs_uri.replace(f"gs://{bucket_name}/", "")
+            product_signed_url = generate_signed_url(bucket_name, product_blob_name)
             response_data.original_product_image = ImageResponse(gcs_uri=product_image_gcs_uri, signed_url=product_signed_url)
+        elif request.product_image.gcs_uri:
+            source_product_bucket = request.product_image.gcs_uri.split('/')[2]
+            source_product_blob = '/'.join(request.product_image.gcs_uri.split('/')[3:])
+            product_image_gcs_uri, new_product_filename = copy_gcs_object_and_get_new_uri(
+                source_bucket_name=source_product_bucket,
+                source_blob_name=source_product_blob,
+                dest_bucket_name=bucket_name, # Assuming same bucket for inputs
+                dest_folder=VTON_INPUT_FOLDER,
+                new_filename_stem="product"
+            )
+            product_blob_name = product_image_gcs_uri.replace(f"gs://{bucket_name}/", "")
+            product_signed_url = generate_signed_url(bucket_name, product_blob_name)
+            response_data.original_product_image = ImageResponse(gcs_uri=product_image_gcs_uri, signed_url=product_signed_url)
+        # product_image_mime_type is already set from request or defaults in Pydantic model
 
         # Ensure GCS URIs are present before calling VTON service
         if not person_image_gcs_uri or not product_image_gcs_uri:
-            raise HTTPException(status_code=400, detail="Could not obtain GCS URIs for person or product image.")
+            # This condition should ideally be caught by Pydantic validation if fields are mandatory
+            # or by the logic above not setting them.
+            raise HTTPException(status_code=400, detail="Could not obtain GCS URIs for person or product image after processing inputs.")
 
         # Prepare VTON parameters
         vton_params = VtonParameters(
@@ -213,7 +278,7 @@ async def virtual_try_on_route(request: VirtualTryOnRequest):
             seed=request.seed,
             safetySetting=request.safety_setting,
             personGeneration=request.person_generation,
-            addWatermark=request.add_watermark
+            addWatermark=False
         )
 
         generated_gcs_uris = await generate_virtual_try_on_image(
@@ -245,3 +310,134 @@ async def virtual_try_on_route(request: VirtualTryOnRequest):
          raise HTTPException(status_code=500, detail="VTON processing failed to produce images and no input images were uploaded.")
 
     return response_data
+
+
+# --- Product Photoshoot Endpoints ---
+
+@router.post("/product-photoshoot/suggest-prompt", response_model=ProductPhotoshootPromptResponse)
+async def suggest_product_photoshoot_prompt(request: ProductPhotoshootPromptRequest):
+    gcp_project_id = os.environ.get("GCP_PROJECT_ID")
+    gcp_location = os.environ.get("GCP_LOCATION") # Required for Gemini client
+    if not gcp_project_id or not gcp_location:
+        raise HTTPException(status_code=500, detail="GCP_PROJECT_ID or GCP_LOCATION not configured for Gemini.")
+
+    bucket_name = get_photoshoot_bucket_name()
+    input_image_gcs_uri = None
+    processed_image_blob_name = None # To store the path within the bucket
+
+    try:
+        if request.image_base64:
+            _, input_image_gcs_uri = upload_base64_to_gcs(
+                bucket_name=bucket_name,
+                base64_string=request.image_base64,
+                default_folder=PHOTOSHOOT_INPUT_FOLDER,
+                mime_type=request.mime_type.value # Get value from Enum
+            )
+            processed_image_blob_name = input_image_gcs_uri.replace(f"gs://{bucket_name}/", "")
+
+        elif request.image_gcs_uri:
+            source_bucket = request.image_gcs_uri.split('/')[2]
+            source_blob = '/'.join(request.image_gcs_uri.split('/')[3:])
+
+            input_image_gcs_uri, new_filename = copy_gcs_object_and_get_new_uri(
+                source_bucket_name=source_bucket,
+                source_blob_name=source_blob,
+                dest_bucket_name=bucket_name,
+                dest_folder=PHOTOSHOOT_INPUT_FOLDER,
+                new_filename_stem="product_input"
+            )
+            processed_image_blob_name = input_image_gcs_uri.replace(f"gs://{bucket_name}/", "")
+
+        if not input_image_gcs_uri or not processed_image_blob_name:
+             raise HTTPException(status_code=400, detail="Could not obtain GCS URI for the input image.")
+
+        # Download image bytes from GCS for Gemini
+        storage_client = storage.Client()
+        img_bucket = storage_client.bucket(bucket_name)
+        blob = img_bucket.blob(processed_image_blob_name)
+        if not blob.exists():
+            raise HTTPException(status_code=404, detail=f"Processed input image not found in GCS: {input_image_gcs_uri}")
+
+        image_bytes = blob.download_as_bytes()
+
+        # Determine mime type for Gemini (Pydantic model ensures request.mime_type is valid if base64)
+        # If GCS URI was given, try to get content type from blob, else fallback or require it.
+        actual_mime_type = request.mime_type.value if request.mime_type else blob.content_type
+        if not actual_mime_type:
+            # Attempt to guess or raise error if essential and not found
+            # For now, rely on it being set if base64, or GCS metadata
+             raise HTTPException(status_code=400, detail=f"Could not determine MIME type for image at {input_image_gcs_uri}. Please provide if using GCS URI without clear content type.")
+
+
+        suggested_prompt_str = photoshoot_service.generate_product_background_prompt(
+            image_bytes=image_bytes,
+            mime_type=actual_mime_type,
+            gemini_model_name=request.gemini_model
+        )
+
+        return ProductPhotoshootPromptResponse(
+            input_image_gcs_uri=input_image_gcs_uri,
+            suggested_prompt=suggested_prompt_str
+        )
+
+    except ValueError as e: # Pydantic validation or other value errors
+        raise HTTPException(status_code=400, detail=str(e))
+    except (VertexAIError, SignedUrlError, IOError) as e:
+        error_detail = e.details if hasattr(e, 'details') and e.details else str(e)
+        raise HTTPException(status_code=500, detail=error_detail)
+    except Exception as e:
+        print(f"Unexpected error in /product-photoshoot/suggest-prompt: {type(e).__name__} - {str(e)}")
+        raise HTTPException(status_code=500, detail=f"An unexpected error occurred: {str(e)}")
+
+
+@router.post("/product-photoshoot/generate-image", response_model=ProductPhotoshootGenerateResponse)
+async def generate_product_photoshoot_image(request: ProductPhotoshootGenerateRequest):
+    gcp_project_id = os.environ.get("GCP_PROJECT_ID")
+    gcp_location = os.environ.get("GCP_LOCATION")
+    if not gcp_project_id or not gcp_location:
+        raise HTTPException(status_code=500, detail="GCP_PROJECT_ID or GCP_LOCATION not configured.")
+
+    output_bucket_name = get_photoshoot_bucket_name()
+
+    # Validate input_image_gcs_uri is from the correct bucket and folder
+    expected_prefix = f"gs://{output_bucket_name}/{PHOTOSHOOT_INPUT_FOLDER}/"
+    if not request.input_image_gcs_uri.startswith(expected_prefix):
+        raise HTTPException(status_code=400, detail=f"Invalid input_image_gcs_uri. Must be an image from the '{PHOTOSHOOT_INPUT_FOLDER}' directory.")
+
+    try:
+        generated_image_details_list = photoshoot_service.generate_photoshoot_image_imagen3(
+            input_image_gcs_uri=request.input_image_gcs_uri,
+            prompt=request.prompt,
+            num_images=request.number_of_images,
+            aspect_ratio=request.aspect_ratio.value if request.aspect_ratio else "1:1", # Pass enum value
+            output_mime_type=request.output_mime_type.value if request.output_mime_type else "image/png",
+            output_bucket_name=output_bucket_name,
+            output_folder=PHOTOSHOOT_GENERATED_FOLDER,
+            project_id=gcp_project_id,
+            location=gcp_location
+        )
+
+        response_images = []
+        for gcs_uri, filename in generated_image_details_list:
+            # Blob name for generated image is path after bucket
+            blob_name = gcs_uri.replace(f"gs://{output_bucket_name}/", "")
+            signed_url = generate_signed_url(output_bucket_name, blob_name)
+            response_images.append(GeneratedImageDetail(gcs_uri=gcs_uri, signed_url=signed_url))
+
+        if not response_images:
+            raise HTTPException(status_code=500, detail="Image generation failed to produce any images.")
+
+        return ProductPhotoshootGenerateResponse(
+            input_image_gcs_uri=request.input_image_gcs_uri,
+            generated_images=response_images,
+            prompt_used=request.prompt
+        )
+
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    except (VertexAIError, SignedUrlError, IOError) as e:
+        error_detail = e.details if hasattr(e, 'details') and e.details else str(e)
+        raise HTTPException(status_code=500, detail=error_detail)
+    except Exception as e:
+        print(f"Unexpected error in /product-photoshoot/generate-image: {type(e).__name__} - {str(e)}")
+        raise HTTPException(status_code=500, detail=f"An unexpected error occurred: {str(e)}")

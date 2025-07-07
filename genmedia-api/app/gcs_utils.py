@@ -95,16 +95,24 @@ import base64
 import uuid
 import mimetypes
 
-def upload_base64_to_gcs(bucket_name: str, base64_string: str, desired_blob_name: Optional[str] = None, mime_type: str = "image/png"):
+def upload_base64_to_gcs(
+    bucket_name: str,
+    base64_string: str,
+    default_folder: str,
+    desired_blob_name: Optional[str] = None,
+    mime_type: str = "image/png"
+):
     """
     Decodes a base64 string and uploads it to GCS.
 
     Args:
         bucket_name: The GCS bucket to upload to.
         base64_string: The base64 encoded image string.
+        default_folder: The default GCS folder to use if not in desired_blob_name.
         desired_blob_name: Optional. The desired name for the blob in GCS.
-                           If None, a unique name will be generated.
-                           This should be the full path within the bucket, e.g., "uploaded-images/my-image.png".
+                           If None, a unique name will be generated within the default_folder.
+                           If provided and it's a full path, it's used directly.
+                           If provided and it's just a filename, it's prepended with default_folder.
         mime_type: The MIME type of the image (e.g., "image/png", "image/jpeg").
 
     Returns:
@@ -113,33 +121,27 @@ def upload_base64_to_gcs(bucket_name: str, base64_string: str, desired_blob_name
     storage_client = storage.Client()
     bucket = storage_client.bucket(bucket_name)
 
-    # Decode the base64 string
     try:
         image_bytes = base64.b64decode(base64_string)
     except Exception as e:
-        # Consider raising a more specific error or logging
         print(f"Error decoding base64 string: {e}")
         raise ValueError("Invalid base64 string provided.") from e
 
     if not desired_blob_name:
-        file_extension = mimetypes.guess_extension(mime_type) or ".png" # Default to .png if type unknown
+        file_extension = mimetypes.guess_extension(mime_type) or ".png"
         blob_name_without_path = f"{uuid.uuid4()}{file_extension}"
-        # Store uploaded base64 images in a specific folder, e.g., "user-uploads/"
-        # This path needs to be decided. For now, let's use "vton-inputs/"
-        final_blob_name = f"vton-inputs/{blob_name_without_path}"
+        final_blob_name = f"{default_folder.strip('/')}/{blob_name_without_path}"
     else:
-        final_blob_name = desired_blob_name
-        # Ensure the desired_blob_name is not just a filename but a path
-        if "/" not in final_blob_name:
-            final_blob_name = f"vton-inputs/{final_blob_name}"
-
+        if "/" not in desired_blob_name: # Only a filename, prepend default folder
+            final_blob_name = f"{default_folder.strip('/')}/{desired_blob_name}"
+        else: # Full path provided
+            final_blob_name = desired_blob_name
 
     blob = bucket.blob(final_blob_name)
 
     try:
         blob.upload_from_string(image_bytes, content_type=mime_type)
     except Exception as e:
-        # Consider raising a more specific error or logging
         print(f"Error uploading to GCS: {e}")
         raise IOError(f"Failed to upload image to GCS bucket {bucket_name} at {final_blob_name}.") from e
 
@@ -148,6 +150,72 @@ def upload_base64_to_gcs(bucket_name: str, base64_string: str, desired_blob_name
     print(f"Base64 image uploaded to {gcs_uri} with MIME type {mime_type}.")
 
     return filename, gcs_uri
+
+
+def copy_gcs_object_and_get_new_uri(
+    source_bucket_name: str,
+    source_blob_name: str,
+    dest_bucket_name: str,
+    dest_folder: str,
+    new_filename_stem: Optional[str] = None
+) -> tuple[str, str]:
+    """
+    Copies a GCS object to a new location (potentially different bucket/folder)
+    and returns the GCS URI and filename of the new object.
+
+    Args:
+        source_bucket_name: Name of the source GCS bucket.
+        source_blob_name: Path of the source object within its bucket.
+        dest_bucket_name: Name of the destination GCS bucket.
+        dest_folder: Destination folder path within the destination bucket.
+        new_filename_stem: Optional. If provided, used as the start of the new filename.
+                           A UUID and extension will be appended. If None, a full UUID is used.
+
+    Returns:
+        A tuple (new_gcs_uri, new_filename).
+
+    Raises:
+        IOError: If the copy operation fails.
+        ValueError: If source blob does not exist.
+    """
+    storage_client = storage.Client()
+    source_bucket = storage_client.bucket(source_bucket_name)
+    source_blob = source_bucket.blob(source_blob_name)
+
+    if not source_blob.exists():
+        raise ValueError(f"Source blob gs://{source_bucket_name}/{source_blob_name} does not exist.")
+
+    original_extension = "".join(os.path.splitext(source_blob.name)[1:])
+    if new_filename_stem:
+        new_filename_without_ext = f"{new_filename_stem}-{uuid.uuid4()}"
+    else:
+        new_filename_without_ext = str(uuid.uuid4())
+
+    new_filename = f"{new_filename_without_ext}{original_extension}"
+    dest_blob_name = f"{dest_folder.strip('/')}/{new_filename}"
+
+    dest_bucket = storage_client.bucket(dest_bucket_name)
+    new_blob = dest_bucket.blob(dest_blob_name)
+
+    try:
+        # Rewrite allows copying across locations and storage classes, more robust than copy_blob
+        token, bytes_rewritten, total_bytes = new_blob.rewrite(source_blob)
+        while token is not None:
+            token, bytes_rewritten, total_bytes = new_blob.rewrite(source_blob, token=token)
+
+        # Or, for same-location, same-storage-class copy:
+        # new_blob = source_bucket.copy_blob(source_blob, dest_bucket, dest_blob_name)
+
+        if not new_blob.exists(): # Verify copy
+             raise IOError(f"Failed to verify copy of GCS object to gs://{dest_bucket_name}/{dest_blob_name}")
+
+    except Exception as e:
+        print(f"Error copying GCS object: {e}")
+        raise IOError(f"Failed to copy GCS object from gs://{source_bucket_name}/{source_blob_name} to gs://{dest_bucket_name}/{dest_blob_name}.") from e
+
+    new_gcs_uri = f"gs://{dest_bucket_name}/{dest_blob_name}"
+    print(f"Copied GCS object to {new_gcs_uri}")
+    return new_gcs_uri, new_filename
 
 
 def get_image_from_gcs(bucket_name, filename):

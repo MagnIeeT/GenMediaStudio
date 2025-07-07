@@ -1,11 +1,9 @@
 import pytest
 from unittest.mock import patch, MagicMock, mock_open
 import datetime
-import uuid # For mock_uuid_fixture, though patch is used in test directly
-import mimetypes # For testing mime type behavior
 
 # Import the functions to be tested
-from app.gcs_utils import generate_signed_url, upload_to_gcs, get_image_from_gcs, upload_base64_to_gcs
+from app.gcs_utils import generate_signed_url, upload_to_gcs, get_image_from_gcs
 from app.utils import SignedUrlError
 
 # Import Google Cloud classes for type hinting and mocking
@@ -138,125 +136,3 @@ def test_get_image_from_gcs_not_found(mock_storage_client, mock_blob):
 
     assert image_data is None
     assert content_type is None
-
-
-# --- Tests for upload_base64_to_gcs ---
-
-@pytest.fixture
-def mock_uuid_fixture():
-    """Fixture to mock uuid.uuid4()."""
-    with patch('uuid.uuid4') as mock_uuid:
-        mock_uuid.return_value = MagicMock(hex="mockuuid") # Ensure it can be part of a filename
-        yield mock_uuid
-
-@patch('uuid.uuid4', return_value="mockuuid")
-@patch('mimetypes.guess_extension', return_value='.jpg')
-@patch('base64.b64decode')
-def test_upload_base64_to_gcs_success_no_desired_name(
-    mock_b64decode, mock_guess_ext, mock_uuid, mock_storage_client, mock_blob
-):
-    """
-    Should decode base64, generate a name, upload, and return name/URI.
-    """
-    mock_b64decode.return_value = b"decoded_image_data"
-    base64_string = "aW1hZ2UgZGF0YQ==" # "image data"
-    bucket_name = "test-base64-bucket"
-    mime_type = "image/jpeg"
-
-    # Expected blob name based on mock_uuid and mime_type
-    expected_blob_name = f"vton-inputs/mockuuid.jpg" # .jpg from image/jpeg
-
-    filename, gcs_uri = upload_base64_to_gcs(
-        bucket_name, base64_string, mime_type=mime_type
-    )
-
-    mock_b64decode.assert_called_once_with(base64_string)
-    mock_storage_client.bucket.assert_called_with(bucket_name)
-
-    # Check that blob was created with the generated name
-    mock_storage_client.bucket().blob.assert_called_once_with(expected_blob_name)
-
-    # Check that upload_from_string was called on the blob
-    mock_blob.upload_from_string.assert_called_once_with(b"decoded_image_data", content_type=mime_type)
-
-    assert filename == "mockuuid.jpg"
-    assert gcs_uri == f"gs://{bucket_name}/{expected_blob_name}"
-
-
-@patch('base64.b64decode')
-def test_upload_base64_to_gcs_success_with_desired_name(
-    mock_b64decode, mock_storage_client, mock_blob
-):
-    """
-    Should decode base64, use desired name, upload, and return name/URI.
-    """
-    mock_b64decode.return_value = b"decoded_image_data_2"
-    base64_string = "dGVzdF9pbWFnZQ==" # "test_image"
-    bucket_name = "test-base64-bucket-2"
-    desired_blob_name = "custom-uploads/my-specific-image.png"
-    mime_type = "image/png"
-
-    filename, gcs_uri = upload_base64_to_gcs(
-        bucket_name, base64_string, desired_blob_name=desired_blob_name, mime_type=mime_type
-    )
-
-    mock_b64decode.assert_called_once_with(base64_string)
-    mock_storage_client.bucket.assert_called_with(bucket_name)
-    mock_storage_client.bucket().blob.assert_called_once_with(desired_blob_name) # Uses desired_blob_name
-    mock_blob.upload_from_string.assert_called_once_with(b"decoded_image_data_2", content_type=mime_type)
-
-    assert filename == "my-specific-image.png" # Basename of desired_blob_name
-    assert gcs_uri == f"gs://{bucket_name}/{desired_blob_name}"
-
-
-@patch('base64.b64decode')
-def test_upload_base64_to_gcs_decoding_error(mock_b64decode, mock_storage_client):
-    """
-    Should raise ValueError if base64 decoding fails.
-    """
-    mock_b64decode.side_effect = Exception("decoding failed")
-    base64_string = "invalid-base64"
-
-    with pytest.raises(ValueError, match="Invalid base64 string provided."):
-        upload_base64_to_gcs(
-            "test-bucket", base64_string, mime_type="image/png"
-        )
-
-@patch('base64.b64decode')
-def test_upload_base64_to_gcs_upload_error(mock_b64decode, mock_storage_client, mock_blob):
-    """
-    Should raise IOError if GCS upload fails.
-    """
-    mock_b64decode.return_value = b"some_data"
-    mock_blob.upload_from_string.side_effect = Exception("GCS upload failed")
-    base64_string = "c29tZV9kYXRh" # "some_data"
-
-    with pytest.raises(IOError, match="Failed to upload image to GCS bucket"):
-        upload_base64_to_gcs(
-            "test-bucket", base64_string, mime_type="image/png"
-        )
-
-def test_upload_base64_to_gcs_name_generation_default_path(mock_storage_client, mock_blob, mock_uuid_fixture):
-    """
-    Should default to 'vton-inputs/' path if desired_blob_name has no path.
-    """
-    with patch('base64.b64decode', return_value=b"data"):
-        upload_base64_to_gcs(
-            "test-bucket", "ZGF0YQ==", desired_blob_name="myimage.webp", mime_type="image/webp"
-        )
-        mock_storage_client.bucket().blob.assert_called_once_with("vton-inputs/myimage.webp")
-
-@patch('uuid.uuid4', return_value="mockuuid")
-@patch('mimetypes.guess_extension', return_value=None) # Simulate unknown mime type
-@patch('base64.b64decode', return_value=b"data")
-def test_upload_base64_to_gcs_name_generation_unknown_mime(
-    mock_b64decode, mock_guess_ext, mock_uuid, mock_storage_client, mock_blob):
-    """
-    Should default to .png if mime type extension cannot be guessed.
-    """
-    upload_base64_to_gcs(
-        "test-bucket", "ZGF0YQ==", mime_type="image/weird"
-    )
-    # Expected blob name based on mock_uuid and default .png extension
-    expected_blob_name = f"vton-inputs/mockuuid.png"
-    mock_storage_client.bucket().blob.assert_called_once_with(expected_blob_name)

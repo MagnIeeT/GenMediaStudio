@@ -19,6 +19,7 @@ from .image_generation import (
 from .gcs_utils import upload_base64_to_gcs # For uploading input images if provided as base64
 from .utils import VertexAIError, SignedUrlError
 from enum import Enum
+from . import brand_kit as bk
 import uuid # For generating unique filenames if needed (though upload_base64_to_gcs handles this)
 
 router = APIRouter()
@@ -131,6 +132,38 @@ def generate_image_route(request: GenerateImageRequest):
     else:
         raise HTTPException(status_code=500, detail="Failed to generate image")
 
+@router.post("/brand-kits", response_model=bk.BrandKit)
+def create_brand_kit_route(brand_kit: bk.BrandKitCreate):
+    try:
+        return bk.create_brand_kit(brand_kit)
+    except ValueError as e:
+        raise HTTPException(status_code=409, detail=str(e))
+
+@router.get("/brand-kits/{brand_kit_id}", response_model=bk.BrandKit)
+def get_brand_kit_route(brand_kit_id: str):
+    brand_kit = bk.get_brand_kit(brand_kit_id)
+    if not brand_kit:
+        raise HTTPException(status_code=404, detail="Brand kit not found")
+    return brand_kit
+
+@router.get("/brand-kits", response_model=list[bk.BrandKit])
+def get_all_brand_kits_route():
+    return bk.get_all_brand_kits()
+
+@router.put("/brand-kits/{brand_kit_id}", response_model=bk.BrandKit)
+def update_brand_kit_route(brand_kit_id: str, brand_kit_update: bk.BrandKitCreate):
+    # The id is now sourced from the url and the body is a create model
+    full_brand_kit = bk.BrandKit(id=brand_kit_id, **brand_kit_update.model_dump())
+    updated_kit = bk.update_brand_kit(brand_kit_id, full_brand_kit)
+    if not updated_kit:
+        raise HTTPException(status_code=404, detail="Brand kit not found")
+    return updated_kit
+
+@router.delete("/brand-kits/{brand_kit_id}")
+def delete_brand_kit_route(brand_kit_id: str):
+    if not bk.delete_brand_kit(brand_kit_id):
+        raise HTTPException(status_code=404, detail="Brand kit not found")
+    return {"message": "Brand kit deleted successfully"}
 
 @router.post("/virtual-try-on", response_model=VirtualTryOnResponse)
 async def virtual_try_on_route(request: VirtualTryOnRequest):

@@ -10,21 +10,16 @@ import {
 } from "@/components/ui/card";
 import { trpc } from "@/trpc/client";
 import { BrandKit } from "@/types/brand-kit";
-import { useState } from "react";
 
 export default function BrandKitItem({ brand_kit }: { brand_kit: BrandKit }) {
-  const mutation = trpc.brandKit.deleteBrandKit.useMutation();
-  const [deleting, setDeleting] = useState(false);
+  const { mutate: deleteBrandkit, isPending: isDeleting } =
+    trpc.brandKit.deleteBrandKit.useMutation({
+      onSuccess(data, { id }) {
+        console.log(`Brand kit ${id} deleted successfully.`);
+      },
+    });
   async function handleDelete() {
-    setDeleting(true);
-    return mutation.mutate(
-      { id: brand_kit.id },
-      {
-        onSettled() {
-          setDeleting(false);
-        },
-      }
-    );
+    return deleteBrandkit({ id: brand_kit.id });
   }
   return (
     <Card className="w-full h-72 flex flex-col pt-0">
@@ -53,11 +48,11 @@ export default function BrandKitItem({ brand_kit }: { brand_kit: BrandKit }) {
         {/* Delete button */}
         <Button
           className="flex flex-1"
-          disabled={deleting}
+          disabled={isDeleting}
           onClick={handleDelete}
           variant="destructive"
         >
-          {deleting ? "Deleting..." : "Delete"}
+          {isDeleting ? "Deleting..." : "Delete"}
         </Button>
       </CardFooter>
     </Card>

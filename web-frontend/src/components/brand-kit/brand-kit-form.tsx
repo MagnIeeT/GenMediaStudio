@@ -17,7 +17,9 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
+import { trpc } from "@/trpc/client";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 
@@ -34,18 +36,19 @@ const formSchema = z.object({
     accent_color: z.string(),
   }),
   logo_set: z.object({
-    horizontal_dark: z.string(),
-    horizontal_light: z.string(),
-    vertical_dark: z.string(),
-    vertical_light: z.string(),
-    square_dark: z.string(),
-    square_light: z.string(),
+    horizontal_dark: z.any(),
+    horizontal_light: z.any(),
+    vertical_dark: z.any(),
+    vertical_light: z.any(),
+    square_dark: z.any(),
+    square_light: z.any(),
   }),
   font_family: z.string().min(3),
 });
 type FormSchema = z.infer<typeof formSchema>;
 
 export default function BrandKitForm() {
+  const router = useRouter();
   const aiForm = useForm<AiFormSchema>({
     resolver: zodResolver(aiFormSchema),
     defaultValues: {
@@ -73,14 +76,24 @@ export default function BrandKitForm() {
     },
   });
 
+  const { mutate: createBrandKit, isPending } =
+    trpc.brandKit.createBrandKit.useMutation({
+      onSuccess: () => {
+        router.push("/brand-kit");
+      },
+    });
+
   function onAiSubmit(data: AiFormSchema) {
     console.log(data);
     aiForm.reset();
   }
 
   function onSubmit(data: FormSchema) {
-    console.log(data);
-    form.reset();
+    // TODO: Handle file uploads
+    createBrandKit({
+      ...data,
+      web_source: "",
+    });
   }
 
   return (
@@ -275,8 +288,11 @@ export default function BrandKitForm() {
             <Button variant="destructive" type="reset">
               Reset
             </Button>
-            <Button disabled={!form.formState.isValid} type="submit">
-              Save
+            <Button
+              disabled={!form.formState.isValid || isPending}
+              type="submit"
+            >
+              {isPending ? "Saving..." : "Save"}
             </Button>
           </div>
         </form>

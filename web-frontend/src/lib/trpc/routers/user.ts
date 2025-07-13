@@ -1,7 +1,7 @@
 import { FirestoreAdapter } from "@/lib/firebase-admin";
 import { publicProcedure, router } from "@/lib/trpc/server";
 import type { User } from "next-auth";
-import { z } from "zod/v4";
+import { z } from "zod";
 
 const adapter = FirestoreAdapter();
 

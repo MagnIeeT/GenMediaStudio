@@ -6,6 +6,7 @@ import {
   Map,
   PartyPopper,
   PieChart,
+  Shirt,
   Video,
 } from "lucide-react";
 
@@ -33,6 +34,11 @@ export const SIDEBAR_CONFIG: {
       title: "Video Generation",
       url: "/video-gen",
       icon: Video,
+    },
+    {
+      title: "Virtual Try-on",
+      url: "/vton",
+      icon: Shirt,
     },
   ],
   projects: [

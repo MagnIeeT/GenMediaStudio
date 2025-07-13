@@ -1,6 +1,6 @@
+import { trpc } from "@/trpc/proxy";
 import NextAuth from "next-auth";
 import Google from "next-auth/providers/google";
-import { serverTrpc } from "./trpc/server-client";
 
 export const { auth, handlers, signIn, signOut } = NextAuth({
   pages: {
@@ -22,7 +22,7 @@ export const { auth, handlers, signIn, signOut } = NextAuth({
       if (!account) return false;
 
       try {
-        const result = await serverTrpc.user.login.mutate({
+        const result = await trpc.user.login.mutate({
           id: account.providerAccountId,
           email: user.email,
           name: user.name,
@@ -38,7 +38,7 @@ export const { auth, handlers, signIn, signOut } = NextAuth({
       if (!session.user?.email) return session;
 
       try {
-        const metadata = await serverTrpc.user.getMetadata.query({
+        const metadata = await trpc.user.getMetadata.query({
           email: session.user.email,
         });
         return { ...session, metadata };

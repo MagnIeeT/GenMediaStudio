@@ -1,5 +1,5 @@
+import { AppRouter } from "@/trpc/router";
 import { createTRPCProxyClient, httpBatchLink } from "@trpc/client";
-import { AppRouter } from "./root";
 
 function getBaseUrl() {
   if (typeof window !== "undefined") return "";
@@ -7,7 +7,7 @@ function getBaseUrl() {
   return `http://localhost:3000`;
 }
 
-export const serverTrpc = createTRPCProxyClient<AppRouter>({
+export const trpc = createTRPCProxyClient<AppRouter>({
   links: [
     httpBatchLink({
       url: `${getBaseUrl()}/api/trpc`,

@@ -7,11 +7,13 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { NonIdealState } from "@/components/ui/non-ideal-state";
-import { BRAND_KITS } from "@/config/brand-kits";
+import { trpc } from "@/trpc/server";
 import { Frame } from "lucide-react";
 
-export default function BrandKits() {
-  if (BRAND_KITS.length === 0) {
+export default async function BrandKits() {
+  const brandKits = await trpc.brandKit.getBrandKits();
+
+  if (brandKits.length === 0) {
     return (
       <div className="flex items-center justify-center h-full">
         <NonIdealState
@@ -29,7 +31,7 @@ export default function BrandKits() {
 
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
-      {BRAND_KITS.map((brand_kit) => (
+      {brandKits.map((brand_kit) => (
         // A card showing colors preview on top and title at the bottom
         <Card key={brand_kit.id} className="w-full h-72 flex flex-col pt-0">
           <CardHeader className="w-full flex h-full p-0 rounded-t-xl overflow-clip gap-0">

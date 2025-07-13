@@ -1,5 +1,5 @@
 import { FirestoreAdapter } from "@/lib/firebase-admin";
-import { publicProcedure, router } from "@/lib/trpc/server";
+import { createTRPCRouter, publicProcedure } from "@/trpc/init";
 import type { User } from "next-auth";
 import { z } from "zod";
 
@@ -12,7 +12,7 @@ const userSchema = z.object({
   image: z.url().nullish(),
 });
 
-export const userRouter = router({
+export const userRouter = createTRPCRouter({
   getMetadata: publicProcedure
     .input(z.object({ email: z.email() }))
     .query(async ({ input }) => {

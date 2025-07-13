@@ -1,5 +1,6 @@
 "use client";
 
+import { TRPCProvider } from "@/trpc/client";
 import { ProgressProvider } from "@bprogress/next/app";
 import type { Session } from "next-auth";
 import { SessionProvider } from "next-auth/react";
@@ -18,7 +19,7 @@ export default function Provider({ children, session }: Props) {
         options={{ showSpinner: false }}
         shallowRouting
       >
-        {children}
+        <TRPCProvider>{children}</TRPCProvider>
       </ProgressProvider>
     </SessionProvider>
   );

@@ -8,6 +8,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { FileUploader } from "@/components/ui/file-uploader";
 import {
   Form,
   FormControl,
@@ -18,6 +19,7 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { trpc } from "@/trpc/client";
+import { BrandKit } from "@/types/brand-kit";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
@@ -47,7 +49,11 @@ const formSchema = z.object({
 });
 type FormSchema = z.infer<typeof formSchema>;
 
-export default function BrandKitForm() {
+type BrandKitFormProps = {
+  initialData?: BrandKit;
+};
+
+export default function BrandKitForm({ initialData }: BrandKitFormProps) {
   const router = useRouter();
   const aiForm = useForm<AiFormSchema>({
     resolver: zodResolver(aiFormSchema),
@@ -57,7 +63,7 @@ export default function BrandKitForm() {
   });
   const form = useForm<FormSchema>({
     resolver: zodResolver(formSchema),
-    defaultValues: {
+    defaultValues: initialData || {
       name: "",
       colors: {
         primary_color: "#ff0000",
@@ -76,8 +82,15 @@ export default function BrandKitForm() {
     },
   });
 
-  const { mutate: createBrandKit, isPending } =
+  const { mutate: createBrandKit, isPending: isCreating } =
     trpc.brandKit.createBrandKit.useMutation({
+      onSuccess: () => {
+        router.push("/brand-kit");
+      },
+    });
+
+  const { mutate: updateBrandKit, isPending: isUpdating } =
+    trpc.brandKit.updateBrandKit.useMutation({
       onSuccess: () => {
         router.push("/brand-kit");
       },
@@ -89,11 +102,15 @@ export default function BrandKitForm() {
   }
 
   function onSubmit(data: FormSchema) {
-    // TODO: Handle file uploads
-    createBrandKit({
+    const payload = {
       ...data,
-      web_source: "",
-    });
+      web_source: initialData?.web_source || "",
+    };
+    if (initialData) {
+      updateBrandKit({ id: initialData.id, data: payload });
+    } else {
+      createBrandKit(payload);
+    }
   }
 
   return (
@@ -203,7 +220,10 @@ export default function BrandKitForm() {
                   <FormItem>
                     <FormLabel>Horizontal Dark Logo</FormLabel>
                     <FormControl>
-                      <Input type="file" {...field} />
+                      <FileUploader
+                        onUpload={(file) => field.onChange(file)}
+                        value={field.value}
+                      />
                     </FormControl>
                   </FormItem>
                 )}
@@ -215,7 +235,10 @@ export default function BrandKitForm() {
                   <FormItem>
                     <FormLabel>Horizontal Light Logo</FormLabel>
                     <FormControl>
-                      <Input type="file" {...field} />
+                      <FileUploader
+                        onUpload={(file) => field.onChange(file)}
+                        value={field.value}
+                      />
                     </FormControl>
                   </FormItem>
                 )}
@@ -227,7 +250,10 @@ export default function BrandKitForm() {
                   <FormItem>
                     <FormLabel>Vertical Dark Logo</FormLabel>
                     <FormControl>
-                      <Input type="file" {...field} />
+                      <FileUploader
+                        onUpload={(file) => field.onChange(file)}
+                        value={field.value}
+                      />
                     </FormControl>
                   </FormItem>
                 )}
@@ -239,7 +265,10 @@ export default function BrandKitForm() {
                   <FormItem>
                     <FormLabel>Vertical Light Logo</FormLabel>
                     <FormControl>
-                      <Input type="file" {...field} />
+                      <FileUploader
+                        onUpload={(file) => field.onChange(file)}
+                        value={field.value}
+                      />
                     </FormControl>
                   </FormItem>
                 )}
@@ -251,7 +280,10 @@ export default function BrandKitForm() {
                   <FormItem>
                     <FormLabel>Square Dark Logo</FormLabel>
                     <FormControl>
-                      <Input type="file" {...field} />
+                      <FileUploader
+                        onUpload={(file) => field.onChange(file)}
+                        value={field.value}
+                      />
                     </FormControl>
                   </FormItem>
                 )}
@@ -261,9 +293,12 @@ export default function BrandKitForm() {
                 name="logo_set.square_light"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Square Light Logo</FormLabel>{" "}
+                    <FormLabel>Square Light Logo</FormLabel>
                     <FormControl>
-                      <Input type="file" {...field} />
+                      <FileUploader
+                        onUpload={(file) => field.onChange(file)}
+                        value={field.value}
+                      />
                     </FormControl>
                   </FormItem>
                 )}
@@ -289,10 +324,10 @@ export default function BrandKitForm() {
               Reset
             </Button>
             <Button
-              disabled={!form.formState.isValid || isPending}
+              disabled={!form.formState.isValid || isCreating || isUpdating}
               type="submit"
             >
-              {isPending ? "Saving..." : "Save"}
+              {isCreating || isUpdating ? "Saving..." : "Save"}
             </Button>
           </div>
         </form>

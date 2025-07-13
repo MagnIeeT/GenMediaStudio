@@ -10,6 +10,7 @@ import {
 } from "@/components/ui/card";
 import { trpc } from "@/trpc/client";
 import { BrandKit } from "@/types/brand-kit";
+import Link from "next/link";
 
 export default function BrandKitItem({ brand_kit }: { brand_kit: BrandKit }) {
   const { mutate: deleteBrandkit, isPending: isDeleting } =
@@ -42,8 +43,8 @@ export default function BrandKitItem({ brand_kit }: { brand_kit: BrandKit }) {
       </CardContent>
       <CardFooter className="w-full flex gap-2">
         {/* Edit button */}
-        <Button className="flex flex-1" variant="outline">
-          Edit
+        <Button className="flex flex-1" variant="outline" asChild>
+          <Link href={`/brand-kit/${brand_kit.id}/edit`}>Edit</Link>
         </Button>
         {/* Delete button */}
         <Button

@@ -15,5 +15,5 @@ export interface BrandKit {
     square_light: string;
   };
   font_family: string;
-  web_source: string;
+  web_source?: string;
 }

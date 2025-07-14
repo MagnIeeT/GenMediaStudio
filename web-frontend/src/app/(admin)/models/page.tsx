@@ -30,7 +30,7 @@ export default function Page() {
           />
         </div>
       )}
-      <Fab tooltip="New Model">
+      <Fab href="/models/new" tooltip="New Model">
         <Plus />
       </Fab>
     </>

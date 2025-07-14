@@ -698,15 +698,4 @@ def get_video_job_route(job_id: str):
     if not job:
         raise HTTPException(status_code=404, detail="Video generation job not found")
     
-    response_job = vg.VideoGenerationJobResponse(**job.model_dump())
-
-    if response_job.status == "completed" and response_job.output_uri:
-        try:
-            bucket_name = response_job.output_uri.split('/')[2]
-            blob_name = '/'.join(response_job.output_uri.split('/')[3:])
-            response_job.signed_url = generate_signed_url(bucket_name, blob_name)
-        except (SignedUrlError, IndexError) as e:
-            print(f"Failed to generate signed URL for {response_job.output_uri}: {e}")
-            # Continue without a signed URL if generation fails
-    
-    return response_job
+    return job

@@ -4,10 +4,10 @@ import {
   Images,
   LayoutTemplate,
   Map,
+  Megaphone,
   PartyPopper,
   PieChart,
-  Shirt,
-  Video,
+  VenetianMask,
 } from "lucide-react";
 
 export const SIDEBAR_CONFIG: {
@@ -26,19 +26,27 @@ export const SIDEBAR_CONFIG: {
       icon: LayoutTemplate,
     },
     {
-      title: "Image Generation",
-      url: "/image-gen",
+      title: "Models",
+      url: "/models",
+      icon: VenetianMask,
+    },
+    {
+      title: "Advertising",
+      url: "/ads",
+      icon: Megaphone,
+      items: [
+        { title: "Image Ads", url: "/image-ads" },
+        { title: "Video Ads", url: "/video-ads" },
+      ],
+    },
+    {
+      title: "Catalog",
+      url: "/catalog",
       icon: Images,
-    },
-    {
-      title: "Video Generation",
-      url: "/video-gen",
-      icon: Video,
-    },
-    {
-      title: "Virtual Try-on",
-      url: "/vton",
-      icon: Shirt,
+      items: [
+        { title: "Images", url: "/images" },
+        { title: "Videos", url: "/videos" },
+      ],
     },
   ],
   projects: [

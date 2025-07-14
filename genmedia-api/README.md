@@ -351,7 +351,7 @@ Retrieves a list of all video generation jobs.
 - **Method**: `GET`
 - **cURL Command**:
   ```bash
-  curl -X GET "http://127.0.0.0.1:5001/video-generation"
+  curl -X GET "http://127.0.0.1:5001/video-generation"
   ```
 
 ---

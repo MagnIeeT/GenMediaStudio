@@ -83,8 +83,8 @@ def generate_video_veo(request: VideoGenerationRequest) -> VideoGenerationJob:
             config=dict(
                 aspect_ratio=request.aspect_ratio,
                 output_gcs_uri=output_gcs_uri,
-                number_of_videos=1,
-                duration_seconds=8,
+                number_of_videos=request.number_of_videos,
+                duration_seconds=request.duration_seconds,
                 person_generation=request.person_generation,
                 generate_audio=request.generate_audio,
             )

@@ -1,5 +1,5 @@
 import { applicationDefault, getApps, initializeApp } from "firebase-admin/app";
-import { getFirestore } from "firebase-admin/firestore";
+import { FieldPath, getFirestore } from "firebase-admin/firestore";
 import type { User } from "next-auth";
 
 export const adminApp =
@@ -15,6 +15,7 @@ export const db = getFirestore(adminApp);
 export function collectionsFactory(db: FirebaseFirestore.Firestore) {
   return {
     users: db.collection("users"),
+    teams: db.collection("teams"),
   };
 }
 
@@ -52,6 +53,14 @@ export async function getDoc<T>(
   return docSnap.data() ?? null;
 }
 
+// HELPERS: getManyDocs
+export async function getManyDocs<T>(
+  query: FirebaseFirestore.Query<T>
+): Promise<T[]> {
+  const querySnap = await query.get();
+  return querySnap.docs.map((doc) => doc.data());
+}
+
 export function FirestoreAdapter() {
   const C = collectionsFactory(db);
   return {
@@ -64,6 +73,13 @@ export function FirestoreAdapter() {
       return user;
     },
 
+    async getTeams(ids: string[]) {
+      if (!ids || ids.length === 0) return [];
+      return await getManyDocs(
+        C.teams.where(FieldPath.documentId(), "in", ids)
+      );
+    },
+
     async getUser(id: string) {
       return await getDoc(C.users.doc(id));
     },
@@ -74,12 +90,6 @@ export function FirestoreAdapter() {
 
     async getUserIdByEmail(email: string) {
       return await getOneDocId(C.users.where("email", "==", email));
-    },
-
-    async getBrandingSettingsByUserId(id: string) {
-      return await getDoc(
-        C.users.doc(id).collection("settings").doc("branding")
-      );
     },
 
     async updateUser(partialUser: Partial<User>) {

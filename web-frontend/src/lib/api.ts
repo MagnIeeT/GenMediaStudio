@@ -15,6 +15,7 @@ class BaseApiService {
   protected async get<U>(endpoint: string): Promise<U> {
     const response = await fetch(`${this.getApiUrl()}/${endpoint}`);
     if (!response.ok) {
+      console.error(await response.text());
       throw new Error(`HTTP error! status: ${response.status}`);
     }
     return response.json();
@@ -29,6 +30,7 @@ class BaseApiService {
       body: JSON.stringify(data),
     });
     if (!response.ok) {
+      console.error(await response.text());
       throw new Error(`HTTP error! status: ${response.status}`);
     }
     return response.json();
@@ -43,6 +45,7 @@ class BaseApiService {
       body: JSON.stringify(data),
     });
     if (!response.ok) {
+      console.error(await response.text());
       throw new Error(`HTTP error! status: ${response.status}`);
     }
     return response.json();
@@ -53,6 +56,7 @@ class BaseApiService {
       method: "DELETE",
     });
     if (!response.ok) {
+      console.error(await response.text());
       throw new Error(`HTTP error! status: ${response.status}`);
     }
   }

@@ -17,8 +17,12 @@ export const userRouter = createTRPCRouter({
     .input(z.object({ email: z.email() }))
     .query(async ({ input }) => {
       try {
-        const id = await adapter.getUserIdByEmail(input.email);
-        return { firebaseUid: id ?? "" };
+        const metadata = await adapter.getUserByEmail(input.email);
+        const teams = await adapter.getTeams(metadata?.teams);
+        return {
+          firebaseUid: metadata?.id ?? "",
+          teams,
+        };
       } catch (error) {
         console.error("tRPC getMetadata query failed:", error);
         return { firebaseUid: "" };

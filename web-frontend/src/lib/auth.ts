@@ -1,6 +1,16 @@
 import { trpc } from "@/trpc/proxy";
-import NextAuth from "next-auth";
+import type { Team } from "@/types/sidebar";
+import NextAuth, { type DefaultSession } from "next-auth";
 import Google from "next-auth/providers/google";
+
+declare module "next-auth" {
+  interface Session extends DefaultSession {
+    metadata: {
+      firebaseUid: string;
+      teams: Team[];
+    };
+  }
+}
 
 export const { auth, handlers, signIn, signOut } = NextAuth({
   pages: {
@@ -22,14 +32,12 @@ export const { auth, handlers, signIn, signOut } = NextAuth({
       if (!account) return false;
 
       try {
-        console.log("Calling trpc.user.login...");
         const result = await trpc.user.login.mutate({
           id: account.providerAccountId,
           email: user.email,
           name: user.name,
           image: user.image,
         });
-        console.log({ result });
         return result.isAllowed;
       } catch (error) {
         console.error("tRPC call failed during signIn callback:", error);

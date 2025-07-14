@@ -154,6 +154,208 @@ This endpoint performs a virtual try-on by applying a product image to a person'
 
 ---
 
+### Brand Kit APIs
+
+The Brand Kit APIs allow you to manage brand kits, which include colors, logos, and fonts.
+
+#### Create a Brand Kit
+
+- **URL**: `/brand-kits`
+- **Method**: `POST`
+- **Body**:
+  ```json
+  {
+    "name": "Brand Kit 1",
+    "colors": {
+      "primary_color": "#dce0d9",
+      "secondary_color": "#fbf6ef",
+      "accent_color": "#ead7c3"
+    },
+    "logo_set": {
+      "horizontal_dark": "https://via.placeholder.com/150",
+      "horizontal_light": "https://via.placeholder.com/150",
+      "vertical_dark": "https://via.placeholder.com/150",
+      "vertical_light": "https://via.placeholder.com/150",
+      "square_dark": "https://via.placeholder.com/150",
+      "square_light": "https://via.placeholder.com/150"
+    },
+    "font_family": "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap",
+    "web_source": "https://www.giva.com"
+  }
+  ```
+- **cURL Command**:
+  ```bash
+  curl -X POST http://127.0.0.1:5001/brand-kits \
+  -H "Content-Type: application/json" \
+  -d '{
+    "name": "Brand Kit 1",
+    "colors": {
+      "primary_color": "#dce0d9",
+      "secondary_color": "#fbf6ef",
+      "accent_color": "#ead7c3"
+    },
+    "logo_set": {
+      "horizontal_dark": "https://via.placeholder.com/150",
+      "horizontal_light": "https://via.placeholder.com/150",
+      "vertical_dark": "https://via.placeholder.com/150",
+      "vertical_light": "https://via.placeholder.com/150",
+      "square_dark": "https://via.placeholder.com/150",
+      "square_light": "https://via.placeholder.com/150"
+    },
+    "font_family": "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap",
+    "web_source": "https://www.giva.com"
+  }'
+  ```
+
+#### Get a Brand Kit
+
+- **URL**: `/brand-kits/{brand_kit_id}`
+- **Method**: `GET`
+- **cURL Command**:
+  ```bash
+  curl http://127.0.0.1:5001/brand-kits/brand-kit-1
+  ```
+
+#### Get All Brand Kits
+
+- **URL**: `/brand-kits`
+- **Method**: `GET`
+- **cURL Command**:
+  ```bash
+  curl http://127.0.0.1:5001/brand-kits
+  ```
+
+#### Update a Brand Kit
+
+- **URL**: `/brand-kits/{brand_kit_id}`
+- **Method**: `PUT`
+- **Body**: (Same as the create request)
+- **cURL Command**:
+  ```bash
+  curl -X PUT http://127.0.0.1:5001/brand-kits/brand-kit-1 \
+  -H "Content-Type: application/json" \
+  -d '{
+    "id": "brand-kit-1",
+    "name": "Updated Brand Kit 1",
+    "colors": {
+      "primary_color": "#000000",
+      "secondary_color": "#ffffff",
+      "accent_color": "#ff0000"
+    },
+    "logo_set": {
+      "horizontal_dark": "https://via.placeholder.com/150",
+      "horizontal_light": "https://via.placeholder.com/150",
+      "vertical_dark": "https://via.placeholder.com/150",
+      "vertical_light": "https://via.placeholder.com/150",
+      "square_dark": "https://via.placeholder.com/150",
+      "square_light": "https://via.placeholder.com/150"
+    },
+    "font_family": "https://fonts.googleapis.com/css2?family=Roboto&display=swap",
+    "web_source": "https://www.example.com"
+  }'
+  ```
+
+#### Delete a Brand Kit
+
+- **URL**: `/brand-kits/{brand_kit_id}`
+- **Method**: `DELETE`
+- **cURL Command**:
+  ```bash
+  curl -X DELETE http://127.0.0.1:5001/brand-kits/brand-kit-1
+  ```
+
+---
+
+### Video Generation
+
+This set of endpoints allows you to create text-to-video generations using the Veo model, check the status of a generation job, and list all jobs.
+
+#### 1. Create a Video Generation Job
+
+Starts an asynchronous job to generate a video from a text prompt.
+
+- **URL**: `/video-generation`
+- **Method**: `POST`
+- **Body**:
+  ```json
+  {
+    "prompt": "A cinematic shot of a robot DJing in a futuristic city, neon lights reflecting on its metallic surface.",
+    "aspect_ratio": "16:9",
+    "person_generation": "allow_all",
+    "generate_audio": true
+  }
+  ```
+  - `prompt` (string, required): A description of the video to generate.
+  - `aspect_ratio` (string, optional): The aspect ratio for the output video. Defaults to `16:9`.
+  - `person_generation` (string, optional): Controls how people are generated. Defaults to `allow_all`.
+  - `generate_audio` (boolean, optional): Whether to generate audio for the video. Defaults to `true`.
+
+- **Success Response (200 OK)**:
+  The response will contain the job object with a status of `processing`.
+  ```json
+  {
+    "id": "a1b2c3d4-e5f6-7890-1234-567890abcdef",
+    "prompt": "A cinematic shot of a robot DJing...",
+    "operation_id": "projects/.../locations/global/operations/123456789",
+    "output_gcs_bucket": "gs://your-bucket/video-generation",
+    "output_uri": null,
+    "status": "processing",
+    "created_at": "2025-07-14T12:00:00.000Z",
+    "updated_at": "2025-07-14T12:00:00.000Z",
+    "signed_url": null
+  }
+  ```
+
+- **cURL Command**:
+  ```bash
+  curl -X POST "http://127.0.0.1:5001/video-generation" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "prompt": "A cinematic shot of a robot DJing in a futuristic city, neon lights reflecting on its metallic surface.",
+    "aspect_ratio": "16:9"
+  }'
+  ```
+
+#### 2. Get Job Status
+
+Retrieves the status of a specific video generation job. Once the job is complete, the response will include the GCS URI of the output video and a temporary signed URL for direct access.
+
+- **URL**: `/video-generation/{job_id}`
+- **Method**: `GET`
+- **Success Response (200 OK - Completed)**:
+  ```json
+  {
+    "id": "a1b2c3d4-e5f6-7890-1234-567890abcdef",
+    "prompt": "A cinematic shot of a robot DJing...",
+    "operation_id": "projects/.../locations/global/operations/123456789",
+    "output_gcs_bucket": "gs://your-bucket/video-generation",
+    "output_uri": "gs://your-bucket/video-generation/output-video.mp4",
+    "status": "completed",
+    "created_at": "2025-07-14T12:00:00.000Z",
+    "updated_at": "2025-07-14T12:05:00.000Z",
+    "signed_url": "https://storage.googleapis.com/..."
+  }
+  ```
+
+- **cURL Command**:
+  ```bash
+  # Replace {JOB_ID} with the actual ID from the create step
+  curl -X GET "http://127.0.0.1:5001/video-generation/{JOB_ID}"
+  ```
+
+#### 3. List All Video Jobs
+
+Retrieves a list of all video generation jobs.
+
+- **URL**: `/video-generation`
+- **Method**: `GET`
+- **cURL Command**:
+  ```bash
+  curl -X GET "http://127.0.0.1:5001/video-generation"
+  ```
+
+---
+
 ## MCP Integration
 
 To connect to the MCP server, you can configure your MCP client with the following settings. Please ensure that the paths are correct for your environment and that you are using the Python executable from your virtual environment.
@@ -310,116 +512,6 @@ This endpoint provides a new, temporary signed URL for an existing image.
   {
     "signed_url": "https://storage.googleapis.com/..."
   }
-  ```
-
-### Brand Kit APIs
-
-The Brand Kit APIs allow you to manage brand kits, which include colors, logos, and fonts.
-
-#### Create a Brand Kit
-
-- **URL**: `/brand-kits`
-- **Method**: `POST`
-- **Body**:
-  ```json
-  {
-    "name": "Brand Kit 1",
-    "colors": {
-      "primary_color": "#dce0d9",
-      "secondary_color": "#fbf6ef",
-      "accent_color": "#ead7c3"
-    },
-    "logo_set": {
-      "horizontal_dark": "https://via.placeholder.com/150",
-      "horizontal_light": "https://via.placeholder.com/150",
-      "vertical_dark": "https://via.placeholder.com/150",
-      "vertical_light": "https://via.placeholder.com/150",
-      "square_dark": "https://via.placeholder.com/150",
-      "square_light": "https://via.placeholder.com/150"
-    },
-    "font_family": "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap",
-    "web_source": "https://www.giva.com"
-  }
-  ```
-- **cURL Command**:
-  ```bash
-  curl -X POST http://127.0.0.1:5001/brand-kits \
-  -H "Content-Type: application/json" \
-  -d '{
-    "name": "Brand Kit 1",
-    "colors": {
-      "primary_color": "#dce0d9",
-      "secondary_color": "#fbf6ef",
-      "accent_color": "#ead7c3"
-    },
-    "logo_set": {
-      "horizontal_dark": "https://via.placeholder.com/150",
-      "horizontal_light": "https://via.placeholder.com/150",
-      "vertical_dark": "https://via.placeholder.com/150",
-      "vertical_light": "https://via.placeholder.com/150",
-      "square_dark": "https://via.placeholder.com/150",
-      "square_light": "https://via.placeholder.com/150"
-    },
-    "font_family": "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap",
-    "web_source": "https://www.giva.com"
-  }'
-  ```
-
-#### Get a Brand Kit
-
-- **URL**: `/brand-kits/{brand_kit_id}`
-- **Method**: `GET`
-- **cURL Command**:
-  ```bash
-  curl http://127.0.0.1:5001/brand-kits/brand-kit-1
-  ```
-
-#### Get All Brand Kits
-
-- **URL**: `/brand-kits`
-- **Method**: `GET`
-- **cURL Command**:
-  ```bash
-  curl http://127.0.0.1:5001/brand-kits
-  ```
-
-#### Update a Brand Kit
-
-- **URL**: `/brand-kits/{brand_kit_id}`
-- **Method**: `PUT`
-- **Body**: (Same as the create request)
-- **cURL Command**:
-  ```bash
-  curl -X PUT http://127.0.0.1:5001/brand-kits/brand-kit-1 \
-  -H "Content-Type: application/json" \
-  -d '{
-    "id": "brand-kit-1",
-    "name": "Updated Brand Kit 1",
-    "colors": {
-      "primary_color": "#000000",
-      "secondary_color": "#ffffff",
-      "accent_color": "#ff0000"
-    },
-    "logo_set": {
-      "horizontal_dark": "https://via.placeholder.com/150",
-      "horizontal_light": "https://via.placeholder.com/150",
-      "vertical_dark": "https://via.placeholder.com/150",
-      "vertical_light": "https://via.placeholder.com/150",
-      "square_dark": "https://via.placeholder.com/150",
-      "square_light": "https://via.placeholder.com/150"
-    },
-    "font_family": "https://fonts.googleapis.com/css2?family=Roboto&display=swap",
-    "web_source": "https://www.example.com"
-  }'
-  ```
-
-#### Delete a Brand Kit
-
-- **URL**: `/brand-kits/{brand_kit_id}`
-- **Method**: `DELETE`
-- **cURL Command**:
-  ```bash
-  curl -X DELETE http://127.0.0.1:5001/brand-kits/brand-kit-1
   ```
 
 ---

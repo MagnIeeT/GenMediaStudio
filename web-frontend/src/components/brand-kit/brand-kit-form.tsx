@@ -19,7 +19,7 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { trpc } from "@/trpc/client";
-import { BrandKit } from "@/types/brand-kit";
+import { BrandKit, brandKitSchema } from "@/types/brand-kit";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
@@ -30,24 +30,7 @@ const aiFormSchema = z.object({
 });
 type AiFormSchema = z.infer<typeof aiFormSchema>;
 
-const formSchema = z.object({
-  name: z.string().min(3),
-  colors: z.object({
-    primary_color: z.string(),
-    secondary_color: z.string(),
-    accent_color: z.string(),
-  }),
-  logo_set: z.object({
-    horizontal_dark: z.any(),
-    horizontal_light: z.any(),
-    vertical_dark: z.any(),
-    vertical_light: z.any(),
-    square_dark: z.any(),
-    square_light: z.any(),
-  }),
-  font_family: z.string().min(3),
-});
-type FormSchema = z.infer<typeof formSchema>;
+type BrandKitFormSchema = z.infer<typeof brandKitSchema>;
 
 type BrandKitFormProps = {
   initialData?: BrandKit;
@@ -61,8 +44,8 @@ export default function BrandKitForm({ initialData }: BrandKitFormProps) {
       url: "",
     },
   });
-  const form = useForm<FormSchema>({
-    resolver: zodResolver(formSchema),
+  const form = useForm<BrandKitFormSchema>({
+    resolver: zodResolver(brandKitSchema),
     defaultValues: initialData || {
       name: "",
       colors: {
@@ -71,12 +54,8 @@ export default function BrandKitForm({ initialData }: BrandKitFormProps) {
         accent_color: "#0000ff",
       },
       logo_set: {
-        horizontal_dark: "",
-        horizontal_light: "",
-        vertical_dark: "",
-        vertical_light: "",
-        square_dark: "",
-        square_light: "",
+        primary_logo: "",
+        secondary_logo: "",
       },
       font_family: "",
     },
@@ -101,7 +80,7 @@ export default function BrandKitForm({ initialData }: BrandKitFormProps) {
     aiForm.reset();
   }
 
-  function onSubmit(data: FormSchema) {
+  function onSubmit(data: BrandKitFormSchema) {
     const payload = {
       ...data,
       web_source: initialData?.web_source || "",
@@ -215,10 +194,10 @@ export default function BrandKitForm({ initialData }: BrandKitFormProps) {
             <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
               <FormField
                 control={form.control}
-                name="logo_set.horizontal_dark"
+                name="logo_set.primary_logo"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Horizontal Dark Logo</FormLabel>
+                    <FormLabel>Primary Logo</FormLabel>
                     <FormControl>
                       <FileUploader
                         onUpload={(file) => field.onChange(file)}
@@ -230,70 +209,10 @@ export default function BrandKitForm({ initialData }: BrandKitFormProps) {
               />
               <FormField
                 control={form.control}
-                name="logo_set.horizontal_light"
+                name="logo_set.secondary_logo"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Horizontal Light Logo</FormLabel>
-                    <FormControl>
-                      <FileUploader
-                        onUpload={(file) => field.onChange(file)}
-                        value={field.value}
-                      />
-                    </FormControl>
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="logo_set.vertical_dark"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Vertical Dark Logo</FormLabel>
-                    <FormControl>
-                      <FileUploader
-                        onUpload={(file) => field.onChange(file)}
-                        value={field.value}
-                      />
-                    </FormControl>
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="logo_set.vertical_light"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Vertical Light Logo</FormLabel>
-                    <FormControl>
-                      <FileUploader
-                        onUpload={(file) => field.onChange(file)}
-                        value={field.value}
-                      />
-                    </FormControl>
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="logo_set.square_dark"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Square Dark Logo</FormLabel>
-                    <FormControl>
-                      <FileUploader
-                        onUpload={(file) => field.onChange(file)}
-                        value={field.value}
-                      />
-                    </FormControl>
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="logo_set.square_light"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Square Light Logo</FormLabel>
+                    <FormLabel>Secondary Logo</FormLabel>
                     <FormControl>
                       <FileUploader
                         onUpload={(file) => field.onChange(file)}

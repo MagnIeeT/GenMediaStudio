@@ -22,6 +22,7 @@ from .utils import VertexAIError, SignedUrlError
 from enum import Enum
 from . import brand_kit as bk
 import uuid
+from . import video_generation as vg
 
 router = APIRouter()
 
@@ -661,3 +662,51 @@ Return only the enhanced prompt - no explanations or additional text."""
             
     except Exception as e:
         raise ValueError(f"Failed to generate enhanced prompt with Gemini: {str(e)}")
+
+
+# --- Video Generation Endpoints ---
+
+@router.post("/video-generation", response_model=vg.VideoGenerationJob)
+def create_video_generation_route(request: vg.VideoGenerationRequest):
+    """
+    Starts a new text-to-video generation job.
+    """
+    try:
+        job = vg.generate_video_veo(request)
+        return job
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    except VertexAIError as e:
+        raise HTTPException(status_code=500, detail=e.details if hasattr(e, 'details') else str(e))
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Failed to start video generation job: {str(e)}")
+
+@router.get("/video-generation", response_model=list[vg.VideoGenerationJob])
+def get_all_video_jobs_route():
+    """
+    Lists all video generation jobs.
+    """
+    return vg.get_all_video_jobs()
+
+@router.get("/video-generation/{job_id}", response_model=vg.VideoGenerationJobResponse)
+def get_video_job_route(job_id: str):
+    """
+    Gets the status of a specific video generation job.
+    If the job is still processing, it will check for an update from the backend operation.
+    """
+    job = vg.check_and_update_job_status(job_id)
+    if not job:
+        raise HTTPException(status_code=404, detail="Video generation job not found")
+    
+    response_job = vg.VideoGenerationJobResponse(**job.model_dump())
+
+    if response_job.status == "completed" and response_job.output_uri:
+        try:
+            bucket_name = response_job.output_uri.split('/')[2]
+            blob_name = '/'.join(response_job.output_uri.split('/')[3:])
+            response_job.signed_url = generate_signed_url(bucket_name, blob_name)
+        except (SignedUrlError, IndexError) as e:
+            print(f"Failed to generate signed URL for {response_job.output_uri}: {e}")
+            # Continue without a signed URL if generation fails
+    
+    return response_job

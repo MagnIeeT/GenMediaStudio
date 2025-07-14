@@ -24,7 +24,7 @@ function getQueryClient() {
 function getUrl() {
   const base = (() => {
     if (typeof window !== "undefined") return "";
-    if (process.env.AUTH_URL) return process.env.AUTH_URL;
+    if (process.env.CLOUD_RUN_URL) return process.env.CLOUD_RUN_URL;
     return "http://localhost:3000";
   })();
   return `${base}/api/trpc`;

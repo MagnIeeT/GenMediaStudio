@@ -22,12 +22,14 @@ export const { auth, handlers, signIn, signOut } = NextAuth({
       if (!account) return false;
 
       try {
+        console.log("Calling trpc.user.login...");
         const result = await trpc.user.login.mutate({
           id: account.providerAccountId,
           email: user.email,
           name: user.name,
           image: user.image,
         });
+        console.log({ result });
         return result.isAllowed;
       } catch (error) {
         console.error("tRPC call failed during signIn callback:", error);

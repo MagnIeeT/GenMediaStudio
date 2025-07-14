@@ -25,7 +25,7 @@ export function AppSidebar({
   return (
     <Sidebar collapsible="icon" {...props}>
       <SidebarHeader>
-        <TeamSwitcher teams={session?.metadata.teams} />
+        <TeamSwitcher session={session} />
       </SidebarHeader>
       <SidebarContent>
         <NavMain items={SIDEBAR_CONFIG.navMain} />

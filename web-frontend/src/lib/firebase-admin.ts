@@ -1,6 +1,6 @@
+import type { DBUser } from "@/types/user";
 import { applicationDefault, getApps, initializeApp } from "firebase-admin/app";
 import { FieldPath, getFirestore } from "firebase-admin/firestore";
-import type { User } from "next-auth";
 
 export const adminApp =
   getApps().length === 0
@@ -22,9 +22,11 @@ export function collectionsFactory(db: FirebaseFirestore.Firestore) {
 // HELPERS: getOneDoc
 export async function getOneDoc<T>(
   querySnapshot: FirebaseFirestore.Query<T>
-): Promise<T | null> {
+): Promise<(T & { id: string }) | null> {
   const querySnap = await querySnapshot.limit(1).get();
-  return querySnap.docs[0]?.data() ?? null;
+  const doc = querySnap.docs[0];
+  if (!doc) return null;
+  return { ...doc.data(), id: doc.id };
 }
 
 // HELPERS: getOneDocId
@@ -56,15 +58,15 @@ export async function getDoc<T>(
 // HELPERS: getManyDocs
 export async function getManyDocs<T>(
   query: FirebaseFirestore.Query<T>
-): Promise<T[]> {
+): Promise<(T & { id: string })[]> {
   const querySnap = await query.get();
-  return querySnap.docs.map((doc) => doc.data());
+  return querySnap.docs.map((doc) => ({ ...doc.data(), id: doc.id }));
 }
 
 export function FirestoreAdapter() {
   const C = collectionsFactory(db);
   return {
-    async createUser(userInit: User) {
+    async createUser(userInit: DBUser) {
       const { id: userId } = await C.users.add(userInit);
 
       const user = await getDoc(C.users.doc(userId));
@@ -92,7 +94,7 @@ export function FirestoreAdapter() {
       return await getOneDocId(C.users.where("email", "==", email));
     },
 
-    async updateUser(partialUser: Partial<User>) {
+    async updateUser(partialUser: Partial<DBUser>) {
       if (!partialUser.id) throw new Error("[updateUser] Missing id");
 
       const userRef = C.users.doc(partialUser.id);

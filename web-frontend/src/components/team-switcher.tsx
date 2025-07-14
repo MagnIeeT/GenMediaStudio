@@ -1,8 +1,5 @@
 "use client";
 
-import { ChevronsUpDown, Compass, Plus } from "lucide-react";
-import * as React from "react";
-
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -18,16 +15,47 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from "@/components/ui/sidebar";
+import { trpc } from "@/trpc/client";
 import { Team } from "@/types/sidebar";
+import { ChevronsUpDown, Compass, Plus } from "lucide-react";
+import { Session } from "next-auth";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
 
-export function TeamSwitcher({ teams }: { teams?: Team[] }) {
+export function TeamSwitcher({ session }: { session: Session | null }) {
+  const { teams, activeTeamId } = session?.metadata ?? {};
   const { isMobile } = useSidebar();
-  const [activeTeam, setActiveTeam] = React.useState(teams?.[0]);
+  const router = useRouter();
+  const utils = trpc.useUtils();
 
-  if (!activeTeam) {
-    return null;
-  }
+  const [optimisticTeam, setOptimisticTeam] = useState(
+    teams?.find((team) => team.id === activeTeamId) ?? teams?.[0]
+  );
+
+  const { mutate: setActiveTeam } = trpc.user.setActiveTeam.useMutation({
+    onMutate: async (newTeam) => {
+      await utils.user.getMetadata.cancel();
+      const previousTeam = optimisticTeam;
+      setOptimisticTeam(teams?.find((team) => team.id === newTeam.teamId));
+      return { previousTeam };
+    },
+    onError: (err, newTeam, context) => {
+      setOptimisticTeam(context?.previousTeam);
+    },
+    onSettled: () => {
+      utils.user.getMetadata.invalidate();
+      router.refresh();
+    },
+  });
+
+  const handleTeamChange = (team: Team) => {
+    setActiveTeam({ teamId: team.id });
+  };
+
+  const activeTeam = optimisticTeam;
+
+  if (!activeTeam) return null;
 
   return (
     <SidebarMenu>
@@ -59,8 +87,8 @@ export function TeamSwitcher({ teams }: { teams?: Team[] }) {
             </DropdownMenuLabel>
             {teams?.map((team, index) => (
               <DropdownMenuItem
-                key={team.name}
-                onClick={() => setActiveTeam(team)}
+                key={team.id}
+                onClick={() => handleTeamChange(team)}
                 className="gap-2 p-2"
               >
                 <div className="flex size-6 items-center justify-center rounded-md border">

@@ -6,6 +6,7 @@ import Google from "next-auth/providers/google";
 declare module "next-auth" {
   interface Session extends DefaultSession {
     metadata: {
+      activeTeamId?: string;
       firebaseUid: string;
       teams: Team[];
     };

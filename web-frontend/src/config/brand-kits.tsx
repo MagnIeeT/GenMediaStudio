@@ -10,12 +10,8 @@ export const BRAND_KITS: BrandKit[] = [
       accent_color: "#ead7c3",
     },
     logo_set: {
-      horizontal_dark: "https://via.placeholder.com/150",
-      horizontal_light: "https://via.placeholder.com/150",
-      vertical_dark: "https://via.placeholder.com/150",
-      vertical_light: "https://via.placeholder.com/150",
-      square_dark: "https://via.placeholder.com/150",
-      square_light: "https://via.placeholder.com/150",
+      primary_logo: "https://via.placeholder.com/150",
+      secondary_logo: "https://via.placeholder.com/150",
     },
     font_family:
       "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap",
@@ -30,12 +26,8 @@ export const BRAND_KITS: BrandKit[] = [
       accent_color: "#f4d35e",
     },
     logo_set: {
-      horizontal_dark: "https://via.placeholder.com/150",
-      horizontal_light: "https://via.placeholder.com/150",
-      vertical_dark: "https://via.placeholder.com/150",
-      vertical_light: "https://via.placeholder.com/150",
-      square_dark: "https://via.placeholder.com/150",
-      square_light: "https://via.placeholder.com/150",
+      primary_logo: "https://via.placeholder.com/150",
+      secondary_logo: "https://via.placeholder.com/150",
     },
     font_family:
       "https://fonts.googleapis.com/css2?family=Georgia:wght@400;500;600;700&display=swap",
@@ -50,12 +42,8 @@ export const BRAND_KITS: BrandKit[] = [
       accent_color: "#393e41",
     },
     logo_set: {
-      horizontal_dark: "https://via.placeholder.com/150",
-      horizontal_light: "https://via.placeholder.com/150",
-      vertical_dark: "https://via.placeholder.com/150",
-      vertical_light: "https://via.placeholder.com/150",
-      square_dark: "https://via.placeholder.com/150",
-      square_light: "https://via.placeholder.com/150",
+      primary_logo: "https://via.placeholder.com/150",
+      secondary_logo: "https://via.placeholder.com/150",
     },
     font_family:
       "https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap",

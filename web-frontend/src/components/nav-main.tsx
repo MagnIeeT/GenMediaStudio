@@ -28,7 +28,7 @@ export function NavMain({ items }: { items: NavItem[] }) {
     isActive: pathname.startsWith(item.url),
     items: item.items?.map((subItem) => ({
       ...subItem,
-      isActive: pathname === item.url + subItem.url,
+      isActive: pathname.startsWith(item.url + subItem.url),
     })),
   }));
 

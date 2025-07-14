@@ -2,6 +2,7 @@
 
 import * as React from "react";
 
+import { HomeNav } from "@/components/home-nav";
 import { NavMain } from "@/components/nav-main";
 import { NavProjects } from "@/components/nav-projects";
 import { NavUser } from "@/components/nav-user";
@@ -28,6 +29,7 @@ export function AppSidebar({
         <TeamSwitcher session={session} />
       </SidebarHeader>
       <SidebarContent>
+        <HomeNav />
         <NavMain items={SIDEBAR_CONFIG.navMain} />
         <NavProjects projects={SIDEBAR_CONFIG.projects} />
       </SidebarContent>

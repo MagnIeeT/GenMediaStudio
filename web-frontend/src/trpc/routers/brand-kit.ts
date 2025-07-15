@@ -31,6 +31,11 @@ export const brandKitRouter = createTRPCRouter({
       await api.brandKits.deleteById(input.id);
       return { success: true };
     }),
+  extractFromUrl: privateProcedure
+    .input(z.object({ url: z.string() }))
+    .mutation(async ({ input }) => {
+      return await api.brandKits.extractFromUrl(input.url);
+    }),
 });
 
 export type BrandKitRouter = typeof brandKitRouter;

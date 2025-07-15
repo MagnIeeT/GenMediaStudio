@@ -114,6 +114,12 @@ class BrandKitService extends BaseApiService {
   async deleteById(id: string): Promise<boolean> {
     return this.delete(`brand-kits/${id}`);
   }
+
+  async extractFromUrl(url: string): Promise<BrandKit | null> {
+    return this.post<{ url: string }, BrandKit>("brand-kits/extract-from-url", {
+      url,
+    });
+  }
 }
 
 class ImageService extends BaseApiService {

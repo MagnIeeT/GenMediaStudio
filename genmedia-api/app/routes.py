@@ -38,6 +38,7 @@ import google.auth.transport.requests
 import json
 from . import ad_generation_service
 from . import scene_generation_service as sgs
+from . import audio_generation_service as ags
 
 from .prompts import DEFAULT_AD_PROMPT_WITH_URL, DEFAULT_AD_PROMPT_WITHOUT_URL
 
@@ -49,6 +50,7 @@ router = APIRouter()
 PHOTOSHOOT_INPUT_FOLDER = "photoshoot-inputs"
 PHOTOSHOOT_GENERATED_FOLDER = "photoshoot-generated"
 VTON_INPUT_FOLDER = "vton-inputs"
+AUDIO_GENERATED_FOLDER = "audio-generated"
 
 PRODUCT_RECONTEXT_INPUT_FOLDER = "product-recontext-inputs"
 PRODUCT_RECONTEXT_GENERATED_FOLDER = "product-recontext-generated"
@@ -101,6 +103,15 @@ class GenerateImageRequest(BaseModel):
     output_mime_type: MimeTypeEnum = MimeTypeEnum.png
     seed: Optional[int] = None
 
+class GenerateAudioRequest(BaseModel):
+    prompt: str
+    negative_prompt: Optional[str] = None
+    seed: int = 1
+    sample_count: int = 1
+
+class AudioResponse(BaseModel):
+    gcs_uri: str
+    signed_url: str
 
 @router.get("/")
 def home():
@@ -185,6 +196,49 @@ def generate_image_route(request: GenerateImageRequest):
         return {"generated_images": results}
     else:
         raise HTTPException(status_code=500, detail="Failed to generate image")
+
+@router.post("/audio-generation", response_model=List[AudioResponse])
+def audio_generation_route(request: GenerateAudioRequest):
+    """
+    Generate audio using the Lyria model.
+    """
+    bucket_name = os.environ.get("GCS_BUCKET_NAME")
+    if not bucket_name:
+        raise HTTPException(status_code=500, detail="GCS_BUCKET_NAME not configured")
+
+    try:
+        audio_data_list = ags.generate_audio_lyria(
+            prompt=request.prompt,
+            negative_prompt=request.negative_prompt,
+            seed=request.seed,
+            sample_count=request.sample_count,
+        )
+
+        results = []
+        for i, audio_base64 in enumerate(audio_data_list):
+            _, gcs_uri = upload_base64_to_gcs(
+                bucket_name=bucket_name,
+                base64_string=audio_base64,
+                desired_blob_name=f"{AUDIO_GENERATED_FOLDER}/{uuid.uuid4()}.wav",
+                default_folder=AUDIO_GENERATED_FOLDER,
+                mime_type="audio/wav",
+            )
+            blob_name = gcs_uri.replace(f"gs://{bucket_name}/", "")
+            signed_url = generate_signed_url(bucket_name, blob_name)
+            results.append(AudioResponse(gcs_uri=gcs_uri, signed_url=signed_url))
+        
+        return results
+
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    except (VertexAIError, SignedUrlError) as e:
+        raise HTTPException(
+            status_code=500, detail=e.details if hasattr(e, "details") else str(e)
+        )
+    except Exception as e:
+        raise HTTPException(
+            status_code=500, detail=f"An unexpected error occurred: {str(e)}"
+        )
 
 
 @router.post("/brand-kits", response_model=bk.BrandKit)

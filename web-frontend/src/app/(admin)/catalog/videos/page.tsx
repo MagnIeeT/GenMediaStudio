@@ -15,7 +15,7 @@ export default function Page() {
     <>
       <TitleBar
         title="Catalog Generation - Videos"
-        description="Generate high-quality videos from text prompts, with options for style, mood, and content."
+        description="Create videos for your product catalog by providing a script and product details."
       />
       {hasVideos ? null : (
         <div className="flex items-center justify-center h-full">

@@ -15,7 +15,7 @@ export default function Page() {
     <>
       <TitleBar
         title="Advertising Creative - Images"
-        description="Generate high-quality images from text prompts, with options for style, mood, and content."
+        description="Create compelling image ads for your campaigns by providing a product and a brief."
       />
       {hasImages ? null : (
         <div className="flex items-center justify-center h-full">

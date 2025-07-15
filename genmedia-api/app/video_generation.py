@@ -66,7 +66,6 @@ def get_video_job(team_id: str, job_id: str) -> Optional[VideoGenerationJobRespo
 
     return job
 
-
 def get_all_video_jobs(
     team_id: str, page_size: int = 10, page_token: Optional[str] = None
 ) -> PaginatedVideoJobsResponse:

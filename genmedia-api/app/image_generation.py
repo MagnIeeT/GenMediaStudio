@@ -50,12 +50,27 @@ class VtonInstance(BaseModel):
 
 
 class VtonParameters(BaseModel):
-    sampleCount: Optional[int] = Field(1, ge=1, le=4, description="Number of images to generate (1-4). Default is 1.")
-    baseSteps: Optional[int] = Field(32, gt=0, description="Controls image generation. Higher steps trade off quality with latency. Default is 32.")
-    seed: Optional[int] = Field(None, description="Random seed for image generation. Not available when addWatermark is true.")
-    safetySetting: Optional[str] = Field("block_medium_and_above", description="Safety filter level.")
-    personGeneration: Optional[str] = Field("allow_adult", description="Controls generation of people.")
-    addWatermark: Optional[bool] = Field(True, description="Whether to add an invisible watermark. Default is true.")
+    sampleCount: Optional[int] = Field(
+        1, ge=1, le=4, description="Number of images to generate (1-4). Default is 1."
+    )
+    baseSteps: Optional[int] = Field(
+        32,
+        gt=0,
+        description="Controls image generation. Higher steps trade off quality with latency. Default is 32.",
+    )
+    seed: Optional[int] = Field(
+        None,
+        description="Random seed for image generation. Not available when addWatermark is true.",
+    )
+    safetySetting: Optional[str] = Field(
+        "block_medium_and_above", description="Safety filter level."
+    )
+    personGeneration: Optional[str] = Field(
+        "allow_adult", description="Controls generation of people."
+    )
+    addWatermark: Optional[bool] = Field(
+        True, description="Whether to add an invisible watermark. Default is true."
+    )
     # storageUri: Optional[str] = Field(None, description="GCS URI to store the generated images. If not provided, images are returned as base64.")
     # outputOptionsMimeType: Optional[str] = Field("image/png", alias="outputOptions.mimeType", description="Output image format.")
     # outputOptionsCompressionQuality: Optional[int] = Field(None, alias="outputOptions.compressionQuality", ge=0, le=100, description="Compression quality for JPEG output.")
@@ -124,12 +139,27 @@ class InputImage(BaseModel):
 class VirtualTryOnRequest(BaseModel):
     person_image: InputImage = Field(..., description="Image of the person/model.")
     product_image: InputImage = Field(..., description="Image of the product.")
-    sample_count: Optional[int] = Field(1, ge=1, le=4, description="Number of images to generate (1-4). Default is 1.")
-    base_steps: Optional[int] = Field(32, gt=0, description="Controls image generation. Higher steps trade off quality with latency. Default is 32.")
-    seed: Optional[int] = Field(None, description="Random seed for image generation. Not available when add_watermark is true.")
-    safety_setting: Optional[str] = Field("block_medium_and_above", description="Safety filter level.")
-    person_generation: Optional[str] = Field("allow_adult", description="Controls generation of people.")
-    add_watermark: Optional[bool] = Field(True, description="Whether to add an invisible watermark. Default is true.")
+    sample_count: Optional[int] = Field(
+        1, ge=1, le=4, description="Number of images to generate (1-4). Default is 1."
+    )
+    base_steps: Optional[int] = Field(
+        32,
+        gt=0,
+        description="Controls image generation. Higher steps trade off quality with latency. Default is 32.",
+    )
+    seed: Optional[int] = Field(
+        None,
+        description="Random seed for image generation. Not available when add_watermark is true.",
+    )
+    safety_setting: Optional[str] = Field(
+        "block_medium_and_above", description="Safety filter level."
+    )
+    person_generation: Optional[str] = Field(
+        "allow_adult", description="Controls generation of people."
+    )
+    add_watermark: Optional[bool] = Field(
+        True, description="Whether to add an invisible watermark. Default is true."
+    )
 
     # Ensure at least one field is provided for each image
     @field_validator("person_image")
@@ -413,9 +443,6 @@ async def generate_virtual_try_on_image(
                 )
                 # Store generated VTON images in a specific GCS folder
                 generated_blob_name = f"vton-generated-images/{uuid.uuid4()}-prediction-{i}{file_extension}"
-
-                if not bucket_name:
-                    raise ValueError("GCS_BUCKET_NAME environment variable not set")
 
                 # Upload the base64 generated image to GCS
                 _, gcs_uri = upload_base64_to_gcs(

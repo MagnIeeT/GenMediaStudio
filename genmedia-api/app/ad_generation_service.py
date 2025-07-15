@@ -9,13 +9,14 @@ from google import genai
 from google.genai.types import Tool, GenerateContentConfig
 from google.genai import types
 
-async def generate_ad_prompt_with_brand_guidelines(
+
+def generate_ad_prompt_with_brand_guidelines(
     user_prompt: str,
     brand_kit: Optional[bk.BrandKit] = None,
     url: Optional[str] = None,
     gemini_model_name: str = "gemini-2.0-flash-exp",
     project_id: str = "",
-    location: str = ""
+    location: str = "",
 ) -> str:
     """
     Use Gemini to enhance a user prompt with brand kit guidelines and/or website analysis for ad generation.
@@ -96,4 +97,6 @@ Brand Guidelines for {brand_kit.name}:
             raise ValueError("Gemini did not return a valid response")
 
     except Exception as e:
-        raise ValueError(f"Failed to generate enhanced prompt with Gemini: {str(e)}")
+        raise ValueError(
+            f"Failed to generate enhanced prompt with Gemini: {str(e)}"
+        ) from e

@@ -1,18 +1,26 @@
 import os
-import base64
+import mimetypes
+import uuid
 from google import genai
 from google.genai import types
 from google.api_core import exceptions
-from .utils import VertexAIError # Assuming VertexAIError is a custom error class in utils
+from .utils import (
+    VertexAIError,
+)
+from google.cloud import storage as gcs_storage_client
+from google.genai.types import (
+    Image,
+    RawReferenceImage,
+    MaskReferenceImage,
+    MaskReferenceConfig,
+    EditImageConfig,
+)
 
-# Configure the Gemini client
-# This should ideally be done once when the application starts,
-# but for a service module, it can be configured here or passed around.
 
 def generate_product_background_prompt(
     image_bytes: bytes,
     mime_type: str,
-    gemini_model_name: str = "gemini-1.5-flash" # Using 1.5-flash which is more stable
+    gemini_model_name: str = "gemini-1.5-flash",  # Using 1.5-flash which is more stable
 ) -> str:
     """
     Generates a descriptive background prompt for a product image using Gemini.
@@ -39,7 +47,10 @@ def generate_product_background_prompt(
         project_id = os.environ.get("GCP_PROJECT_ID")
         location = os.environ.get("GCP_LOCATION", "global")
         if not project_id:
-            raise VertexAIError("GCP_PROJECT_ID must be set for Gemini.", details="Missing environment variables")
+            raise VertexAIError(
+                "GCP_PROJECT_ID must be set for Gemini.",
+                details="Missing environment variables",
+            )
 
         # Create client using the correct API structure
         client = genai.Client(
@@ -66,18 +77,12 @@ Be specific and imaginative. For example, instead of "a nice background", sugges
 """
 
         # Create image part from bytes using the correct method
-        image_part = types.Part.from_bytes(
-            data=image_bytes,
-            mime_type=mime_type
-        )
-        
+        image_part = types.Part.from_bytes(data=image_bytes, mime_type=mime_type)
+
         contents = [
             types.Content(
                 role="user",
-                parts=[
-                    types.Part.from_text(text=prompt_instructions),
-                    image_part
-                ]
+                parts=[types.Part.from_text(text=prompt_instructions), image_part],
             )
         ]
 
@@ -89,39 +94,47 @@ Be specific and imaginative. For example, instead of "a nice background", sugges
             safety_settings=[
                 types.SafetySetting(
                     category="HARM_CATEGORY_HATE_SPEECH",
-                    threshold="BLOCK_MEDIUM_AND_ABOVE"
+                    threshold="BLOCK_MEDIUM_AND_ABOVE",
                 ),
                 types.SafetySetting(
                     category="HARM_CATEGORY_DANGEROUS_CONTENT",
-                    threshold="BLOCK_MEDIUM_AND_ABOVE"
+                    threshold="BLOCK_MEDIUM_AND_ABOVE",
                 ),
                 types.SafetySetting(
                     category="HARM_CATEGORY_SEXUALLY_EXPLICIT",
-                    threshold="BLOCK_MEDIUM_AND_ABOVE"
+                    threshold="BLOCK_MEDIUM_AND_ABOVE",
                 ),
                 types.SafetySetting(
                     category="HARM_CATEGORY_HARASSMENT",
-                    threshold="BLOCK_MEDIUM_AND_ABOVE"
-                )
-            ]
+                    threshold="BLOCK_MEDIUM_AND_ABOVE",
+                ),
+            ],
         )
 
         # Call the API using the correct method
         response = client.models.generate_content(
-            model=gemini_model_name,
-            contents=contents,
-            config=generate_content_config
+            model=gemini_model_name, contents=contents, config=generate_content_config
         )
 
         # Extract the response text directly
-        if response and hasattr(response, 'candidates') and response.candidates:
+        if response and hasattr(response, "candidates") and response.candidates:
             candidate = response.candidates[0]
-            if hasattr(candidate, 'content') and candidate.content and hasattr(candidate.content, 'parts'):
-                full_text = "".join(part.text for part in candidate.content.parts if hasattr(part, 'text') and part.text)
+            if (
+                hasattr(candidate, "content")
+                and candidate.content
+                and hasattr(candidate.content, "parts")
+            ):
+                full_text = "".join(
+                    part.text
+                    for part in candidate.content.parts
+                    if hasattr(part, "text") and part.text
+                )
                 return full_text.strip()
-        
+
         # If no content found
-        raise VertexAIError("Gemini returned no valid content for the prompt.", details=str(response))
+        raise VertexAIError(
+            "Gemini returned no valid content for the prompt.", details=str(response)
+        )
 
     except exceptions.GoogleAPICallError as e:
         # Catch specific Google API errors
@@ -129,62 +142,60 @@ Be specific and imaginative. For example, instead of "a nice background", sugges
     except TypeError as e:
         # Handle type errors which often indicate wrong parameter formats
         import traceback
+
         error_details = {
             "error_message": str(e),
             "traceback": traceback.format_exc(),
-            "function": "generate_product_background_prompt"
+            "function": "generate_product_background_prompt",
         }
         print(f"TypeError in generate_product_background_prompt: {str(e)}")
         print(f"Full traceback: {traceback.format_exc()}")
-        raise VertexAIError(f"Parameter type error - likely incorrect API usage: {str(e)}", details=error_details)
+        raise VertexAIError(
+            f"Parameter type error - likely incorrect API usage: {str(e)}",
+            details=error_details,
+        )
     except AttributeError as e:
         # Handle SDK compatibility issues with detailed error info
         import traceback
+
         error_details = {
             "error_message": str(e),
             "traceback": traceback.format_exc(),
-            "function": "generate_product_background_prompt"
+            "function": "generate_product_background_prompt",
         }
         print(f"AttributeError in generate_product_background_prompt: {str(e)}")
         print(f"Full traceback: {traceback.format_exc()}")
-        raise VertexAIError(f"SDK compatibility error - this might be due to incorrect API usage: {str(e)}", details=error_details)
+        raise VertexAIError(
+            f"SDK compatibility error - this might be due to incorrect API usage: {str(e)}",
+            details=error_details,
+        )
     except Exception as e:
         # Catch any other unexpected errors
         # Log the error for debugging: print(f"Unexpected error in generate_product_background_prompt: {e}")
-        raise VertexAIError(f"An unexpected error occurred while generating the product background prompt: {str(e)}", details=type(e).__name__)
+        raise VertexAIError(
+            f"An unexpected error occurred while generating the product background prompt: {str(e)}",
+            details=type(e).__name__,
+        )
 
-import mimetypes
-import uuid
-from io import BytesIO
-from PIL import Image as PIL_Image_Module
 
 # Assuming gcs_utils.py will have a generic upload_bytes_to_gcs or similar
 # For now, let's assume direct usage of storage client for this service, or refine later.
-from google.cloud import storage as gcs_storage_client
-from google.genai.types import (
-    Image, # This is from google.genai.types
-    RawReferenceImage,
-    MaskReferenceImage,
-    MaskReferenceConfig,
-    EditImageConfig,
-    # GenerateImagesConfig # Not used here directly, but good to be aware of
-)
-from typing import Optional # Already imported but good for clarity
 
 
 EDIT_MODEL_NAME = "imagen-3.0-capability-001"
+
 
 def generate_photoshoot_image_imagen3(
     input_image_gcs_uri: str,
     prompt: str,
     num_images: int,
     aspect_ratio: str,
-    operation_mode: str, # "background_swap" or "outpaint"
-    output_mime_type: str, # For saving the output
+    operation_mode: str,  # "background_swap" or "outpaint"
+    output_mime_type: str,  # For saving the output
     output_bucket_name: str,
     output_folder: str,
     project_id: str,
-    location: str
+    location: str,
 ) -> list[tuple[str, str]]:
     """
     Generates a new image by editing the background of an input product image using Imagen3.
@@ -206,7 +217,6 @@ def generate_photoshoot_image_imagen3(
         A list of tuples, each (gcs_uri, filename) for generated images.
     """
 
-    
     client = genai.Client(vertexai=True, project=project_id, location=location)
 
     # Download the image from GCS to pass as bytes
@@ -216,13 +226,10 @@ def generate_photoshoot_image_imagen3(
     bucket = storage_client.bucket(bucket_name)
     blob = bucket.blob(blob_name)
     image_bytes = blob.download_as_bytes()
-    
+
     # Create the image reference using the exact pattern from Google documentation
     reference_image = Image(image_bytes=image_bytes)
-    raw_ref = RawReferenceImage(
-        reference_image=reference_image, 
-        reference_id=0
-    )
+    raw_ref = RawReferenceImage(reference_image=reference_image, reference_id=0)
 
     # Configure mask and edit mode based on operation_mode
     if operation_mode == "background_swap":
@@ -246,7 +253,9 @@ def generate_photoshoot_image_imagen3(
         )
         edit_mode = "EDIT_MODE_OUTPAINT"
     else:
-        raise ValueError(f"Invalid operation_mode: {operation_mode}. Must be 'background_swap' or 'outpaint'.")
+        raise ValueError(
+            f"Invalid operation_mode: {operation_mode}. Must be 'background_swap' or 'outpaint'."
+        )
 
     # Use EditImageConfig with the determined edit mode
     config = EditImageConfig(
@@ -273,7 +282,10 @@ def generate_photoshoot_image_imagen3(
         generated_bytes = generated_image.image.image_bytes
         print(f"Generated image {i} using {len(generated_bytes)} bytes")
 
-        file_extension = mimetypes.guess_extension(output_mime_type) or f".{output_mime_type.split('/')[-1]}"
+        file_extension = (
+            mimetypes.guess_extension(output_mime_type)
+            or f".{output_mime_type.split('/')[-1]}"
+        )
         img_filename = f"photoshoot_edited_{uuid.uuid4()}_{i}{file_extension}"
         blob_name = f"{output_folder.strip('/')}/{img_filename}"
 
@@ -285,4 +297,3 @@ def generate_photoshoot_image_imagen3(
         print(f"Uploaded edited image to {gcs_uri}")
 
     return results
-

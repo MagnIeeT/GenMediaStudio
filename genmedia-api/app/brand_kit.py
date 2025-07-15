@@ -1,24 +1,11 @@
-import os
 import uuid
 from datetime import datetime
 from pydantic import BaseModel, Field
 from typing import Optional
 from google.cloud import firestore
 from google.api_core.exceptions import Conflict
-
-# Declare db and brand_kits_collection at the module level
-db: Optional[firestore.Client] = None
-brand_kits_collection: Optional[firestore.CollectionReference] = None
-
-
-def init_db():
-    """Initializes the Firestore client and collection."""
-    global db, brand_kits_collection
-    project_id = os.environ.get("GCP_PROJECT_ID")
-    if not project_id:
-        raise ValueError("GCP_PROJECT_ID environment variable is not set.")
-    db = firestore.Client(project=project_id)
-    brand_kits_collection = db.collection("brand_kits")
+from fastapi import Depends
+from . import db
 
 
 class BrandKitColors(BaseModel):
@@ -55,10 +42,12 @@ class BrandKitCreate(BaseModel):
     web_source: Optional[str] = None
 
 
-# Firestore collection
-
-
-def create_brand_kit(brand_kit_create: BrandKitCreate) -> BrandKit:
+def create_brand_kit(
+    brand_kit_create: BrandKitCreate,
+    brand_kits_collection: firestore.CollectionReference = Depends(
+        db.get_brand_kits_collection
+    ),
+) -> BrandKit:
     brand_kit_data = brand_kit_create.model_dump()
     brand_kit = BrandKit(**brand_kit_data)
     brand_kit_ref = brand_kits_collection.document(brand_kit.id)
@@ -70,7 +59,7 @@ def create_brand_kit(brand_kit_create: BrandKitCreate) -> BrandKit:
     except Conflict:
         raise ValueError(f"Brand kit with id {brand_kit.id} already exists")
 
-    created_kit = get_brand_kit(brand_kit.id)
+    created_kit = get_brand_kit(brand_kit.id, brand_kits_collection)
     if created_kit is None:
         raise ValueError(
             f"Could not retrieve brand kit with id {brand_kit.id} after creation."
@@ -78,19 +67,30 @@ def create_brand_kit(brand_kit_create: BrandKitCreate) -> BrandKit:
     return created_kit
 
 
-def get_brand_kit(brand_kit_id: str) -> Optional[BrandKit]:
+def get_brand_kit(
+    brand_kit_id: str,
+    brand_kits_collection: firestore.CollectionReference = Depends(
+        db.get_brand_kits_collection
+    ),
+) -> Optional[BrandKit]:
     brand_kit_doc = brand_kits_collection.document(brand_kit_id).get()
     if brand_kit_doc.exists:
         return BrandKit(**brand_kit_doc.to_dict())
     return None
 
 
-def get_all_brand_kits() -> list[BrandKit]:
+def get_all_brand_kits(
+    brand_kits_collection: firestore.CollectionReference = Depends(
+        db.get_brand_kits_collection
+    ),
+) -> list[BrandKit]:
     return [BrandKit(**doc.to_dict()) for doc in brand_kits_collection.stream()]
 
 
 @firestore.transactional
-def update_brand_kit_transaction(transaction, brand_kit_ref, brand_kit_update):
+def update_brand_kit_transaction(
+    transaction, brand_kit_ref, brand_kit_update: BrandKit
+):
     snapshot = brand_kit_ref.get(transaction=transaction)
     if not snapshot.exists:
         return None
@@ -106,21 +106,31 @@ def update_brand_kit_transaction(transaction, brand_kit_ref, brand_kit_update):
 
 
 def update_brand_kit(
-    brand_kit_id: str, brand_kit_update: BrandKit
+    brand_kit_id: str,
+    brand_kit_update: BrandKit,
+    db_client: firestore.Client = Depends(db.get_db),
+    brand_kits_collection: firestore.CollectionReference = Depends(
+        db.get_brand_kits_collection
+    ),
 ) -> Optional[BrandKit]:
     brand_kit_ref = brand_kits_collection.document(brand_kit_id)
-    transaction = db.transaction()
+    transaction = db_client.transaction()
     was_updated = update_brand_kit_transaction(
         transaction, brand_kit_ref, brand_kit_update
     )
 
     if was_updated:
-        return get_brand_kit(brand_kit_id)
+        return get_brand_kit(brand_kit_id, brand_kits_collection)
 
     return None
 
 
-def delete_brand_kit(brand_kit_id: str) -> bool:
+def delete_brand_kit(
+    brand_kit_id: str,
+    brand_kits_collection: firestore.CollectionReference = Depends(
+        db.get_brand_kits_collection
+    ),
+) -> bool:
     brand_kit_ref = brand_kits_collection.document(brand_kit_id)
     if brand_kit_ref.get().exists:
         brand_kit_ref.delete()

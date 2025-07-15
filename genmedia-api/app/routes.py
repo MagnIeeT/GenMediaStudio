@@ -1,4 +1,4 @@
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Depends
 from typing import Optional
 import os
 from pydantic import BaseModel, Field, HttpUrl
@@ -28,7 +28,8 @@ from .photoshoot_models import (
     GeneratedImageDetail,
 )
 from . import photoshoot_service  # Import the new service
-from google.cloud import storage
+from google.cloud import firestore, storage
+from . import db
 from . import ad_generation_service
 
 router = APIRouter()
@@ -194,39 +195,67 @@ def generate_image_route(request: GenerateImageRequest):
 
 
 @router.post("/brand-kits", response_model=bk.BrandKit)
-def create_brand_kit_route(brand_kit: bk.BrandKitCreate):
+def create_brand_kit_route(
+    brand_kit: bk.BrandKitCreate,
+    brand_kits_collection: firestore.CollectionReference = Depends(
+        db.get_brand_kits_collection
+    ),
+):
     try:
-        return bk.create_brand_kit(brand_kit)
+        return bk.create_brand_kit(brand_kit, brand_kits_collection)
     except ValueError as e:
         raise HTTPException(status_code=409, detail=str(e))
 
 
 @router.get("/brand-kits/{brand_kit_id}", response_model=bk.BrandKit)
-def get_brand_kit_route(brand_kit_id: str):
-    brand_kit = bk.get_brand_kit(brand_kit_id)
+def get_brand_kit_route(
+    brand_kit_id: str,
+    brand_kits_collection: firestore.CollectionReference = Depends(
+        db.get_brand_kits_collection
+    ),
+):
+    brand_kit = bk.get_brand_kit(brand_kit_id, brand_kits_collection)
     if not brand_kit:
         raise HTTPException(status_code=404, detail="Brand kit not found")
     return brand_kit
 
 
 @router.get("/brand-kits", response_model=list[bk.BrandKit])
-def get_all_brand_kits_route():
-    return bk.get_all_brand_kits()
+def get_all_brand_kits_route(
+    brand_kits_collection: firestore.CollectionReference = Depends(
+        db.get_brand_kits_collection
+    ),
+):
+    return bk.get_all_brand_kits(brand_kits_collection)
 
 
 @router.put("/brand-kits/{brand_kit_id}", response_model=bk.BrandKit)
-def update_brand_kit_route(brand_kit_id: str, brand_kit_update: bk.BrandKitCreate):
+def update_brand_kit_route(
+    brand_kit_id: str,
+    brand_kit_update: bk.BrandKitCreate,
+    db_client: firestore.Client = Depends(db.get_db),
+    brand_kits_collection: firestore.CollectionReference = Depends(
+        db.get_brand_kits_collection
+    ),
+):
     # The id is now sourced from the url and the body is a create model
     full_brand_kit = bk.BrandKit(id=brand_kit_id, **brand_kit_update.model_dump())
-    updated_kit = bk.update_brand_kit(brand_kit_id, full_brand_kit)
+    updated_kit = bk.update_brand_kit(
+        brand_kit_id, full_brand_kit, db_client, brand_kits_collection
+    )
     if not updated_kit:
         raise HTTPException(status_code=404, detail="Brand kit not found")
     return updated_kit
 
 
 @router.delete("/brand-kits/{brand_kit_id}")
-def delete_brand_kit_route(brand_kit_id: str):
-    if not bk.delete_brand_kit(brand_kit_id):
+def delete_brand_kit_route(
+    brand_kit_id: str,
+    brand_kits_collection: firestore.CollectionReference = Depends(
+        db.get_brand_kits_collection
+    ),
+):
+    if not bk.delete_brand_kit(brand_kit_id, brand_kits_collection):
         raise HTTPException(status_code=404, detail="Brand kit not found")
     return {"message": "Brand kit deleted successfully"}
 
@@ -256,6 +285,7 @@ async def virtual_try_on_route(request: VirtualTryOnRequest):
             _, person_image_gcs_uri = upload_base64_to_gcs(
                 bucket_name,
                 request.person_image.base64,
+                "vton-inputs",
                 mime_type=person_image_mime_type,
             )
             if not person_image_gcs_uri:
@@ -266,6 +296,21 @@ async def virtual_try_on_route(request: VirtualTryOnRequest):
             person_signed_url = generate_signed_url(
                 bucket_name, person_image_gcs_uri.replace(f"gs://{bucket_name}/", "")
             )
+            response_data.original_person_image = ImageResponse(
+                gcs_uri=person_image_gcs_uri, signed_url=person_signed_url
+            )
+        elif request.person_image.gcs_uri:
+            source_person_bucket = request.person_image.gcs_uri.split("/")[2]
+            source_person_blob = "/".join(request.person_image.gcs_uri.split("/")[3:])
+            person_image_gcs_uri, new_person_filename = copy_gcs_object_and_get_new_uri(
+                source_bucket_name=source_person_bucket,
+                source_blob_name=source_person_blob,
+                dest_bucket_name=bucket_name,  # Assuming same bucket for inputs
+                dest_folder=VTON_INPUT_FOLDER,
+                new_filename_stem="person",
+            )
+            person_blob_name = person_image_gcs_uri.replace(f"gs://{bucket_name}/", "")
+            person_signed_url = generate_signed_url(bucket_name, person_blob_name)
             response_data.original_person_image = ImageResponse(
                 gcs_uri=person_image_gcs_uri, signed_url=person_signed_url
             )
@@ -280,6 +325,7 @@ async def virtual_try_on_route(request: VirtualTryOnRequest):
             _, product_image_gcs_uri = upload_base64_to_gcs(
                 bucket_name,
                 request.product_image.base64,
+                "vton-inputs",
                 mime_type=product_image_mime_type,
             )
             if not product_image_gcs_uri:
@@ -289,6 +335,25 @@ async def virtual_try_on_route(request: VirtualTryOnRequest):
             product_signed_url = generate_signed_url(
                 bucket_name, product_image_gcs_uri.replace(f"gs://{bucket_name}/", "")
             )
+            response_data.original_product_image = ImageResponse(
+                gcs_uri=product_image_gcs_uri, signed_url=product_signed_url
+            )
+        elif request.product_image.gcs_uri:
+            source_product_bucket = request.product_image.gcs_uri.split("/")[2]
+            source_product_blob = "/".join(request.product_image.gcs_uri.split("/")[3:])
+            product_image_gcs_uri, new_product_filename = (
+                copy_gcs_object_and_get_new_uri(
+                    source_bucket_name=source_product_bucket,
+                    source_blob_name=source_product_blob,
+                    dest_bucket_name=bucket_name,  # Assuming same bucket for inputs
+                    dest_folder=VTON_INPUT_FOLDER,
+                    new_filename_stem="product",
+                )
+            )
+            product_blob_name = product_image_gcs_uri.replace(
+                f"gs://{bucket_name}/", ""
+            )
+            product_signed_url = generate_signed_url(bucket_name, product_blob_name)
             response_data.original_product_image = ImageResponse(
                 gcs_uri=product_image_gcs_uri, signed_url=product_signed_url
             )
@@ -606,13 +671,15 @@ async def suggest_ad_prompt(request: AdGenerationPromptRequest):
 
     try:
         # Create the enhanced prompt using Gemini
-        enhanced_prompt = await ad_generation_service.generate_ad_prompt_with_brand_guidelines(
-            user_prompt=request.prompt,
-            brand_kit=brand_kit,
-            url=str(request.url) if request.url else None,
-            gemini_model_name=request.gemini_model,
-            project_id=gcp_project_id,
-            location=gcp_location,
+        enhanced_prompt = (
+            await ad_generation_service.generate_ad_prompt_with_brand_guidelines(
+                user_prompt=request.prompt,
+                brand_kit=brand_kit,
+                url=str(request.url) if request.url else None,
+                gemini_model_name=request.gemini_model,
+                project_id=gcp_project_id,
+                location=gcp_location,
+            )
         )
 
         return AdGenerationPromptResponse(

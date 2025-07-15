@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from .routes import router
-from . import brand_kit as bk
+from . import brand_kit as bk  # noqa: F401
 import os
 from dotenv import load_dotenv
 
@@ -9,7 +9,7 @@ load_dotenv()
 
 
 def create_app():
-    bk.init_db()  # Initialize the database
+    # bk.init_db()  # Initialize the database
     app = FastAPI()
 
     frontend_url = os.getenv("FRONTEND_URL")

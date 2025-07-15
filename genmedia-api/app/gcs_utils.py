@@ -107,7 +107,7 @@ def upload_base64_to_gcs(
     base64_string: str,
     default_folder: str,
     desired_blob_name: Optional[str] = None,
-    mime_type: str = "image/png"
+    mime_type: str = "image/png",
 ):
     """
     Decodes a base64 string and uploads it to GCS.
@@ -139,9 +139,9 @@ def upload_base64_to_gcs(
         blob_name_without_path = f"{uuid.uuid4()}{file_extension}"
         final_blob_name = f"{default_folder.strip('/')}/{blob_name_without_path}"
     else:
-        if "/" not in desired_blob_name: # Only a filename, prepend default folder
+        if "/" not in desired_blob_name:  # Only a filename, prepend default folder
             final_blob_name = f"{default_folder.strip('/')}/{desired_blob_name}"
-        else: # Full path provided
+        else:  # Full path provided
             final_blob_name = desired_blob_name
 
     blob = bucket.blob(final_blob_name)
@@ -166,7 +166,7 @@ def copy_gcs_object_and_get_new_uri(
     source_blob_name: str,
     dest_bucket_name: str,
     dest_folder: str,
-    new_filename_stem: Optional[str] = None
+    new_filename_stem: Optional[str] = None,
 ) -> tuple[str, str]:
     """
     Copies a GCS object to a new location (potentially different bucket/folder)
@@ -192,7 +192,9 @@ def copy_gcs_object_and_get_new_uri(
     source_blob = source_bucket.blob(source_blob_name)
 
     if not source_blob.exists():
-        raise ValueError(f"Source blob gs://{source_bucket_name}/{source_blob_name} does not exist.")
+        raise ValueError(
+            f"Source blob gs://{source_bucket_name}/{source_blob_name} does not exist."
+        )
 
     original_extension = "".join(os.path.splitext(source_blob.name)[1:])
     if new_filename_stem:
@@ -210,17 +212,23 @@ def copy_gcs_object_and_get_new_uri(
         # Rewrite allows copying across locations and storage classes, more robust than copy_blob
         token, bytes_rewritten, total_bytes = new_blob.rewrite(source_blob)
         while token is not None:
-            token, bytes_rewritten, total_bytes = new_blob.rewrite(source_blob, token=token)
+            token, bytes_rewritten, total_bytes = new_blob.rewrite(
+                source_blob, token=token
+            )
 
         # Or, for same-location, same-storage-class copy:
         # new_blob = source_bucket.copy_blob(source_blob, dest_bucket, dest_blob_name)
 
-        if not new_blob.exists(): # Verify copy
-             raise IOError(f"Failed to verify copy of GCS object to gs://{dest_bucket_name}/{dest_blob_name}")
+        if not new_blob.exists():  # Verify copy
+            raise IOError(
+                f"Failed to verify copy of GCS object to gs://{dest_bucket_name}/{dest_blob_name}"
+            )
 
     except Exception as e:
         print(f"Error copying GCS object: {e}")
-        raise IOError(f"Failed to copy GCS object from gs://{source_bucket_name}/{source_blob_name} to gs://{dest_bucket_name}/{dest_blob_name}.") from e
+        raise IOError(
+            f"Failed to copy GCS object from gs://{source_bucket_name}/{source_blob_name} to gs://{dest_bucket_name}/{dest_blob_name}."
+        ) from e
 
     new_gcs_uri = f"gs://{dest_bucket_name}/{dest_blob_name}"
     print(f"Copied GCS object to {new_gcs_uri}")

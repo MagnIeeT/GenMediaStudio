@@ -5,6 +5,7 @@ from google import genai
 from google.genai import types
 from google.api_core import exceptions
 
+
 from google.cloud import storage as gcs_storage_client
 from google.genai.types import (
     Image,
@@ -14,16 +15,17 @@ from google.genai.types import (
     EditImageConfig,
 )
 
-from .utils import VertexAIError # Assuming VertexAIError is a custom error class in utils
+from .utils import (
+    VertexAIError,
+)  # Assuming VertexAIError is a custom error class in utils
 from .prompts import PRODUCT_PHOTOSHOOT_GEMINI_PROMPT
-
 
 
 def generate_product_background_prompt(
     image_bytes: bytes,
     mime_type: str,
-    gemini_model_name: str = "gemini-1.5-flash", # Using 1.5-flash which is more stable
-    gemini_prompt: str = PRODUCT_PHOTOSHOOT_GEMINI_PROMPT
+    gemini_model_name: str = "gemini-1.5-flash",  # Using 1.5-flash which is more stable
+    gemini_prompt: str = PRODUCT_PHOTOSHOOT_GEMINI_PROMPT,
 ) -> str:
     """
     Generates a descriptive background prompt for a product image using Gemini.

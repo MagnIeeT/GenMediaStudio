@@ -1,8 +1,24 @@
 from pydantic import BaseModel, Field, HttpUrl, field_validator, model_validator
 from typing import Optional, List
 from enum import Enum
-from .prompts import  PRODUCT_PHOTOSHOOT_GEMINI_PROMPT
+from .prompts import PRODUCT_PHOTOSHOOT_GEMINI_PROMPT
 
+
+DEFAULT_GEMINI_PROMPT = """You are an expert creative assistant for product photography.
+Describe a detailed and creative background prompt for the provided product image.
+This prompt will be used by an advanced image generation model (like Imagen 3) to create a new scene with the product.
+Focus on suggesting elements for the background that would enhance the product's appeal.
+Consider:
+- Setting: (e.g., a rustic wooden table, a minimalist studio, a vibrant outdoor scene, a thematic environment like a kitchen for a food product)
+- Lighting: (e.g., soft natural light, dramatic studio lighting, warm ambient light, golden hour)
+- Composition: (e.g., rule of thirds, leading lines, negative space, depth of field, flat lay, dynamic angle)
+- Props and Styling: (e.g., complementary props, textures, colors, lifestyle elements that tell a story)
+- Overall Mood/Atmosphere: (e.g., luxurious, cozy, energetic, serene, futuristic, vintage)
+
+Do NOT describe the product itself. Assume the product will be a separate input to the image generation model.
+The output should be a single, coherent paragraph that can be directly used as a text prompt for image generation.
+Be specific and imaginative. For example, instead of "a nice background", suggest "A sun-drenched wooden pier overlooking a calm turquoise ocean, with a slightly out-of-focus sailboat in the distant background. Shot during the golden hour with long, soft shadows."
+"""
 
 # Assuming AspectRatioEnum, SafetyFilterEnum, MimeTypeEnum might be needed from routes or a shared location.
 # For now, defining placeholders if direct import is complex or to keep models self-contained initially.
@@ -34,12 +50,24 @@ class OperationModeEnum(str, Enum):
     background_swap = "background_swap"
     outpaint = "outpaint"
 
+
 class ProductPhotoshootPromptRequest(BaseModel):
-    image_base64: Optional[str] = Field(None, description="Base64 encoded image string.")
-    image_gcs_uri: Optional[str] = Field(None, description="GCS URI for an existing image.")
-    mime_type: Optional[MimeTypeEnum] = Field(None, description="MIME type of the input image if base64 is provided.")
-    gemini_model: Optional[str] = Field("gemini-2.5-flash", description="Gemini model for prompt suggestion.")
-    gemini_prompt: str = Field(default=PRODUCT_PHOTOSHOOT_GEMINI_PROMPT, description="Instructional prompt for Gemini to generate the background suggestion. Defaults to a standard creative brief.")
+    image_base64: Optional[str] = Field(
+        None, description="Base64 encoded image string."
+    )
+    image_gcs_uri: Optional[str] = Field(
+        None, description="GCS URI for an existing image."
+    )
+    mime_type: Optional[MimeTypeEnum] = Field(
+        None, description="MIME type of the input image if base64 is provided."
+    )
+    gemini_model: Optional[str] = Field(
+        "gemini-2.5-flash", description="Gemini model for prompt suggestion."
+    )
+    gemini_prompt: str = Field(
+        default=PRODUCT_PHOTOSHOOT_GEMINI_PROMPT,
+        description="Instructional prompt for Gemini to generate the background suggestion. Defaults to a standard creative brief.",
+    )
 
     @model_validator(mode="before")
     @classmethod

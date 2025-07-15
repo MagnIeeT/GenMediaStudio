@@ -1,6 +1,11 @@
 import type { DBUser } from "@/types/user";
 import { applicationDefault, getApps, initializeApp } from "firebase-admin/app";
-import { FieldPath, getFirestore } from "firebase-admin/firestore";
+import {
+  FieldPath,
+  FieldValue,
+  getFirestore,
+  type Timestamp,
+} from "firebase-admin/firestore";
 
 export const adminApp =
   getApps().length === 0
@@ -66,6 +71,21 @@ export async function getManyDocs<T>(
 export function FirestoreAdapter() {
   const C = collectionsFactory(db);
   return {
+    async addUserToTeam(userId: string, teamId: string) {
+      const userRef = C.users.doc(userId);
+      await userRef.update({
+        teams: FieldValue.arrayUnion(teamId),
+      });
+    },
+
+    async createTeam(team: { name: string; logo: string | null }) {
+      const { id } = await C.teams.add({
+        ...team,
+        created_at: FieldValue.serverTimestamp(),
+      });
+      return id;
+    },
+
     async createUser(userInit: DBUser) {
       const { id: userId } = await C.users.add(userInit);
 
@@ -79,7 +99,32 @@ export function FirestoreAdapter() {
       if (!ids || ids.length === 0) return [];
       return await getManyDocs(
         C.teams.where(FieldPath.documentId(), "in", ids)
+      ).then((teams) =>
+        teams.map((team) => ({
+          ...team,
+          created_at: (team.created_at as Timestamp).toDate().toISOString(),
+        }))
       );
+    },
+
+    async getTeamsWithMembers(ids: string[]) {
+      if (!ids || ids.length === 0) return [];
+      const teams = await getManyDocs(
+        C.teams.where(FieldPath.documentId(), "in", ids)
+      );
+      const teamsWithMemberCount = await Promise.all(
+        teams.map(async (team) => {
+          const membersSnapshot = await C.users
+            .where("teams", "array-contains", team.id)
+            .get();
+          return {
+            ...team,
+            members_count: membersSnapshot.size,
+            created_at: (team.created_at as Timestamp).toDate().toISOString(),
+          };
+        })
+      );
+      return teamsWithMemberCount;
     },
 
     async getUser(id: string) {

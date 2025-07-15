@@ -52,6 +52,7 @@ router = APIRouter()
 PHOTOSHOOT_INPUT_FOLDER = "photoshoot-inputs"
 PHOTOSHOOT_GENERATED_FOLDER = "photoshoot-generated"
 VTON_INPUT_FOLDER = "vton-inputs"
+AUDIO_GENERATED_FOLDER = "audio-generated"
 
 PRODUCT_RECONTEXT_INPUT_FOLDER = "product-recontext-inputs"
 PRODUCT_RECONTEXT_GENERATED_FOLDER = "product-recontext-generated"
@@ -104,6 +105,15 @@ class GenerateImageRequest(BaseModel):
     output_mime_type: MimeTypeEnum = MimeTypeEnum.png
     seed: Optional[int] = None
 
+class GenerateAudioRequest(BaseModel):
+    prompt: str
+    negative_prompt: Optional[str] = None
+    seed: int = 1
+    sample_count: int = 1
+
+class AudioResponse(BaseModel):
+    gcs_uri: str
+    signed_url: str
 
 @router.get("/")
 def home():
@@ -189,6 +199,49 @@ def generate_image_route(request: GenerateImageRequest):
     else:
         raise HTTPException(status_code=500, detail="Failed to generate image")
 
+@router.post("/audio-generation", response_model=List[AudioResponse])
+def audio_generation_route(request: GenerateAudioRequest):
+    """
+    Generate audio using the Lyria model.
+    """
+    bucket_name = os.environ.get("GCS_BUCKET_NAME")
+    if not bucket_name:
+        raise HTTPException(status_code=500, detail="GCS_BUCKET_NAME not configured")
+
+    try:
+        audio_data_list = ags.generate_audio_lyria(
+            prompt=request.prompt,
+            negative_prompt=request.negative_prompt,
+            seed=request.seed,
+            sample_count=request.sample_count,
+        )
+
+        results = []
+        for i, audio_base64 in enumerate(audio_data_list):
+            _, gcs_uri = upload_base64_to_gcs(
+                bucket_name=bucket_name,
+                base64_string=audio_base64,
+                desired_blob_name=f"{AUDIO_GENERATED_FOLDER}/{uuid.uuid4()}.wav",
+                default_folder=AUDIO_GENERATED_FOLDER,
+                mime_type="audio/wav",
+            )
+            blob_name = gcs_uri.replace(f"gs://{bucket_name}/", "")
+            signed_url = generate_signed_url(bucket_name, blob_name)
+            results.append(AudioResponse(gcs_uri=gcs_uri, signed_url=signed_url))
+        
+        return results
+
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    except (VertexAIError, SignedUrlError) as e:
+        raise HTTPException(
+            status_code=500, detail=e.details if hasattr(e, "details") else str(e)
+        )
+    except Exception as e:
+        raise HTTPException(
+            status_code=500, detail=f"An unexpected error occurred: {str(e)}"
+        )
+
 
 @router.post("/brand-kits/team/{team_id}", response_model=bk.BrandKitSuccessResponse)
 def create_brand_kit_route(
@@ -263,7 +316,7 @@ async def extract_brand_kit_from_url(request: bk.BrandKitExtractRequest):
     """
     gcp_project_id = os.environ.get("GCP_PROJECT_ID")
     gcp_location = os.environ.get("GCP_LOCATION")
-
+    
     if not gcp_project_id or not gcp_location:
         raise HTTPException(
             status_code=500,
@@ -665,7 +718,6 @@ async def generate_product_photoshoot_image(request: ProductPhotoshootGenerateRe
         raise HTTPException(
             status_code=500, detail="GCP_PROJECT_ID or GCP_LOCATION not configured."
         )
-
     output_bucket_name = get_photoshoot_bucket_name()
     photoshoot_generated_folder_path = PHOTOSHOOT_GENERATED_FOLDER
 
@@ -683,17 +735,21 @@ async def generate_product_photoshoot_image(request: ProductPhotoshootGenerateRe
                 input_image_gcs_uri=request.input_image_gcs_uri,
                 prompt=request.prompt,
                 num_images=request.number_of_images,
-                aspect_ratio=request.aspect_ratio.value
-                if request.aspect_ratio
-                else "1:1",  # Pass enum value
-                operation_mode=request.operation_mode.value
-                if request.operation_mode
-                else "background_swap",  # Pass enum value
-                output_mime_type=request.output_mime_type.value
-                if request.output_mime_type
-                else "image/png",
+                aspect_ratio=(
+                    request.aspect_ratio.value if request.aspect_ratio else "1:1"
+                ),  # Pass enum value
+                operation_mode=(
+                    request.operation_mode.value
+                    if request.operation_mode
+                    else "background_swap"
+                ),  # Pass enum value
+                output_mime_type=(
+                    request.output_mime_type.value
+                    if request.output_mime_type
+                    else "image/png"
+                ),
                 output_bucket_name=output_bucket_name,
-                output_folder=photoshoot_generated_folder_path,
+                output_folder=PHOTOSHOOT_GENERATED_FOLDER,
                 project_id=gcp_project_id,
                 location=gcp_location,
             )
@@ -769,6 +825,28 @@ async def scene_generation_route(request: sgs.SceneGenerationRequest):
             status_code=500, detail=f"An unexpected error occurred: {str(e)}"
         )
 
+    try:
+        scenes = await sgs.generate_scenes(
+            ad_description=request.ad_description,
+            number_of_scenes=request.number_of_scenes,
+            theme=request.theme,
+            gemini_model_name=request.gemini_model,
+            system_prompt=request.system_prompt,
+            aspect_ratio=request.aspect_ratio,
+            generate_image=request.generate_image,
+            project_id=gcp_project_id,
+            location=gcp_location,
+        )
+        return scenes
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    except Exception as e:
+        print(
+            f"Unexpected error in /scene-generation: {type(e).__name__} - {str(e)}"
+        )
+        raise HTTPException(
+            status_code=500, detail=f"An unexpected error occurred: {str(e)}"
+        )
 
 # --- Ad Generation Models ---
 
@@ -1044,7 +1122,6 @@ def get_all_saved_recontext_results_route(
             status_code=500,
             detail=f"Failed to retrieve product recontextualization results: {str(e)}",
         )
-
 
 @router.post("/product-recontext", response_model=ProductRecontextResponse)
 async def product_recontext_route(request: ProductRecontextRequest):

@@ -23,6 +23,7 @@ import { BrandKit, brandKitSchema } from "@/types/brand-kit";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
+import { toast } from "sonner";
 import { z } from "zod";
 
 const aiFormSchema = z.object({
@@ -75,9 +76,22 @@ export default function BrandKitForm({ initialData }: BrandKitFormProps) {
       },
     });
 
+  const { mutate: extractFromUrl, isPending: isExtracting } =
+    trpc.brandKit.extractFromUrl.useMutation({
+      onError() {
+        toast.error("Oops! Something went wrong.");
+      },
+      onSuccess(data) {
+        if (data) {
+          form.setValue("colors", data.colors);
+          form.setValue("font_family", data.font_family);
+        }
+        aiForm.reset();
+      },
+    });
+
   function onAiSubmit(data: AiFormSchema) {
-    console.log(data);
-    aiForm.reset();
+    extractFromUrl({ url: data.url });
   }
 
   function onSubmit(data: BrandKitFormSchema) {
@@ -123,10 +137,10 @@ export default function BrandKitForm({ initialData }: BrandKitFormProps) {
               />
               <Button
                 className="bg-purple-400 hover:bg-purple-400/90"
-                disabled={!aiForm.formState.isValid}
+                disabled={!aiForm.formState.isValid || isExtracting}
                 type="submit"
               >
-                Extract
+                {isExtracting ? "Extracting..." : "Extract"}
               </Button>
             </form>
           </CardContent>

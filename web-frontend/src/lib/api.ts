@@ -1,88 +1,91 @@
 import { InteractRequest } from "@/types/api";
 import { BrandKit } from "@/types/brand-kit";
 import { GenerateImageDto, GenerateImageResponse } from "@/types/image-gen";
+import {
+  GenerateProductContextualizationImageRequest,
+  GenerateProductContextualizationImageResponse,
+  GetProductContextualizationsResponse,
+  SaveProductContextualizationRequest,
+  SavedProductContextualization,
+} from "@/types/product-contextualization";
+import {
+  GenerateProductPhotoshootImageRequest,
+  GenerateProductPhotoshootImageResponse,
+  GetSavedProductPhotoshootResultsResponse,
+  SaveProductPhotoshootResultRequest,
+  SaveProductPhotoshootResultResponse,
+  SuggestProductPhotoshootPromptRequest,
+  SuggestProductPhotoshootPromptResponse,
+} from "@/types/product-photoshoot";
+import {
+  GenerateProductVideoRequest,
+  GenerateProductVideoResponse,
+} from "@/types/product-video";
 import { VtonDto, VtonResponse } from "@/types/vton";
 
 class BaseApiService {
   protected getApiUrl() {
     const baseUrl = process.env.API_URL;
     if (!baseUrl) {
-      const message = "API_URL is not defined in the environment variables";
-      console.error(message);
-      throw new Error(message);
+      throw new Error("API_URL is not defined in the environment variables");
     }
     return baseUrl;
   }
 
-  protected async get<U>(endpoint: string): Promise<U | null> {
-    try {
-      const response = await fetch(`${this.getApiUrl()}/${endpoint}`);
-      if (!response.ok) {
-        console.error(`GET /${endpoint} failed with status ${response.status}`);
-        return null;
-      }
-      return response.json();
-    } catch (error) {
-      console.error(`GET /${endpoint} failed with error: ${error}`);
-      return null;
+  protected async get<U>(endpoint: string): Promise<U> {
+    const response = await fetch(`${this.getApiUrl()}/${endpoint}`);
+    if (!response.ok) {
+      console.error(await response.text());
+      throw new Error(
+        `[ApiService] GET /${endpoint} failed with status: ${response.status}`
+      );
     }
+    return response.json();
   }
 
-  protected async post<T, U>(endpoint: string, data: T): Promise<U | null> {
-    try {
-      const response = await fetch(`${this.getApiUrl()}/${endpoint}`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(data),
-      });
-      if (!response.ok) {
-        console.error(`POST ${endpoint} failed with status ${response.status}`);
-        return null;
-      }
-      return response.json();
-    } catch (error) {
-      console.error(`POST ${endpoint} failed with error: ${error}`);
-      return null;
+  protected async post<T, U>(endpoint: string, data: T): Promise<U> {
+    const response = await fetch(`${this.getApiUrl()}/${endpoint}`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(data),
+    });
+    if (!response.ok) {
+      console.error(await response.text());
+      throw new Error(
+        `[ApiService] POST /${endpoint} failed with status: ${response.status}`
+      );
     }
+    return response.json();
   }
 
-  protected async put<T, U>(endpoint: string, data: T): Promise<U | null> {
-    try {
-      const response = await fetch(`${this.getApiUrl()}/${endpoint}`, {
-        method: "PUT",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(data),
-      });
-      if (!response.ok) {
-        console.error(`PUT ${endpoint} failed with status ${response.status}`);
-        return null;
-      }
-      return response.json();
-    } catch (error) {
-      console.error(`PUT ${endpoint} failed with error: ${error}`);
-      return null;
+  protected async put<T, U>(endpoint: string, data: T): Promise<U> {
+    const response = await fetch(`${this.getApiUrl()}/${endpoint}`, {
+      method: "PUT",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(data),
+    });
+    if (!response.ok) {
+      console.error(await response.text());
+      throw new Error(
+        `[ApiService] PUT /${endpoint} failed with status: ${response.status}`
+      );
     }
+    return response.json();
   }
 
-  protected async delete(endpoint: string): Promise<boolean> {
-    try {
-      const response = await fetch(`${this.getApiUrl()}/${endpoint}`, {
-        method: "DELETE",
-      });
-      if (!response.ok) {
-        console.error(
-          `DELETE ${endpoint} failed with status ${response.status}`
-        );
-        return false;
-      }
-      return true;
-    } catch (error) {
-      console.error(`DELETE ${endpoint} failed with error: ${error}`);
-      return false;
+  protected async delete(endpoint: string): Promise<void> {
+    const response = await fetch(`${this.getApiUrl()}/${endpoint}`, {
+      method: "DELETE",
+    });
+    if (!response.ok) {
+      console.error(await response.text());
+      throw new Error(
+        `[ApiService] DELETE /${endpoint} failed with status: ${response.status}`
+      );
     }
   }
 }
@@ -103,16 +106,27 @@ class BrandKitService extends BaseApiService {
   }
 
   async list(): Promise<BrandKit[]> {
-    const result = await this.get<BrandKit[]>("brand-kits");
-    return result ?? [];
+    try {
+      const result = await this.get<BrandKit[]>("brand-kits");
+      return result ?? [];
+    } catch (error) {
+      console.error(error);
+      return [];
+    }
   }
 
   async update(id: string, data: BrandKit): Promise<BrandKit | null> {
     return this.put<BrandKit, BrandKit>(`brand-kits/${id}`, data);
   }
 
-  async deleteById(id: string): Promise<boolean> {
+  async deleteById(id: string) {
     return this.delete(`brand-kits/${id}`);
+  }
+
+  async extractFromUrl(url: string): Promise<BrandKit | null> {
+    return this.post<{ url: string }, BrandKit>("brand-kits/extract-from-url", {
+      url,
+    });
   }
 }
 
@@ -131,6 +145,76 @@ class ImageService extends BaseApiService {
   }
 }
 
+class ProductContextualizationService extends BaseApiService {
+  async generateImage(
+    data: GenerateProductContextualizationImageRequest
+  ): Promise<GenerateProductContextualizationImageResponse | null> {
+    return this.post<
+      GenerateProductContextualizationImageRequest,
+      GenerateProductContextualizationImageResponse
+    >("product-recontext", data);
+  }
+
+  async saveResult(
+    data: SaveProductContextualizationRequest
+  ): Promise<SavedProductContextualization | null> {
+    return this.post<
+      SaveProductContextualizationRequest,
+      SavedProductContextualization
+    >("product-recontext/save", data);
+  }
+
+  async list(): Promise<GetProductContextualizationsResponse | null> {
+    return this.get<GetProductContextualizationsResponse>("product-recontext");
+  }
+}
+
+class ProductPhotoshootService extends BaseApiService {
+  async generateImage(
+    data: GenerateProductPhotoshootImageRequest
+  ): Promise<GenerateProductPhotoshootImageResponse | null> {
+    return this.post<
+      GenerateProductPhotoshootImageRequest,
+      GenerateProductPhotoshootImageResponse
+    >("product-photoshoot/generate-image", data);
+  }
+
+  async suggestPrompt(
+    data: SuggestProductPhotoshootPromptRequest
+  ): Promise<SuggestProductPhotoshootPromptResponse | null> {
+    return this.post<
+      SuggestProductPhotoshootPromptRequest,
+      SuggestProductPhotoshootPromptResponse
+    >("product-photoshoot/suggest-prompt", data);
+  }
+
+  async save(
+    data: SaveProductPhotoshootResultRequest
+  ): Promise<SaveProductPhotoshootResultResponse | null> {
+    return this.post<
+      SaveProductPhotoshootResultRequest,
+      SaveProductPhotoshootResultResponse
+    >("product-photoshoot/save", data);
+  }
+
+  async list(): Promise<GetSavedProductPhotoshootResultsResponse | null> {
+    return this.get<GetSavedProductPhotoshootResultsResponse>(
+      "product-photoshoot"
+    );
+  }
+}
+
+class ProductVideoService extends BaseApiService {
+  async generateVideo(
+    data: GenerateProductVideoRequest
+  ): Promise<GenerateProductVideoResponse | null> {
+    return this.post<GenerateProductVideoRequest, GenerateProductVideoResponse>(
+      "product-video/generate",
+      data
+    );
+  }
+}
+
 class VtonService extends BaseApiService {
   async generate(data: VtonDto): Promise<VtonResponse | null> {
     return this.post<VtonDto, VtonResponse>("virtual-try-on", data);
@@ -141,13 +225,19 @@ class ApiService {
   public agent: AgentService;
   public brandKits: BrandKitService;
   public images: ImageService;
+  public productPhotoshoot: ProductPhotoshootService;
+  public productContextualization: ProductContextualizationService;
+  public productVideo: ProductVideoService;
   public vton: VtonService;
 
   constructor() {
     this.agent = new AgentService();
     this.brandKits = new BrandKitService();
     this.images = new ImageService();
+    this.productPhotoshoot = new ProductPhotoshootService();
+    this.productContextualization = new ProductContextualizationService();
     this.vton = new VtonService();
+    this.productVideo = new ProductVideoService();
   }
 }
 

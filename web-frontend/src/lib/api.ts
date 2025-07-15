@@ -7,85 +7,111 @@ class BaseApiService {
   protected getApiUrl() {
     const baseUrl = process.env.API_URL;
     if (!baseUrl) {
-      throw new Error("API_URL is not defined in the environment variables");
+      const message = "API_URL is not defined in the environment variables";
+      console.error(message);
+      throw new Error(message);
     }
     return baseUrl;
   }
 
-  protected async get<U>(endpoint: string): Promise<U> {
-    const response = await fetch(`${this.getApiUrl()}/${endpoint}`);
-    if (!response.ok) {
-      console.error(await response.text());
-      throw new Error(`HTTP error! status: ${response.status}`);
+  protected async get<U>(endpoint: string): Promise<U | null> {
+    try {
+      const response = await fetch(`${this.getApiUrl()}/${endpoint}`);
+      if (!response.ok) {
+        console.error(`GET /${endpoint} failed with status ${response.status}`);
+        return null;
+      }
+      return response.json();
+    } catch (error) {
+      console.error(`GET /${endpoint} failed with error: ${error}`);
+      return null;
     }
-    return response.json();
   }
 
-  protected async post<T, U>(endpoint: string, data: T): Promise<U> {
-    const response = await fetch(`${this.getApiUrl()}/${endpoint}`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(data),
-    });
-    if (!response.ok) {
-      console.error(await response.text());
-      throw new Error(`HTTP error! status: ${response.status}`);
+  protected async post<T, U>(endpoint: string, data: T): Promise<U | null> {
+    try {
+      const response = await fetch(`${this.getApiUrl()}/${endpoint}`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(data),
+      });
+      if (!response.ok) {
+        console.error(`POST ${endpoint} failed with status ${response.status}`);
+        return null;
+      }
+      return response.json();
+    } catch (error) {
+      console.error(`POST ${endpoint} failed with error: ${error}`);
+      return null;
     }
-    return response.json();
   }
 
-  protected async put<T, U>(endpoint: string, data: T): Promise<U> {
-    const response = await fetch(`${this.getApiUrl()}/${endpoint}`, {
-      method: "PUT",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(data),
-    });
-    if (!response.ok) {
-      console.error(await response.text());
-      throw new Error(`HTTP error! status: ${response.status}`);
+  protected async put<T, U>(endpoint: string, data: T): Promise<U | null> {
+    try {
+      const response = await fetch(`${this.getApiUrl()}/${endpoint}`, {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(data),
+      });
+      if (!response.ok) {
+        console.error(`PUT ${endpoint} failed with status ${response.status}`);
+        return null;
+      }
+      return response.json();
+    } catch (error) {
+      console.error(`PUT ${endpoint} failed with error: ${error}`);
+      return null;
     }
-    return response.json();
   }
 
-  protected async delete(endpoint: string): Promise<void> {
-    const response = await fetch(`${this.getApiUrl()}/${endpoint}`, {
-      method: "DELETE",
-    });
-    if (!response.ok) {
-      console.error(await response.text());
-      throw new Error(`HTTP error! status: ${response.status}`);
+  protected async delete(endpoint: string): Promise<boolean> {
+    try {
+      const response = await fetch(`${this.getApiUrl()}/${endpoint}`, {
+        method: "DELETE",
+      });
+      if (!response.ok) {
+        console.error(
+          `DELETE ${endpoint} failed with status ${response.status}`
+        );
+        return false;
+      }
+      return true;
+    } catch (error) {
+      console.error(`DELETE ${endpoint} failed with error: ${error}`);
+      return false;
     }
   }
 }
 
 class AgentService extends BaseApiService {
-  interact(data: InteractRequest) {
+  async interact(data: InteractRequest) {
     return this.post("interact", data);
   }
 }
 
 class BrandKitService extends BaseApiService {
-  create(data: Omit<BrandKit, "id">): Promise<BrandKit> {
+  async create(data: Omit<BrandKit, "id">): Promise<BrandKit | null> {
     return this.post<Omit<BrandKit, "id">, BrandKit>("brand-kits", data);
   }
 
-  getById(id: string): Promise<BrandKit> {
+  async getById(id: string): Promise<BrandKit | null> {
     return this.get<BrandKit>(`brand-kits/${id}`);
   }
 
-  list(): Promise<BrandKit[]> {
-    return this.get<BrandKit[]>("brand-kits");
+  async list(): Promise<BrandKit[]> {
+    const result = await this.get<BrandKit[]>("brand-kits");
+    return result ?? [];
   }
 
-  update(id: string, data: BrandKit): Promise<BrandKit> {
+  async update(id: string, data: BrandKit): Promise<BrandKit | null> {
     return this.put<BrandKit, BrandKit>(`brand-kits/${id}`, data);
   }
 
-  deleteById(id: string): Promise<void> {
+  async deleteById(id: string): Promise<boolean> {
     return this.delete(`brand-kits/${id}`);
   }
 }
@@ -95,7 +121,9 @@ class ImageService extends BaseApiService {
     return `${this.getApiUrl()}/images/${filename}`;
   }
 
-  generate(data: GenerateImageDto) {
+  async generate(
+    data: GenerateImageDto
+  ): Promise<GenerateImageResponse | null> {
     return this.post<GenerateImageDto, GenerateImageResponse>(
       "generate-image",
       data
@@ -104,7 +132,7 @@ class ImageService extends BaseApiService {
 }
 
 class VtonService extends BaseApiService {
-  generate(data: VtonDto) {
+  async generate(data: VtonDto): Promise<VtonResponse | null> {
     return this.post<VtonDto, VtonResponse>("virtual-try-on", data);
   }
 }

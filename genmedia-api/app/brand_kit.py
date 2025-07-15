@@ -56,7 +56,7 @@ class BrandKitExtractRequest(BaseModel):
         ..., description="The website URL to analyze for brand insights."
     )
     gemini_model: str = Field(
-        "gemini-1.5-flash", description="Gemini model to use for brand extraction."
+        "gemini-2.5-flash", description="Gemini model to use for brand extraction."
     )
     gemini_prompt: str = Field(
         default=DEFAULT_BRAND_EXTRACT_PROMPT,
@@ -204,16 +204,42 @@ async def extract_brand_info_from_url(
         # The user message will contain the URL for the tool to process
         user_message = f"Please analyze the website at {url}"
 
-        contents = [Part.from_text(system_prompt), Part.from_text(user_message)]
+        contents = [
+            Part.from_text(text=system_prompt),
+            Part.from_text(text=user_message),
+        ]
 
         response = client.models.generate_content(
             model=gemini_model_name, contents=contents, config=config
         )
 
         if response.candidates and response.candidates[0].content.parts:
-            response_text = response.candidates[0].content.parts[0].text.strip()
-            extracted_data = json.loads(response_text)
-            return ExtractedBrandInfo(**extracted_data)
+            # Combine text from all parts of the response to handle multi-part outputs
+            full_response_text = "".join(
+                part.text for part in response.candidates[0].content.parts
+            )
+            response_text = full_response_text.strip()
+
+            if not response_text:
+                raise ValueError("Gemini returned an empty response.")
+            try:
+                # Find the start and end of the JSON object, stripping markdown
+                if "```json" in response_text:
+                    response_text = response_text.split("```json")[1].split("```")[0]
+
+                json_start = response_text.find("{")
+                json_end = response_text.rfind("}") + 1
+
+                if json_start != -1 and json_end != 0:
+                    json_str = response_text[json_start:json_end]
+                    extracted_data = json.loads(json_str)
+                    return ExtractedBrandInfo(**extracted_data)
+                else:
+                    raise ValueError("No JSON object found in the response.")
+            except json.JSONDecodeError:
+                raise ValueError(
+                    f"Gemini returned a non-JSON response: {response_text}"
+                )
         else:
             raise ValueError("Gemini did not return a valid response.")
 

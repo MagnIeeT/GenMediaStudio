@@ -3,11 +3,12 @@ from .prompts import DEFAULT_AD_PROMPT_WITH_URL
 from google import genai
 from google.genai.types import Tool, GenerateContentConfig
 from google.genai import types
+from typing import Optional
 
 
 def generate_ad_prompt_with_brand_guidelines(
     user_prompt: str,
-    brand_kit: bk.BrandKit,
+    brand_kit: Optional[bk.BrandKit],
     gemini_model_name: str = "gemini-1.5-flash",
     project_id: str = "",
     location: str = "",
@@ -18,16 +19,20 @@ def generate_ad_prompt_with_brand_guidelines(
     Starts a new text-to-video generation job.
     """
 
-    # The URL to analyze comes directly from the brand kit
-    analysis_url = brand_kit.web_source
+    if brand_kit:
+        # The URL to analyze comes directly from the brand kit
+        analysis_url = brand_kit.web_source
 
-    # Create brand guidelines string focusing only on colors
-    brand_guidelines = f"""
-Brand Color Theme for {brand_kit.name}:
-- Primary Color: {brand_kit.colors.primary_color}
-- Secondary Color: {brand_kit.colors.secondary_color}
-- Accent Color: {brand_kit.colors.accent_color}
-"""
+        # Create brand guidelines string focusing only on colors
+        brand_guidelines = f"""
+    Brand Color Theme for {brand_kit.name}:
+    - Primary Color: {brand_kit.colors.primary_color}
+    - Secondary Color: {brand_kit.colors.secondary_color}
+    - Accent Color: {brand_kit.colors.accent_color}
+    """
+    else:
+        analysis_url = None
+        brand_guidelines = "No brand guidelines provided."
 
     # Create system prompt based on available information
     if analysis_url:

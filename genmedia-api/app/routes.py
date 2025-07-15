@@ -1,5 +1,4 @@
 from fastapi import APIRouter, HTTPException
-
 import os
 from typing import Optional, List
 from pydantic import BaseModel, Field, model_validator
@@ -38,6 +37,7 @@ import google.auth
 import google.auth.transport.requests
 import json
 from . import ad_generation_service
+from . import scene_generation_service as sgs
 from . import vton_service as vton_s
 from . import product_recontext_service as recontext_s
 
@@ -52,30 +52,9 @@ router = APIRouter()
 PHOTOSHOOT_INPUT_FOLDER = "photoshoot-inputs"
 PHOTOSHOOT_GENERATED_FOLDER = "photoshoot-generated"
 VTON_INPUT_FOLDER = "vton-inputs"
-VTON_GENERATED_FOLDER = "vton-generated-images"
+
 PRODUCT_RECONTEXT_INPUT_FOLDER = "product-recontext-inputs"
 PRODUCT_RECONTEXT_GENERATED_FOLDER = "product-recontext-generated"
-
-# --- Pydantic Enums (Shared or specific as needed) ---
-# These are already in photoshoot_models.py, but if routes.py needs them directly
-# for other request models or shared validation, they can be here or imported from a common app.enums.
-
-# Example: from .photoshoot_models import AspectRatioEnum as PSApectRatioEnum # Alias if names conflict
-
-
-# --- Helper Functions ---
-def get_photoshoot_bucket_name():
-    bucket_name = os.environ.get("PHOTOSHOOT_GCS_BUCKET_NAME")
-    if not bucket_name:
-        bucket_name = os.environ.get("GCS_BUCKET_NAME")
-    if not bucket_name:
-        raise HTTPException(
-            status_code=500,
-            detail="PHOTOSHOOT_GCS_BUCKET_NAME or GCS_BUCKET_NAME not configured.",
-        )
-    return bucket_name
-
-
 # --- Model Imports ---
 
 # For downloading image from GCS to pass bytes to Gemini
@@ -586,7 +565,7 @@ async def suggest_product_photoshoot_prompt(request: ProductPhotoshootPromptRequ
             detail="GCP_PROJECT_ID or GCP_LOCATION not configured for Gemini.",
         )
 
-    bucket_name = get_photoshoot_bucket_name()
+    bucket_name = os.environ.get("GCS_BUCKET_NAME")
     input_image_gcs_uri = None
     processed_image_blob_name = None  # To store the path within the bucket
 
@@ -611,10 +590,13 @@ async def suggest_product_photoshoot_prompt(request: ProductPhotoshootPromptRequ
                 new_filename_stem="product_input",
             )
 
-        if not input_image_gcs_uri or not processed_image_blob_name:
+        if not input_image_gcs_uri:
             raise HTTPException(
                 status_code=400, detail="Could not obtain GCS URI for the input image."
             )
+
+        # Derive the blob name from the GCS URI for downloading
+        processed_image_blob_name = input_image_gcs_uri.replace(f"gs://{bucket_name}/", "")
 
         # Download image bytes from GCS for Gemini
         storage_client = storage.Client()
@@ -751,17 +733,53 @@ async def generate_product_photoshoot_image(request: ProductPhotoshootGenerateRe
         )
 
 
-# --- Ad Generation Models ---
+@router.post("/scene-generation", response_model=sgs.SceneGenerationResponse)
+async def scene_generation_route(request: sgs.SceneGenerationRequest):
+    """
+    Generate a series of scenes for a video ad.
+    """
+    gcp_project_id = os.environ.get("GCP_PROJECT_ID")
+    gcp_location = os.environ.get("GCP_LOCATION")
+    if not gcp_project_id or not gcp_location:
+        raise HTTPException(
+            status_code=500,
+            detail="GCP_PROJECT_ID or GCP_LOCATION not configured for Gemini.",
+        )
 
+    try:
+        scenes = await sgs.generate_scenes(
+            ad_description=request.ad_description,
+            number_of_scenes=request.number_of_scenes,
+            theme=request.theme,
+            gemini_model_name=request.gemini_model,
+            system_prompt=request.system_prompt,
+            aspect_ratio=request.aspect_ratio,
+            generate_image=request.generate_image,
+            project_id=gcp_project_id,
+            location=gcp_location,
+        )
+        return scenes
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    except Exception as e:
+        print(
+            f"Unexpected error in /scene-generation: {type(e).__name__} - {str(e)}"
+        )
+        raise HTTPException(
+            status_code=500, detail=f"An unexpected error occurred: {str(e)}"
+        )
+
+
+# --- Ad Generation Models ---
 
 class AdGenerationPromptRequest(BaseModel):
     prompt: str = Field(..., description="User's initial prompt for the ad.")
-    brand_kit_id: str = Field(
-        ...,
+    brand_kit_id: Optional[str] = Field(
+        None,
         description="ID of the brand kit to use for guidelines and website analysis.",
     )
     gemini_model: str = Field(
-        "gemini-1.5-flash", description="Gemini model to use for prompt generation."
+        "gemini-2.5-flash", description="Gemini model to use for prompt generation."
     )
     gemini_prompt_with_url: str = Field(
         default=DEFAULT_AD_PROMPT_WITH_URL,
@@ -774,7 +792,7 @@ class AdGenerationPromptRequest(BaseModel):
 
 
 class AdGenerationPromptResponse(BaseModel):
-    brand_kit_id: str = Field(..., description="ID of the brand kit used.")
+    brand_kit_id: Optional[str] = Field(None, description="ID of the brand kit used.")
     url_analyzed: Optional[str] = Field(
         None,
         description="Website URL from the brand kit that was analyzed (if available).",
@@ -783,7 +801,7 @@ class AdGenerationPromptResponse(BaseModel):
     enhanced_prompt: str = Field(
         ..., description="Enhanced prompt following brand guidelines."
     )
-    brand_kit_name: str = Field(..., description="Name of the brand kit used.")
+    brand_kit_name: Optional[str] = Field(None, description="Name of the brand kit used.")
 
 
 @router.post("/ad-generation/suggest-prompt", response_model=AdGenerationPromptResponse)
@@ -791,14 +809,14 @@ async def suggest_ad_prompt(request: AdGenerationPromptRequest):
     """
     Generate an enhanced ad prompt using brand kit guidelines and website analysis with Gemini AI.
     """
-
-    # Get the brand kit
-    brand_kit = bk.get_brand_kit(request.brand_kit_id)
-    if not brand_kit:
-        raise HTTPException(
-            status_code=404,
-            detail=f"Brand kit with ID '{request.brand_kit_id}' not found",
-        )
+    brand_kit = None
+    if request.brand_kit_id:
+        brand_kit = bk.get_brand_kit(request.brand_kit_id)
+        if not brand_kit:
+            raise HTTPException(
+                status_code=404,
+                detail=f"Brand kit with ID '{request.brand_kit_id}' not found",
+            )
 
     gcp_project_id = os.environ.get("GCP_PROJECT_ID")
     gcp_location = os.environ.get("GCP_LOCATION")
@@ -808,11 +826,9 @@ async def suggest_ad_prompt(request: AdGenerationPromptRequest):
             status_code=500,
             detail="GCP_PROJECT_ID or GCP_LOCATION not configured for Gemini.",
         )
-
     try:
-        # Create the enhanced prompt using Gemini
         enhanced_prompt = (
-            await ad_generation_service.generate_ad_prompt_with_brand_guidelines(
+            ad_generation_service.generate_ad_prompt_with_brand_guidelines(
                 user_prompt=request.prompt,
                 brand_kit=brand_kit,
                 gemini_model_name=request.gemini_model,
@@ -825,10 +841,10 @@ async def suggest_ad_prompt(request: AdGenerationPromptRequest):
 
         return AdGenerationPromptResponse(
             brand_kit_id=request.brand_kit_id,
-            url_analyzed=brand_kit.web_source,
+            url_analyzed=brand_kit.web_source if brand_kit else None,
             original_prompt=request.prompt,
             enhanced_prompt=enhanced_prompt,
-            brand_kit_name=brand_kit.name,
+            brand_kit_name=brand_kit.name if brand_kit else None,
         )
 
     except ValueError as e:
@@ -924,7 +940,7 @@ class ProductImageInput(BaseModel):
 class ProductRecontextRequest(BaseModel):
     """Request model for Product Recontextualization."""
 
-    prompt: str = Field(
+    prompt: str  = Field(
         ..., description="Text description of the scene to generate with the product."
     )
     product_images: List[ProductImageInput] = Field(
@@ -961,7 +977,7 @@ class ProductRecontextRequest(BaseModel):
         pattern="^(dont_allow|allow_adult|allow_all)$",
     )
     add_watermark: Optional[bool] = Field(
-        True, description="Whether to add an invisible watermark."
+        False, description="Whether to add an invisible watermark."
     )
     gemini_model: str = Field(
         "gemini-2.0-flash-exp",
@@ -1044,9 +1060,7 @@ async def product_recontext_route(request: ProductRecontextRequest):
         )
 
     # Determine the output bucket and folder
-    output_bucket_name = get_photoshoot_bucket_name()
-    output_folder_path = PRODUCT_RECONTEXT_GENERATED_FOLDER
-    input_folder_path = PRODUCT_RECONTEXT_INPUT_FOLDER
+    output_bucket_name = os.environ.get("GCS_BUCKET_NAME")
 
     input_images_response: List[ImageResponse] = []
     product_image_details: List[dict] = []
@@ -1062,7 +1076,7 @@ async def product_recontext_route(request: ProductRecontextRequest):
                     bucket_name=output_bucket_name,
                     base64_string=product_image_input.base64,
                     mime_type=mime_type,
-                    desired_blob_name=f"{input_folder_path}/recontext_input_{uuid.uuid4()}_{i}.{mime_type.split('/')[-1]}",
+                    default_folder=PRODUCT_RECONTEXT_INPUT_FOLDER
                 )
                 gcs_uri = uploaded_gcs_uri
                 input_blob_name = gcs_uri.replace(f"gs://{output_bucket_name}/", "")
@@ -1082,7 +1096,7 @@ async def product_recontext_route(request: ProductRecontextRequest):
                     source_bucket_name=source_bucket,
                     source_blob_name=source_blob,
                     dest_bucket_name=output_bucket_name,
-                    dest_folder=input_folder_path,
+                    dest_folder=PRODUCT_RECONTEXT_INPUT_FOLDER,
                     new_filename_stem=f"recontext_input_{i}",
                 )
                 # Update gcs_uri to the new path for the rest of the process
@@ -1104,8 +1118,6 @@ async def product_recontext_route(request: ProductRecontextRequest):
             raise HTTPException(
                 status_code=400, detail="No valid product images provided."
             )
-
-        vertexai.init(project=gcp_project_id, location=gcp_location)
 
         endpoint_path = f"projects/{gcp_project_id}/locations/{gcp_location}/publishers/google/models/imagen-product-recontext-preview-06-30"
 
@@ -1186,7 +1198,7 @@ async def product_recontext_route(request: ProductRecontextRequest):
                         bucket_name=output_bucket_name,
                         base64_string=generated_base64,
                         mime_type=generated_mime_type,
-                        desired_blob_name=f"{output_folder_path}/recontext_output_{uuid.uuid4()}_{i}.{generated_mime_type.split('/')[-1]}",
+                        default_folder=PRODUCT_RECONTEXT_GENERATED_FOLDER,
                     )
                 elif "storageUri" in prediction:
                     generated_gcs_uri = prediction["storageUri"]

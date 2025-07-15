@@ -1,6 +1,15 @@
 import { InteractRequest } from "@/types/api";
 import { BrandKit } from "@/types/brand-kit";
 import { GenerateImageDto, GenerateImageResponse } from "@/types/image-gen";
+import {
+  GenerateProductPhotoshootImageRequest,
+  GenerateProductPhotoshootImageResponse,
+  GetSavedProductPhotoshootResultsResponse,
+  SaveProductPhotoshootResultRequest,
+  SaveProductPhotoshootResultResponse,
+  SuggestProductPhotoshootPromptRequest,
+  SuggestProductPhotoshootPromptResponse,
+} from "@/types/product-photoshoot";
 import { VtonDto, VtonResponse } from "@/types/vton";
 
 class BaseApiService {
@@ -125,6 +134,41 @@ class ImageService extends BaseApiService {
   }
 }
 
+class ProductPhotoshootService extends BaseApiService {
+  async generateImage(
+    data: GenerateProductPhotoshootImageRequest
+  ): Promise<GenerateProductPhotoshootImageResponse | null> {
+    return this.post<
+      GenerateProductPhotoshootImageRequest,
+      GenerateProductPhotoshootImageResponse
+    >("product-photoshoot/generate-image", data);
+  }
+
+  async suggestPrompt(
+    data: SuggestProductPhotoshootPromptRequest
+  ): Promise<SuggestProductPhotoshootPromptResponse | null> {
+    return this.post<
+      SuggestProductPhotoshootPromptRequest,
+      SuggestProductPhotoshootPromptResponse
+    >("product-photoshoot/suggest-prompt", data);
+  }
+
+  async save(
+    data: SaveProductPhotoshootResultRequest
+  ): Promise<SaveProductPhotoshootResultResponse | null> {
+    return this.post<
+      SaveProductPhotoshootResultRequest,
+      SaveProductPhotoshootResultResponse
+    >("product-photoshoot/save", data);
+  }
+
+  async list(): Promise<GetSavedProductPhotoshootResultsResponse | null> {
+    return this.get<GetSavedProductPhotoshootResultsResponse>(
+      "product-photoshoot"
+    );
+  }
+}
+
 class VtonService extends BaseApiService {
   async generate(data: VtonDto): Promise<VtonResponse | null> {
     return this.post<VtonDto, VtonResponse>("virtual-try-on", data);
@@ -135,12 +179,14 @@ class ApiService {
   public agent: AgentService;
   public brandKits: BrandKitService;
   public images: ImageService;
+  public productPhotoshoot: ProductPhotoshootService;
   public vton: VtonService;
 
   constructor() {
     this.agent = new AgentService();
     this.brandKits = new BrandKitService();
     this.images = new ImageService();
+    this.productPhotoshoot = new ProductPhotoshootService();
     this.vton = new VtonService();
   }
 }

@@ -206,68 +206,69 @@ def generate_image_route(request: GenerateImageRequest):
         raise HTTPException(status_code=500, detail="Failed to generate image")
 
 
-@router.post("/brand-kits", response_model=bk.BrandKit)
+@router.post("/brand-kits/team/{team_id}", response_model=bk.BrandKitSuccessResponse)
 def create_brand_kit_route(
+    team_id: str,
     brand_kit: bk.BrandKitCreate,
-    brand_kits_collection: firestore.CollectionReference = Depends(
-        db.get_brand_kits_collection
-    ),
+    db_client: firestore.Client = Depends(db.get_db),
 ):
     try:
-        return bk.create_brand_kit(brand_kit, brand_kits_collection)
+        created_kit = bk.create_brand_kit(team_id, brand_kit, db_client)
+        return bk.BrandKitSuccessResponse(
+            success=True, payload=bk.BrandKitSuccessPayload(id=created_kit.id)
+        )
     except ValueError as e:
         raise HTTPException(status_code=409, detail=str(e))
 
 
-@router.get("/brand-kits/{brand_kit_id}", response_model=bk.BrandKit)
+@router.get("/brand-kits/{brand_kit_id}/team/{team_id}", response_model=bk.BrandKit)
 def get_brand_kit_route(
+    team_id: str,
     brand_kit_id: str,
-    brand_kits_collection: firestore.CollectionReference = Depends(
-        db.get_brand_kits_collection
-    ),
+    db_client: firestore.Client = Depends(db.get_db),
 ):
-    brand_kit = bk.get_brand_kit(brand_kit_id, brand_kits_collection)
+    brand_kit = bk.get_brand_kit(team_id, brand_kit_id, db_client)
     if not brand_kit:
         raise HTTPException(status_code=404, detail="Brand kit not found")
     return brand_kit
 
 
-@router.get("/brand-kits", response_model=list[bk.BrandKit])
+@router.get("/brand-kits/team/{team_id}", response_model=list[bk.BrandKit])
 def get_all_brand_kits_route(
-    brand_kits_collection: firestore.CollectionReference = Depends(
-        db.get_brand_kits_collection
-    ),
+    team_id: str, db_client: firestore.Client = Depends(db.get_db)
 ):
-    return bk.get_all_brand_kits(brand_kits_collection)
+    return bk.get_all_brand_kits(team_id, db_client)
 
 
-@router.put("/brand-kits/{brand_kit_id}", response_model=bk.BrandKit)
+@router.put(
+    "/brand-kits/{brand_kit_id}/team/{team_id}",
+    response_model=bk.BrandKitSuccessResponse,
+)
 def update_brand_kit_route(
+    team_id: str,
     brand_kit_id: str,
     brand_kit_update: bk.BrandKitCreate,
     db_client: firestore.Client = Depends(db.get_db),
-    brand_kits_collection: firestore.CollectionReference = Depends(
-        db.get_brand_kits_collection
-    ),
 ):
     # The id is now sourced from the url and the body is a create model
     full_brand_kit = bk.BrandKit(id=brand_kit_id, **brand_kit_update.model_dump())
     updated_kit = bk.update_brand_kit(
-        brand_kit_id, full_brand_kit, db_client, brand_kits_collection
+        team_id, brand_kit_id, full_brand_kit, db_client
     )
     if not updated_kit:
         raise HTTPException(status_code=404, detail="Brand kit not found")
-    return updated_kit
+    return bk.BrandKitSuccessResponse(
+        success=True, payload=bk.BrandKitSuccessPayload(id=updated_kit.id)
+    )
 
 
-@router.delete("/brand-kits/{brand_kit_id}")
+@router.delete("/brand-kits/{brand_kit_id}/team/{team_id}")
 def delete_brand_kit_route(
+    team_id: str,
     brand_kit_id: str,
-    brand_kits_collection: firestore.CollectionReference = Depends(
-        db.get_brand_kits_collection
-    ),
+    db_client: firestore.Client = Depends(db.get_db),
 ):
-    if not bk.delete_brand_kit(brand_kit_id, brand_kits_collection):
+    if not bk.delete_brand_kit(team_id, brand_kit_id, db_client):
         raise HTTPException(status_code=404, detail="Brand kit not found")
     return {"message": "Brand kit deleted successfully"}
 

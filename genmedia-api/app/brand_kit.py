@@ -18,12 +18,8 @@ class BrandKitColors(BaseModel):
 
 
 class LogoSet(BaseModel):
-    horizontal_dark: str
-    horizontal_light: str
-    vertical_dark: str
-    vertical_light: str
-    square_dark: str
-    square_light: str
+    primary_logo: str
+    secondary_logo: Optional[str] = None
 
 
 class BrandKit(BaseModel):
@@ -45,6 +41,14 @@ class BrandKitCreate(BaseModel):
     web_source: Optional[str] = None
 
 
+class BrandKitSuccessPayload(BaseModel):
+    id: str
+
+class BrandKitSuccessResponse(BaseModel):
+    success: bool
+    payload: BrandKitSuccessPayload
+
+
 # --- New Models for URL Extraction ---
 class BrandKitExtractRequest(BaseModel):
     url: HttpUrl = Field(..., description="The website URL to analyze for brand insights.")
@@ -61,11 +65,11 @@ class ExtractedBrandInfo(BaseModel):
 
 
 def create_brand_kit(
+    team_id: str,
     brand_kit_create: BrandKitCreate,
-    brand_kits_collection: firestore.CollectionReference = Depends(
-        db.get_brand_kits_collection
-    ),
+    db: firestore.Client = Depends(db.get_db),
 ) -> BrandKit:
+    brand_kits_collection = db.collection("teams").document(team_id).collection("brand_kits")
     brand_kit_data = brand_kit_create.model_dump()
     brand_kit = BrandKit(**brand_kit_data)
     brand_kit_ref = brand_kits_collection.document(brand_kit.id)
@@ -77,7 +81,7 @@ def create_brand_kit(
     except Conflict:
         raise ValueError(f"Brand kit with id {brand_kit.id} already exists")
 
-    created_kit = get_brand_kit(brand_kit.id, brand_kits_collection)
+    created_kit = get_brand_kit(team_id, brand_kit.id, db)
     if created_kit is None:
         raise ValueError(
             f"Could not retrieve brand kit with id {brand_kit.id} after creation."
@@ -86,22 +90,26 @@ def create_brand_kit(
 
 
 def get_brand_kit(
+    team_id: str,
     brand_kit_id: str,
-    brand_kits_collection: firestore.CollectionReference = Depends(
-        db.get_brand_kits_collection
-    ),
+    db: firestore.Client = Depends(db.get_db),
 ) -> Optional[BrandKit]:
-    brand_kit_doc = brand_kits_collection.document(brand_kit_id).get()
+    brand_kit_doc = (
+        db.collection("teams")
+        .document(team_id)
+        .collection("brand_kits")
+        .document(brand_kit_id)
+        .get()
+    )
     if brand_kit_doc.exists:
         return BrandKit(**brand_kit_doc.to_dict())
     return None
 
 
 def get_all_brand_kits(
-    brand_kits_collection: firestore.CollectionReference = Depends(
-        db.get_brand_kits_collection
-    ),
+    team_id: str, db: firestore.Client = Depends(db.get_db)
 ) -> list[BrandKit]:
+    brand_kits_collection = db.collection("teams").document(team_id).collection("brand_kits")
     return [BrandKit(**doc.to_dict()) for doc in brand_kits_collection.stream()]
 
 
@@ -124,32 +132,39 @@ def update_brand_kit_transaction(
 
 
 def update_brand_kit(
+    team_id: str,
     brand_kit_id: str,
     brand_kit_update: BrandKit,
     db_client: firestore.Client = Depends(db.get_db),
-    brand_kits_collection: firestore.CollectionReference = Depends(
-        db.get_brand_kits_collection
-    ),
 ) -> Optional[BrandKit]:
-    brand_kit_ref = brand_kits_collection.document(brand_kit_id)
+    brand_kit_ref = (
+        db_client.collection("teams")
+        .document(team_id)
+        .collection("brand_kits")
+        .document(brand_kit_id)
+    )
     transaction = db_client.transaction()
     was_updated = update_brand_kit_transaction(
         transaction, brand_kit_ref, brand_kit_update
     )
 
     if was_updated:
-        return get_brand_kit(brand_kit_id, brand_kits_collection)
+        return get_brand_kit(team_id, brand_kit_id, db_client)
 
     return None
 
 
 def delete_brand_kit(
+    team_id: str,
     brand_kit_id: str,
-    brand_kits_collection: firestore.CollectionReference = Depends(
-        db.get_brand_kits_collection
-    ),
+    db: firestore.Client = Depends(db.get_db),
 ) -> bool:
-    brand_kit_ref = brand_kits_collection.document(brand_kit_id)
+    brand_kit_ref = (
+        db.collection("teams")
+        .document(team_id)
+        .collection("brand_kits")
+        .document(brand_kit_id)
+    )
     if brand_kit_ref.get().exists:
         brand_kit_ref.delete()
         return True

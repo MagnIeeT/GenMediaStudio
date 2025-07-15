@@ -725,7 +725,7 @@ def get_all_video_jobs_route(
     team_id: str, page_size: int = 10, page_token: Optional[str] = None
 ):
     """
-    Lists all video generation jobs for a team for a team.
+    Lists all video generation jobs for a team.
     """
     return vg.get_all_video_jobs(team_id, page_size=page_size, page_token=page_token)
 
@@ -736,7 +736,7 @@ def get_all_video_jobs_route(
 )
 def get_video_job_route(job_id: str, team_id: str):
     """
-    Gets the status of a specific video generation job for a team for a team.
+    Gets the status of a specific video generation job for a team.
     If the job is still processing, it will check for an update from the backend operation.
     """
     job = vg.check_and_update_job_status(team_id, job_id)

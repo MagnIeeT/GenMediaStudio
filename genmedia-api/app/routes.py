@@ -37,11 +37,11 @@ import google.auth
 import google.auth.transport.requests
 import json
 from . import ad_generation_service
-
-# Import Vertex AI SDK
-import vertexai
+from . import scene_generation_service as sgs
 
 from .prompts import DEFAULT_AD_PROMPT_WITH_URL, DEFAULT_AD_PROMPT_WITHOUT_URL
+
+
 
 router = APIRouter()
 
@@ -52,14 +52,6 @@ VTON_INPUT_FOLDER = "vton-inputs"
 
 PRODUCT_RECONTEXT_INPUT_FOLDER = "product-recontext-inputs"
 PRODUCT_RECONTEXT_GENERATED_FOLDER = "product-recontext-generated"
-
-# --- Pydantic Enums (Shared or specific as needed) ---
-# These are already in photoshoot_models.py, but if routes.py needs them directly
-# for other request models or shared validation, they can be here or imported from a common app.enums.
-
-# Example: from .photoshoot_models import AspectRatioEnum as PSApectRatioEnum # Alias if names conflict
-
-
 # --- Model Imports ---
 
 # For downloading image from GCS to pass bytes to Gemini
@@ -627,8 +619,44 @@ async def generate_product_photoshoot_image(request: ProductPhotoshootGenerateRe
         )
 
 
-# --- Ad Generation Models ---
+@router.post("/scene-generation", response_model=sgs.SceneGenerationResponse)
+async def scene_generation_route(request: sgs.SceneGenerationRequest):
+    """
+    Generate a series of scenes for a video ad.
+    """
+    gcp_project_id = os.environ.get("GCP_PROJECT_ID")
+    gcp_location = os.environ.get("GCP_LOCATION")
+    if not gcp_project_id or not gcp_location:
+        raise HTTPException(
+            status_code=500,
+            detail="GCP_PROJECT_ID or GCP_LOCATION not configured for Gemini.",
+        )
 
+    try:
+        scenes = await sgs.generate_scenes(
+            ad_description=request.ad_description,
+            number_of_scenes=request.number_of_scenes,
+            theme=request.theme,
+            gemini_model_name=request.gemini_model,
+            system_prompt=request.system_prompt,
+            aspect_ratio=request.aspect_ratio,
+            generate_image=request.generate_image,
+            project_id=gcp_project_id,
+            location=gcp_location,
+        )
+        return scenes
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    except Exception as e:
+        print(
+            f"Unexpected error in /scene-generation: {type(e).__name__} - {str(e)}"
+        )
+        raise HTTPException(
+            status_code=500, detail=f"An unexpected error occurred: {str(e)}"
+        )
+
+
+# --- Ad Generation Models ---
 
 class AdGenerationPromptRequest(BaseModel):
     prompt: str = Field(..., description="User's initial prompt for the ad.")
@@ -925,8 +953,6 @@ async def product_recontext_route(request: ProductRecontextRequest):
             raise HTTPException(
                 status_code=400, detail="No valid product images provided."
             )
-
-        vertexai.init(project=gcp_project_id, location=gcp_location)
 
         endpoint_path = f"projects/{gcp_project_id}/locations/{gcp_location}/publishers/google/models/imagen-product-recontext-preview-06-30"
 

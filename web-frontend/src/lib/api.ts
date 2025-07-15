@@ -2,6 +2,13 @@ import { InteractRequest } from "@/types/api";
 import { BrandKit } from "@/types/brand-kit";
 import { GenerateImageDto, GenerateImageResponse } from "@/types/image-gen";
 import {
+  GenerateProductContextualizationImageRequest,
+  GenerateProductContextualizationImageResponse,
+  GetProductContextualizationsResponse,
+  SaveProductContextualizationRequest,
+  SavedProductContextualization,
+} from "@/types/product-contextualization";
+import {
   GenerateProductPhotoshootImageRequest,
   GenerateProductPhotoshootImageResponse,
   GetSavedProductPhotoshootResultsResponse,
@@ -134,6 +141,30 @@ class ImageService extends BaseApiService {
   }
 }
 
+class ProductContextualizationService extends BaseApiService {
+  async generateImage(
+    data: GenerateProductContextualizationImageRequest
+  ): Promise<GenerateProductContextualizationImageResponse | null> {
+    return this.post<
+      GenerateProductContextualizationImageRequest,
+      GenerateProductContextualizationImageResponse
+    >("product-recontext", data);
+  }
+
+  async saveResult(
+    data: SaveProductContextualizationRequest
+  ): Promise<SavedProductContextualization | null> {
+    return this.post<
+      SaveProductContextualizationRequest,
+      SavedProductContextualization
+    >("product-recontext/save", data);
+  }
+
+  async list(): Promise<GetProductContextualizationsResponse | null> {
+    return this.get<GetProductContextualizationsResponse>("product-recontext");
+  }
+}
+
 class ProductPhotoshootService extends BaseApiService {
   async generateImage(
     data: GenerateProductPhotoshootImageRequest
@@ -180,6 +211,7 @@ class ApiService {
   public brandKits: BrandKitService;
   public images: ImageService;
   public productPhotoshoot: ProductPhotoshootService;
+  public productContextualization: ProductContextualizationService;
   public vton: VtonService;
 
   constructor() {
@@ -187,6 +219,7 @@ class ApiService {
     this.brandKits = new BrandKitService();
     this.images = new ImageService();
     this.productPhotoshoot = new ProductPhotoshootService();
+    this.productContextualization = new ProductContextualizationService();
     this.vton = new VtonService();
   }
 }

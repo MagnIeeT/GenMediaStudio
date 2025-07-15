@@ -1,3 +1,4 @@
+import { ProductContextualizationForm } from "@/components/product-contextualization/product-contextualization-form";
 import { TitleBar } from "@/components/title-bar";
 import { Metadata } from "next";
 
@@ -10,8 +11,9 @@ export default function Page() {
     <>
       <TitleBar
         title="New Product Contextualization"
-        description="Generate a new contextualized product image."
+        description="Generate a new scene for a product."
       />
+      <ProductContextualizationForm />
     </>
   );
 }

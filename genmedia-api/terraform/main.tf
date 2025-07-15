@@ -92,3 +92,21 @@ resource "google_artifact_registry_repository" "genmedia_api_repo" {
   description   = "Docker repository for GenMedia API"
   format        = "DOCKER"
 }
+
+resource "google_project_iam_member" "datastore_user" {
+  project = var.project_id
+  role    = "roles/datastore.user"
+  member  = google_service_account.github_actions_runner.member
+}
+
+resource "google_project_iam_member" "service_account_user" {
+  project = var.project_id
+  role    = "roles/iam.serviceAccountUser"
+  member  = google_service_account.github_actions_runner.member
+}
+
+resource "google_project_iam_member" "run_source_developer" {
+  project = var.project_id
+  role    = "roles/run.sourceDeveloper"
+  member  = google_service_account.github_actions_runner.member
+}

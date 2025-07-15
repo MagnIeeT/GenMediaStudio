@@ -17,8 +17,9 @@ import {
 } from "@/components/ui/sidebar";
 import { trpc } from "@/trpc/client";
 import { Team } from "@/types/sidebar";
-import { ChevronsUpDown, Compass, Plus } from "lucide-react";
+import { Building2, ChevronsUpDown, Plus } from "lucide-react";
 import { Session } from "next-auth";
+import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -66,9 +67,19 @@ export function TeamSwitcher({ session }: { session: Session | null }) {
               size="lg"
               className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
             >
-              <div className="bg-sidebar-primary text-sidebar-primary-foreground flex aspect-square size-8 items-center justify-center rounded-lg">
-                <Compass className="size-4" />
-              </div>
+              {activeTeam.logo ? (
+                <Image
+                  src={activeTeam.logo}
+                  alt={activeTeam.name}
+                  width={32}
+                  height={32}
+                  className="rounded-lg"
+                />
+              ) : (
+                <div className="bg-sidebar-primary text-sidebar-primary-foreground flex aspect-square size-8 items-center justify-center rounded-lg">
+                  <Building2 className="size-4" />
+                </div>
+              )}
               <div className="grid flex-1 text-left text-sm leading-tight">
                 <span className="truncate font-medium">{activeTeam.name}</span>
                 <span className="truncate text-xs">GenStudio</span>
@@ -91,22 +102,32 @@ export function TeamSwitcher({ session }: { session: Session | null }) {
                 onClick={() => handleTeamChange(team)}
                 className="gap-2 p-2"
               >
-                <div className="flex size-6 items-center justify-center rounded-md border">
-                  <Compass className="size-3.5 shrink-0" />
-                </div>
+                {team.logo ? (
+                  <Image
+                    src={team.logo}
+                    alt={`${team.name} logo`}
+                    width={24}
+                    height={24}
+                    className="rounded-md"
+                  />
+                ) : (
+                  <div className="flex size-6 items-center justify-center rounded-md border">
+                    <Building2 className="size-3.5 shrink-0" />
+                  </div>
+                )}
                 {team.name}
                 <DropdownMenuShortcut>⌘{index + 1}</DropdownMenuShortcut>
               </DropdownMenuItem>
             ))}
             <DropdownMenuSeparator />
-            <DropdownMenuItem className="gap-2 p-2">
-              <div className="flex size-6 items-center justify-center rounded-md border bg-transparent">
-                <Plus className="size-4" />
-              </div>
+            <DropdownMenuItem className="gap-2 p-2 cursor-pointer" asChild>
               <Link
                 className="text-muted-foreground font-medium"
                 href="/teams/new"
               >
+                <div className="flex size-6 items-center justify-center rounded-md border bg-transparent">
+                  <Plus className="size-4" />
+                </div>
                 Add team
               </Link>
             </DropdownMenuItem>

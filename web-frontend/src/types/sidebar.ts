@@ -21,5 +21,5 @@ export type ProjectItem = {
 export type Team = {
   id: string;
   name: string;
-  logo_url: string;
+  logo: string;
 };

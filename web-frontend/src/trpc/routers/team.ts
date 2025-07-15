@@ -1,0 +1,21 @@
+import { FirestoreAdapter } from "@/lib/firebase-admin";
+import { createTRPCRouter, privateProcedure } from "@/trpc/init";
+import { z } from "zod";
+
+const adapter = FirestoreAdapter();
+
+export const teamRouter = createTRPCRouter({
+  create: privateProcedure
+    .input(z.object({ name: z.string(), logo: z.string().nullable() }))
+    .mutation(async ({ ctx, input }) => {
+      const { session } = ctx;
+      const { name, logo } = input;
+      const userId = session!.metadata.firebaseUid;
+
+      const teamId = await adapter.createTeam({ name, logo });
+      await adapter.addUserToTeam(userId, teamId);
+      await adapter.updateUser({ id: userId, activeTeamId: teamId });
+
+      return { teamId };
+    }),
+});

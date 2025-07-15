@@ -17,6 +17,10 @@ import {
   SuggestProductPhotoshootPromptRequest,
   SuggestProductPhotoshootPromptResponse,
 } from "@/types/product-photoshoot";
+import {
+  GenerateProductVideoRequest,
+  GenerateProductVideoResponse,
+} from "@/types/product-video";
 import { VtonDto, VtonResponse } from "@/types/vton";
 
 class BaseApiService {
@@ -200,6 +204,17 @@ class ProductPhotoshootService extends BaseApiService {
   }
 }
 
+class ProductVideoService extends BaseApiService {
+  async generateVideo(
+    data: GenerateProductVideoRequest
+  ): Promise<GenerateProductVideoResponse | null> {
+    return this.post<GenerateProductVideoRequest, GenerateProductVideoResponse>(
+      "product-video/generate",
+      data
+    );
+  }
+}
+
 class VtonService extends BaseApiService {
   async generate(data: VtonDto): Promise<VtonResponse | null> {
     return this.post<VtonDto, VtonResponse>("virtual-try-on", data);
@@ -212,6 +227,7 @@ class ApiService {
   public images: ImageService;
   public productPhotoshoot: ProductPhotoshootService;
   public productContextualization: ProductContextualizationService;
+  public productVideo: ProductVideoService;
   public vton: VtonService;
 
   constructor() {
@@ -221,6 +237,7 @@ class ApiService {
     this.productPhotoshoot = new ProductPhotoshootService();
     this.productContextualization = new ProductContextualizationService();
     this.vton = new VtonService();
+    this.productVideo = new ProductVideoService();
   }
 }
 

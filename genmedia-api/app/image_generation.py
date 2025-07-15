@@ -355,6 +355,7 @@ def generate_image_imagen(
 
 # Define the VTON model endpoint name (as per documentation)
 VTON_MODEL_ID = "virtual-try-on-exp-05-31"
+VTON_GENERATED_FOLDER = "vton-generated-images"
 
 
 async def generate_virtual_try_on_image(
@@ -438,17 +439,15 @@ async def generate_virtual_try_on_image(
                 generated_image_mime_type = prediction.mimeType
 
                 # Define a blob name for the generated image
-                file_extension = (
-                    mimetypes.guess_extension(generated_image_mime_type) or ".png"
-                )
-                # Store generated VTON images in a specific GCS folder
-                generated_blob_name = f"vton-generated-images/{uuid.uuid4()}-prediction-{i}{file_extension}"
+
+                file_extension = mimetypes.guess_extension(generated_image_mime_type) or ".png"
+                generated_blob_name = f"{VTON_GENERATED_FOLDER}/{uuid.uuid4()}-prediction-{i}{file_extension}"
+
 
                 # Upload the base64 generated image to GCS
                 _, gcs_uri = upload_base64_to_gcs(
                     bucket_name=bucket_name,
                     base64_string=generated_image_base64,
-                    default_folder="vton-generated-images",
                     desired_blob_name=generated_blob_name,
                     mime_type=generated_image_mime_type,
                 )

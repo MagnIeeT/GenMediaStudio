@@ -10,7 +10,6 @@ import base64
 import uuid
 import mimetypes
 
-
 def generate_signed_url(bucket_name, blob_name):
     """Generates a v4 signed URL for a blob, handling both local and prod environments."""
 

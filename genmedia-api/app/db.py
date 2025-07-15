@@ -14,7 +14,5 @@ def get_db():
         db.close()
 
 
-def get_brand_kits_collection(
-    team_id: str, db: firestore.Client = Depends(get_db)
-):
+def get_brand_kits_collection(team_id: str, db: firestore.Client = Depends(get_db)):
     return db.collection("teams").document(team_id).collection("brand_kits")

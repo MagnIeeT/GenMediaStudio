@@ -1,7 +1,7 @@
 import uuid
 from datetime import datetime
 from pydantic import BaseModel, Field
-from typing import Optional, Dict
+from typing import Optional
 from google.cloud import firestore
 from google.api_core.exceptions import Conflict
 from fastapi import Depends
@@ -44,6 +44,7 @@ class BrandKitCreate(BaseModel):
 class BrandKitSuccessPayload(BaseModel):
     id: str
 
+
 class BrandKitSuccessResponse(BaseModel):
     success: bool
     payload: BrandKitSuccessPayload
@@ -51,17 +52,23 @@ class BrandKitSuccessResponse(BaseModel):
 
 # --- New Models for URL Extraction ---
 class BrandKitExtractRequest(BaseModel):
-    url: HttpUrl = Field(..., description="The website URL to analyze for brand insights.")
-    gemini_model: str = Field("gemini-1.5-flash", description="Gemini model to use for brand extraction.")
+    url: HttpUrl = Field(
+        ..., description="The website URL to analyze for brand insights."
+    )
+    gemini_model: str = Field(
+        "gemini-1.5-flash", description="Gemini model to use for brand extraction."
+    )
     gemini_prompt: str = Field(
         default=DEFAULT_BRAND_EXTRACT_PROMPT,
-        description="Instructional prompt for Gemini to extract brand info. Must request a specific JSON structure."
+        description="Instructional prompt for Gemini to extract brand info. Must request a specific JSON structure.",
     )
+
 
 class ExtractedBrandInfo(BaseModel):
     colors: BrandKitColors
-    font_family: Optional[str] = Field(None, description="The primary font family identified from the website.")
-
+    font_family: Optional[str] = Field(
+        None, description="The primary font family identified from the website."
+    )
 
 
 def create_brand_kit(
@@ -69,7 +76,9 @@ def create_brand_kit(
     brand_kit_create: BrandKitCreate,
     db: firestore.Client = Depends(db.get_db),
 ) -> BrandKit:
-    brand_kits_collection = db.collection("teams").document(team_id).collection("brand_kits")
+    brand_kits_collection = (
+        db.collection("teams").document(team_id).collection("brand_kits")
+    )
     brand_kit_data = brand_kit_create.model_dump()
     brand_kit = BrandKit(**brand_kit_data)
     brand_kit_ref = brand_kits_collection.document(brand_kit.id)
@@ -109,7 +118,9 @@ def get_brand_kit(
 def get_all_brand_kits(
     team_id: str, db: firestore.Client = Depends(db.get_db)
 ) -> list[BrandKit]:
-    brand_kits_collection = db.collection("teams").document(team_id).collection("brand_kits")
+    brand_kits_collection = (
+        db.collection("teams").document(team_id).collection("brand_kits")
+    )
     return [BrandKit(**doc.to_dict()) for doc in brand_kits_collection.stream()]
 
 
@@ -170,12 +181,9 @@ def delete_brand_kit(
         return True
     return False
 
+
 async def extract_brand_info_from_url(
-    url: str,
-    gemini_model_name: str,
-    project_id: str,
-    location: str,
-    system_prompt: str
+    url: str, gemini_model_name: str, project_id: str, location: str, system_prompt: str
 ) -> ExtractedBrandInfo:
     """
     Uses Gemini with a URL context tool to extract brand information from a website.
@@ -185,34 +193,29 @@ async def extract_brand_info_from_url(
 
     try:
         client = genai.Client(vertexai=True, project=project_id, location=location)
-        
+
         url_context_tool = Tool(url_context=genai.types.UrlContext())
         config = GenerateContentConfig(
             tools=[url_context_tool],
             response_modalities=["TEXT"],
-            response_mime_type="application/json" # Request JSON output
+            response_mime_type="application/json",  # Request JSON output
         )
-        
+
         # The user message will contain the URL for the tool to process
         user_message = f"Please analyze the website at {url}"
 
-        contents = [
-            Part.from_text(system_prompt),
-            Part.from_text(user_message)
-        ]
-        
+        contents = [Part.from_text(system_prompt), Part.from_text(user_message)]
+
         response = client.models.generate_content(
-            model=gemini_model_name,
-            contents=contents,
-            config=config
+            model=gemini_model_name, contents=contents, config=config
         )
-        
+
         if response.candidates and response.candidates[0].content.parts:
             response_text = response.candidates[0].content.parts[0].text.strip()
             extracted_data = json.loads(response_text)
             return ExtractedBrandInfo(**extracted_data)
         else:
             raise ValueError("Gemini did not return a valid response.")
-            
+
     except Exception as e:
         raise ValueError(f"Failed to extract brand info with Gemini: {str(e)}")

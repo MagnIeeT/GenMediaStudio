@@ -1,5 +1,5 @@
 import pytest
-from unittest.mock import patch, MagicMock
+from unittest.mock import patch
 from fastapi.testclient import TestClient
 from app import create_app
 
@@ -16,9 +16,6 @@ def client():
 
 
 # --- Test Photoshoot Endpoints ---
-
-
-
 
 
 @patch("app.routes.get_photoshoot_bucket_name", return_value="test-bucket")

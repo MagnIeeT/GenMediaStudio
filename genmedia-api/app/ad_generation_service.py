@@ -1,9 +1,5 @@
-from typing import Optional
 from . import brand_kit as bk
-from .prompts import (
-    DEFAULT_AD_PROMPT_WITH_URL,
-    DEFAULT_AD_PROMPT_WITH_URL
-)
+from .prompts import DEFAULT_AD_PROMPT_WITH_URL
 from google import genai
 from google.genai.types import Tool, GenerateContentConfig
 from google.genai import types
@@ -16,18 +12,15 @@ def generate_ad_prompt_with_brand_guidelines(
     project_id: str = "",
     location: str = "",
     prompt_template_with_url: str = DEFAULT_AD_PROMPT_WITH_URL,
-    prompt_template_without_url: str = DEFAULT_AD_PROMPT_WITH_URL
+    prompt_template_without_url: str = DEFAULT_AD_PROMPT_WITH_URL,
 ) -> str:
     """
     Starts a new text-to-video generation job.
     """
-    from google import genai
-    from google.genai.types import Tool, GenerateContentConfig
-    from google.genai import types
-    
+
     # The URL to analyze comes directly from the brand kit
     analysis_url = brand_kit.web_source
-    
+
     # Create brand guidelines string focusing only on colors
     brand_guidelines = f"""
 Brand Color Theme for {brand_kit.name}:
@@ -35,22 +28,21 @@ Brand Color Theme for {brand_kit.name}:
 - Secondary Color: {brand_kit.colors.secondary_color}
 - Accent Color: {brand_kit.colors.accent_color}
 """
-    
+
     # Create system prompt based on available information
     if analysis_url:
         system_prompt = prompt_template_with_url.format(
-            brand_guidelines=brand_guidelines,
-            analysis_url=analysis_url
+            brand_guidelines=brand_guidelines, analysis_url=analysis_url
         )
-            
+
         user_message = f"Original prompt: {user_prompt}\n\nPlease analyze the brand website {analysis_url} and enhance this prompt to create a brand-consistent advertisement following the guidelines above."
     else:
         system_prompt = prompt_template_without_url.format(
             brand_guidelines=brand_guidelines
         )
-        
+
         user_message = f"Original prompt: {user_prompt}\n\nPlease enhance this prompt to create a brand-consistent advertisement following the guidelines above."
-    
+
     try:
         client = genai.Client(vertexai=True, project=project_id, location=location)
 
@@ -87,6 +79,3 @@ Brand Color Theme for {brand_kit.name}:
         raise ValueError(
             f"Failed to generate enhanced prompt with Gemini: {str(e)}"
         ) from e
-
-
-

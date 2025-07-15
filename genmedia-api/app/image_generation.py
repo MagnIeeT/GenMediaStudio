@@ -440,9 +440,10 @@ async def generate_virtual_try_on_image(
 
                 # Define a blob name for the generated image
 
-                file_extension = mimetypes.guess_extension(generated_image_mime_type) or ".png"
+                file_extension = (
+                    mimetypes.guess_extension(generated_image_mime_type) or ".png"
+                )
                 generated_blob_name = f"{VTON_GENERATED_FOLDER}/{uuid.uuid4()}-prediction-{i}{file_extension}"
-
 
                 # Upload the base64 generated image to GCS
                 _, gcs_uri = upload_base64_to_gcs(

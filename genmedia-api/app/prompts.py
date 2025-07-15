@@ -1,4 +1,3 @@
-
 DEFAULT_BRAND_EXTRACT_PROMPT = """You are an expert brand designer and web analyst. Your task is to analyze the provided website URL and extract its core branding elements.
 
 Analyze the website and identify the following:

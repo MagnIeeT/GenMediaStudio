@@ -8,7 +8,6 @@ from app.image_generation import (
     generate_virtual_try_on_image,
     VtonParameters,
     VtonApiResponse,
-    VtonPrediction,
 )
 
 
@@ -138,9 +137,6 @@ def mock_upload_base64_to_gcs():
             "gs://test-bucket/vton-generated-images/generated_image.png",
         )
         yield mock_upload
-
-
-
 
 
 @pytest.mark.asyncio

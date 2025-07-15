@@ -38,11 +38,13 @@ import google.auth.transport.requests
 import json
 from . import ad_generation_service
 from . import scene_generation_service as sgs
-from . import audio_generation_service as ags
+from . import vton_service as vton_s
+from . import product_recontext_service as recontext_s
+
+# Import Vertex AI SDK
+import vertexai
 
 from .prompts import DEFAULT_AD_PROMPT_WITH_URL, DEFAULT_AD_PROMPT_WITHOUT_URL
-
-
 
 router = APIRouter()
 
@@ -241,68 +243,67 @@ def audio_generation_route(request: GenerateAudioRequest):
         )
 
 
-@router.post("/brand-kits", response_model=bk.BrandKit)
+@router.post("/brand-kits/team/{team_id}", response_model=bk.BrandKitSuccessResponse)
 def create_brand_kit_route(
+    team_id: str,
     brand_kit: bk.BrandKitCreate,
-    brand_kits_collection: firestore.CollectionReference = Depends(
-        db.get_brand_kits_collection
-    ),
+    db_client: firestore.Client = Depends(db.get_db),
 ):
     try:
-        return bk.create_brand_kit(brand_kit, brand_kits_collection)
+        created_kit = bk.create_brand_kit(team_id, brand_kit, db_client)
+        return bk.BrandKitSuccessResponse(
+            success=True, payload=bk.BrandKitSuccessPayload(id=created_kit.id)
+        )
     except ValueError as e:
         raise HTTPException(status_code=409, detail=str(e))
 
 
-@router.get("/brand-kits/{brand_kit_id}", response_model=bk.BrandKit)
+@router.get("/brand-kits/{brand_kit_id}/team/{team_id}", response_model=bk.BrandKit)
 def get_brand_kit_route(
+    team_id: str,
     brand_kit_id: str,
-    brand_kits_collection: firestore.CollectionReference = Depends(
-        db.get_brand_kits_collection
-    ),
+    db_client: firestore.Client = Depends(db.get_db),
 ):
-    brand_kit = bk.get_brand_kit(brand_kit_id, brand_kits_collection)
+    brand_kit = bk.get_brand_kit(team_id, brand_kit_id, db_client)
     if not brand_kit:
         raise HTTPException(status_code=404, detail="Brand kit not found")
     return brand_kit
 
 
-@router.get("/brand-kits", response_model=list[bk.BrandKit])
+@router.get("/brand-kits/team/{team_id}", response_model=list[bk.BrandKit])
 def get_all_brand_kits_route(
-    brand_kits_collection: firestore.CollectionReference = Depends(
-        db.get_brand_kits_collection
-    ),
+    team_id: str, db_client: firestore.Client = Depends(db.get_db)
 ):
-    return bk.get_all_brand_kits(brand_kits_collection)
+    return bk.get_all_brand_kits(team_id, db_client)
 
 
-@router.put("/brand-kits/{brand_kit_id}", response_model=bk.BrandKit)
+@router.put(
+    "/brand-kits/{brand_kit_id}/team/{team_id}",
+    response_model=bk.BrandKitSuccessResponse,
+)
 def update_brand_kit_route(
+    team_id: str,
     brand_kit_id: str,
     brand_kit_update: bk.BrandKitCreate,
     db_client: firestore.Client = Depends(db.get_db),
-    brand_kits_collection: firestore.CollectionReference = Depends(
-        db.get_brand_kits_collection
-    ),
 ):
     # The id is now sourced from the url and the body is a create model
     full_brand_kit = bk.BrandKit(id=brand_kit_id, **brand_kit_update.model_dump())
-    updated_kit = bk.update_brand_kit(
-        brand_kit_id, full_brand_kit, db_client, brand_kits_collection
-    )
+    updated_kit = bk.update_brand_kit(team_id, brand_kit_id, full_brand_kit, db_client)
     if not updated_kit:
         raise HTTPException(status_code=404, detail="Brand kit not found")
-    return updated_kit
+    return bk.BrandKitSuccessResponse(
+        success=True, payload=bk.BrandKitSuccessPayload(id=updated_kit.id)
+    )
 
 
-@router.delete("/brand-kits/{brand_kit_id}")
+@router.delete("/brand-kits/{brand_kit_id}/team/{team_id}")
 def delete_brand_kit_route(
+    team_id: str,
     brand_kit_id: str,
-    brand_kits_collection: firestore.CollectionReference = Depends(
-        db.get_brand_kits_collection
-    ),
+    db_client: firestore.Client = Depends(db.get_db),
 ):
-    if not bk.delete_brand_kit(brand_kit_id, brand_kits_collection):
+    if not bk.delete_brand_kit(team_id, brand_kit_id, db_client):
         raise HTTPException(status_code=404, detail="Brand kit not found")
     return {"message": "Brand kit deleted successfully"}
 
@@ -315,6 +316,7 @@ async def extract_brand_kit_from_url(request: bk.BrandKitExtractRequest):
     """
     gcp_project_id = os.environ.get("GCP_PROJECT_ID")
     gcp_location = os.environ.get("GCP_LOCATION")
+    
     if not gcp_project_id or not gcp_location:
         raise HTTPException(
             status_code=500,
@@ -496,7 +498,112 @@ async def virtual_try_on_route(request: VirtualTryOnRequest):
     return response_data
 
 
+@router.post(
+    "/virtual-try-on/save/team/{team_id}", response_model=vton_s.VtonSaveSuccessResponse
+)
+def save_vton_result_route(
+    team_id: str,
+    request: vton_s.VtonSaveRequest,
+    db_client: firestore.Client = Depends(db.get_db),
+):
+    """
+    Saves a virtual try-on result to Firestore for a specific team.
+    """
+    try:
+        saved_job = vton_s.save_vton_result(team_id, request, db_client)
+        return vton_s.VtonSaveSuccessResponse(
+            success=True, payload=vton_s.VtonSaveSuccessPayload(id=saved_job.id)
+        )
+    except ValueError as e:
+        raise HTTPException(status_code=409, detail=str(e))
+    except Exception as e:
+        raise HTTPException(
+            status_code=500, detail=f"Failed to save VTON result: {str(e)}"
+        )
+
+
+@router.get("/virtual-try-on/team/{team_id}", response_model=vton_s.AllVtonsResponse)
+def get_all_saved_vtons_route(
+    team_id: str, db_client: firestore.Client = Depends(db.get_db)
+):
+    """
+    Retrieves all saved virtual try-on results for a specific team.
+    """
+    try:
+        return vton_s.get_all_saved_vtons(team_id, db_client)
+    except Exception as e:
+        raise HTTPException(
+            status_code=500, detail=f"Failed to retrieve VTON results: {str(e)}"
+        )
+
+
+@router.get(
+    "/virtual-try-on/{vton_id}/team/{team_id}", response_model=vton_s.VtonJobResponse
+)
+def get_saved_vton_route(
+    team_id: str, vton_id: str, db_client: firestore.Client = Depends(db.get_db)
+):
+    """
+    Retrieves a specific saved virtual try-on result for a team.
+    """
+    try:
+        vton_job = vton_s.get_saved_vton(team_id, vton_id, db_client)
+        if not vton_job:
+            raise HTTPException(status_code=404, detail="VTON result not found")
+        return vton_job
+    except Exception as e:
+        raise HTTPException(
+            status_code=500, detail=f"Failed to retrieve VTON result: {str(e)}"
+        )
+
+
 # --- Product Photoshoot Endpoints ---
+
+
+@router.post(
+    "/product-photoshoot/save/team/{team_id}",
+    response_model=photoshoot_service.PhotoshootSaveSuccessResponse,
+)
+def save_product_photoshoot_route(
+    team_id: str,
+    request: photoshoot_service.PhotoshootSaveRequest,
+    db_client: firestore.Client = Depends(db.get_db),
+):
+    """
+    Saves a product photoshoot result to Firestore for a specific team.
+    """
+    try:
+        saved_job = photoshoot_service.save_photoshoot_result(
+            team_id, request, db_client
+        )
+        return photoshoot_service.PhotoshootSaveSuccessResponse(
+            success=True,
+            payload=photoshoot_service.PhotoshootSaveSuccessPayload(id=saved_job.id),
+        )
+    except ValueError as e:
+        raise HTTPException(status_code=409, detail=str(e))
+    except Exception as e:
+        raise HTTPException(
+            status_code=500, detail=f"Failed to save photoshoot result: {str(e)}"
+        )
+
+
+@router.get(
+    "/product-photoshoot/team/{team_id}",
+    response_model=photoshoot_service.AllPhotoshootsResponse,
+)
+def get_all_saved_photoshoots_route(
+    team_id: str, db_client: firestore.Client = Depends(db.get_db)
+):
+    """
+    Retrieves all saved product photoshoot results for a specific team.
+    """
+    try:
+        return photoshoot_service.get_all_saved_photoshoots(team_id, db_client)
+    except Exception as e:
+        raise HTTPException(
+            status_code=500, detail=f"Failed to retrieve photoshoot results: {str(e)}"
+        )
 
 
 @router.post(
@@ -611,8 +718,17 @@ async def generate_product_photoshoot_image(request: ProductPhotoshootGenerateRe
         raise HTTPException(
             status_code=500, detail="GCP_PROJECT_ID or GCP_LOCATION not configured."
         )
-    
-    output_bucket_name = os.environ.get("GCS_BUCKET_NAME")
+    output_bucket_name = get_photoshoot_bucket_name()
+    photoshoot_generated_folder_path = PHOTOSHOOT_GENERATED_FOLDER
+
+    # Validate input_image_gcs_uri is from the correct bucket and folder
+    expected_prefix = f"gs://{output_bucket_name}/{PHOTOSHOOT_INPUT_FOLDER}/"
+    if not request.input_image_gcs_uri.startswith(expected_prefix):
+        raise HTTPException(
+            status_code=400,
+            detail=f"Invalid input_image_gcs_uri. Must be an image from the '{PHOTOSHOOT_INPUT_FOLDER}' directory.",
+        )
+
     try:
         generated_image_details_list = (
             photoshoot_service.generate_photoshoot_image_imagen3(
@@ -708,7 +824,6 @@ async def scene_generation_route(request: sgs.SceneGenerationRequest):
         raise HTTPException(
             status_code=500, detail=f"An unexpected error occurred: {str(e)}"
         )
-
 
 # --- Ad Generation Models ---
 
@@ -829,7 +944,7 @@ def get_all_video_jobs_route(
     team_id: str, page_size: int = 10, page_token: Optional[str] = None
 ):
     """
-    Lists all video generation jobs for a team for a team.
+    Lists all video generation jobs for a team.
     """
     return vg.get_all_video_jobs(team_id, page_size=page_size, page_token=page_token)
 
@@ -840,7 +955,7 @@ def get_all_video_jobs_route(
 )
 def get_video_job_route(job_id: str, team_id: str):
     """
-    Gets the status of a specific video generation job for a team for a team.
+    Gets the status of a specific video generation job for a team.
     If the job is still processing, it will check for an update from the backend operation.
     """
     job = vg.check_and_update_job_status(team_id, job_id)
@@ -940,6 +1055,51 @@ class ProductRecontextResponse(BaseModel):
 # --- Product Recontextualization Endpoint ---
 
 
+@router.post(
+    "/product-recontext/save/team/{team_id}",
+    response_model=recontext_s.RecontextSaveSuccessResponse,
+)
+def save_product_recontext_route(
+    team_id: str,
+    request: recontext_s.RecontextSaveRequest,
+    db_client: firestore.Client = Depends(db.get_db),
+):
+    """
+    Saves a product recontextualization result to Firestore for a specific team.
+    """
+    try:
+        saved_job = recontext_s.save_recontext_result(team_id, request, db_client)
+        return recontext_s.RecontextSaveSuccessResponse(
+            success=True,
+            payload=recontext_s.RecontextSaveSuccessPayload(id=saved_job.id),
+        )
+    except ValueError as e:
+        raise HTTPException(status_code=409, detail=str(e))
+    except Exception as e:
+        raise HTTPException(
+            status_code=500,
+            detail=f"Failed to save product recontextualization result: {str(e)}",
+        )
+
+
+@router.get(
+    "/product-recontext/team/{team_id}",
+    response_model=recontext_s.AllRecontextResponse,
+)
+def get_all_saved_recontext_results_route(
+    team_id: str, db_client: firestore.Client = Depends(db.get_db)
+):
+    """
+    Retrieves all saved product recontextualization results for a specific team.
+    """
+    try:
+        return recontext_s.get_all_saved_recontext_results(team_id, db_client)
+    except Exception as e:
+        raise HTTPException(
+            status_code=500,
+            detail=f"Failed to retrieve product recontextualization results: {str(e)}",
+        )
+
 @router.post("/product-recontext", response_model=ProductRecontextResponse)
 async def product_recontext_route(request: ProductRecontextRequest):
     """
@@ -947,6 +1107,11 @@ async def product_recontext_route(request: ProductRecontextRequest):
     """
     gcp_project_id = os.environ.get("GCP_PROJECT_ID")
     gcp_location = os.environ.get("GCP_LOCATION")
+    if not gcp_project_id or not gcp_location:
+        raise HTTPException(
+            status_code=500,
+            detail="GCP_PROJECT_ID or GCP_LOCATION not configured for Vertex AI.",
+        )
 
     # Determine the output bucket and folder
     output_bucket_name = os.environ.get("GCS_BUCKET_NAME")

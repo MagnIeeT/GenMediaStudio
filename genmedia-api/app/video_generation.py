@@ -206,28 +206,3 @@ def check_and_update_job_status(
         return get_video_job(team_id, job_id)
 
     return job
-
-
-
-
-
-
-
-# {
-#     "endpoint": "projects/alchemy-463304/locations/us-central1/publishers/google/models/veo-3.0-generate-preview",
-#     "instances": [
-#         {
-#             "prompt": "ENTER PROMPT HERE",
-#             "image": {
-#                 "bytesBase64Encoded": "/9j/4AAQSkZJRgABAgEASABIAAD/4",
-#                 "mimeType": "image/jpeg",
-#             },
-#         }
-
-#         "generateAudio": true,
-#     }
-# }
-# EOF
-
-# MODEL_ID="veo-3.0-generate-preview"
-# MODEL_ID="veo-2.0-generate-exp"

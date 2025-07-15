@@ -39,6 +39,7 @@ import google.auth.transport.requests
 import json
 from . import ad_generation_service
 from . import vton_service as vton_s
+from . import product_recontext_service as recontext_s
 
 # Import Vertex AI SDK
 import vertexai
@@ -981,6 +982,52 @@ class ProductRecontextResponse(BaseModel):
 
 
 # --- Product Recontextualization Endpoint ---
+
+
+@router.post(
+    "/product-recontext/save/team/{team_id}",
+    response_model=recontext_s.RecontextSaveSuccessResponse,
+)
+def save_product_recontext_route(
+    team_id: str,
+    request: recontext_s.RecontextSaveRequest,
+    db_client: firestore.Client = Depends(db.get_db),
+):
+    """
+    Saves a product recontextualization result to Firestore for a specific team.
+    """
+    try:
+        saved_job = recontext_s.save_recontext_result(team_id, request, db_client)
+        return recontext_s.RecontextSaveSuccessResponse(
+            success=True,
+            payload=recontext_s.RecontextSaveSuccessPayload(id=saved_job.id),
+        )
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    except Exception as e:
+        raise HTTPException(
+            status_code=500,
+            detail=f"Failed to save product recontextualization result: {str(e)}",
+        )
+
+
+@router.get(
+    "/product-recontext/team/{team_id}",
+    response_model=recontext_s.AllRecontextResponse,
+)
+def get_all_saved_recontext_results_route(
+    team_id: str, db_client: firestore.Client = Depends(db.get_db)
+):
+    """
+    Retrieves all saved product recontextualization results for a specific team.
+    """
+    try:
+        return recontext_s.get_all_saved_recontext_results(team_id, db_client)
+    except Exception as e:
+        raise HTTPException(
+            status_code=500,
+            detail=f"Failed to retrieve product recontextualization results: {str(e)}",
+        )
 
 
 @router.post("/product-recontext", response_model=ProductRecontextResponse)

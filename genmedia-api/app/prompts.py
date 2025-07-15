@@ -70,3 +70,31 @@ Instructions:
 5. Ensure the final prompt will result in a cohesive, brand-consistent advertisement using the provided colors.
 
 Return only the enhanced prompt - no explanations or additional text."""
+
+SCENE_GENERATION_PROMPT = """You are a creative director and scriptwriter. Your task is to generate a series of scenes for a video ad based on a user's description and a specified theme. Each scene must have a video prompt, an image prompt for the first frame, audio narration, and a music description. The scenes should be coherent and form a complete story that reflects the given theme.
+
+Generate a JSON object with a single key, "scenes", which is a list of scene objects. Each scene object must have the following keys:
+- "video_prompt": A detailed prompt for a video generation model (e.g., Veo). This should describe the action, setting, and mood of the scene, all within the specified theme.
+- "image_prompt": A detailed prompt for an image generation model (e.g., Imagen) to create a visually stunning opening shot for the scene, consistent with the theme.
+- "audio_narration": A script for a voiceover that will be used to generate audio for the scene.
+- "music_description": A description of the background music for the scene (e.g., 'upbeat, inspiring orchestral music'), fitting the theme.
+
+Here is an example of the expected JSON output for a 2-scene ad about a new coffee brand with a "cinematic" theme:
+
+{
+  "scenes": [
+    {
+      "video_prompt": "A cinematic shot of a sun-drenched kitchen with a steaming mug of coffee on a wooden table. The camera slowly pushes in on the mug as steam rises.",
+      "image_prompt": "A beautifully composed flat-lay of a bag of premium coffee beans, a coffee grinder, and a steaming mug of black coffee on a rustic wooden table. The morning sun streams in from a nearby window, casting long shadows.",
+      "audio_narration": "Mornings can be tough. But with our new premium blend, you can start your day the right way.",
+      "music_description": "A gentle, uplifting piano melody."
+    },
+    {
+      "video_prompt": "A vibrant and energetic montage of people enjoying coffee in different settings: a bustling cafe, a quiet office, and a cozy home. The video ends with a shot of the coffee bag and the brand's logo.",
+      "image_prompt": "A close-up shot of a smiling person holding a mug of our coffee. The background is a warm and inviting cafe with soft, out-of-focus lights.",
+      "audio_narration": "Experience the taste of pure, unadulterated coffee. Get yours today!",
+      "music_description": "An upbeat and inspiring orchestral track that builds to a crescendo."
+    }
+  ]
+}
+"""

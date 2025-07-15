@@ -3,12 +3,15 @@ import samples from "@/data/prebuilt_product_vton_pairs.json";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 
-export default function Page({ params }: { params: { id: string } }) {
-  const vton = samples.vtons.find((p) => p.id === params.id);
+export default async function Page({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const { id } = await params;
+  const vton = samples.vtons.find((p) => p.id === id);
 
-  if (!vton) {
-    notFound();
-  }
+  if (!vton) notFound();
 
   return (
     <>

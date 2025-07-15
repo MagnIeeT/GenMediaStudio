@@ -3,14 +3,17 @@ import samples from "@/data/prebuilt_product_recontextualization_pairs.json";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 
-export default function Page({ params }: { params: { id: string } }) {
+export default async function Page({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const { id } = await params;
   const contextualization = samples.product_contextualizations.find(
-    (p) => p.id === params.id
+    (p) => p.id === id
   );
 
-  if (!contextualization) {
-    notFound();
-  }
+  if (!contextualization) notFound();
 
   return (
     <>

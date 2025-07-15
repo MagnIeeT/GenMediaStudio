@@ -1,4 +1,5 @@
 import Provider from "@/components/provider";
+import { Toaster } from "@/components/ui/sonner";
 import { auth } from "@/lib/auth";
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
@@ -33,6 +34,7 @@ export default async function RootLayout({
           {children}
           {modal}
           <div id="modal-root" />
+          <Toaster />
         </Provider>
       </body>
     </html>

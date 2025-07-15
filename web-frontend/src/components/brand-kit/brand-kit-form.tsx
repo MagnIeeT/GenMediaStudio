@@ -23,6 +23,7 @@ import { BrandKit, brandKitSchema } from "@/types/brand-kit";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
+import { toast } from "sonner";
 import { z } from "zod";
 
 const aiFormSchema = z.object({
@@ -77,7 +78,10 @@ export default function BrandKitForm({ initialData }: BrandKitFormProps) {
 
   const { mutate: extractFromUrl, isPending: isExtracting } =
     trpc.brandKit.extractFromUrl.useMutation({
-      onSuccess: (data) => {
+      onError() {
+        toast.error("Oops! Something went wrong.");
+      },
+      onSuccess(data) {
         if (data) {
           form.setValue("colors", data.colors);
           form.setValue("font_family", data.font_family);

@@ -1,6 +1,8 @@
 from pydantic import BaseModel, Field, HttpUrl, field_validator, model_validator
 from typing import Optional, List
 from enum import Enum
+from .prompts import  PRODUCT_PHOTOSHOOT_GEMINI_PROMPT
+
 
 # Assuming AspectRatioEnum, SafetyFilterEnum, MimeTypeEnum might be needed from routes or a shared location.
 # For now, defining placeholders if direct import is complex or to keep models self-contained initially.
@@ -32,20 +34,12 @@ class OperationModeEnum(str, Enum):
     background_swap = "background_swap"
     outpaint = "outpaint"
 
-
 class ProductPhotoshootPromptRequest(BaseModel):
-    image_base64: Optional[str] = Field(
-        None, description="Base64 encoded image string."
-    )
-    image_gcs_uri: Optional[str] = Field(
-        None, description="GCS URI for an existing image."
-    )
-    mime_type: Optional[MimeTypeEnum] = Field(
-        None, description="MIME type of the input image if base64 is provided."
-    )
-    gemini_model: Optional[str] = Field(
-        "gemini-2.5-flash", description="Gemini model for prompt suggestion."
-    )
+    image_base64: Optional[str] = Field(None, description="Base64 encoded image string.")
+    image_gcs_uri: Optional[str] = Field(None, description="GCS URI for an existing image.")
+    mime_type: Optional[MimeTypeEnum] = Field(None, description="MIME type of the input image if base64 is provided.")
+    gemini_model: Optional[str] = Field("gemini-2.5-flash", description="Gemini model for prompt suggestion.")
+    gemini_prompt: str = Field(default=PRODUCT_PHOTOSHOOT_GEMINI_PROMPT, description="Instructional prompt for Gemini to generate the background suggestion. Defaults to a standard creative brief.")
 
     @model_validator(mode="before")
     @classmethod

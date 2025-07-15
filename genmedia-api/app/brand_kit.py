@@ -1,11 +1,14 @@
 import uuid
 from datetime import datetime
 from pydantic import BaseModel, Field
-from typing import Optional
+from typing import Optional, Dict
 from google.cloud import firestore
 from google.api_core.exceptions import Conflict
 from fastapi import Depends
 from . import db
+from pydantic import HttpUrl
+import json
+from .prompts import DEFAULT_BRAND_EXTRACT_PROMPT
 
 
 class BrandKitColors(BaseModel):
@@ -40,6 +43,21 @@ class BrandKitCreate(BaseModel):
     logo_set: LogoSet
     font_family: str
     web_source: Optional[str] = None
+
+
+# --- New Models for URL Extraction ---
+class BrandKitExtractRequest(BaseModel):
+    url: HttpUrl = Field(..., description="The website URL to analyze for brand insights.")
+    gemini_model: str = Field("gemini-1.5-flash", description="Gemini model to use for brand extraction.")
+    gemini_prompt: str = Field(
+        default=DEFAULT_BRAND_EXTRACT_PROMPT,
+        description="Instructional prompt for Gemini to extract brand info. Must request a specific JSON structure."
+    )
+
+class ExtractedBrandInfo(BaseModel):
+    colors: BrandKitColors
+    font_family: Optional[str] = Field(None, description="The primary font family identified from the website.")
+
 
 
 def create_brand_kit(
@@ -136,3 +154,50 @@ def delete_brand_kit(
         brand_kit_ref.delete()
         return True
     return False
+
+async def extract_brand_info_from_url(
+    url: str,
+    gemini_model_name: str,
+    project_id: str,
+    location: str,
+    system_prompt: str
+) -> ExtractedBrandInfo:
+    """
+    Uses Gemini with a URL context tool to extract brand information from a website.
+    """
+    from google import genai
+    from google.genai.types import Tool, GenerateContentConfig, Part
+
+    try:
+        client = genai.Client(vertexai=True, project=project_id, location=location)
+        
+        url_context_tool = Tool(url_context=genai.types.UrlContext())
+        config = GenerateContentConfig(
+            tools=[url_context_tool],
+            response_modalities=["TEXT"],
+            response_mime_type="application/json" # Request JSON output
+        )
+        
+        # The user message will contain the URL for the tool to process
+        user_message = f"Please analyze the website at {url}"
+
+        contents = [
+            Part.from_text(system_prompt),
+            Part.from_text(user_message)
+        ]
+        
+        response = client.models.generate_content(
+            model=gemini_model_name,
+            contents=contents,
+            config=config
+        )
+        
+        if response.candidates and response.candidates[0].content.parts:
+            response_text = response.candidates[0].content.parts[0].text.strip()
+            extracted_data = json.loads(response_text)
+            return ExtractedBrandInfo(**extracted_data)
+        else:
+            raise ValueError("Gemini did not return a valid response.")
+            
+    except Exception as e:
+        raise ValueError(f"Failed to extract brand info with Gemini: {str(e)}")

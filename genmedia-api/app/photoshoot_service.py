@@ -4,9 +4,7 @@ import uuid
 from google import genai
 from google.genai import types
 from google.api_core import exceptions
-from .utils import (
-    VertexAIError,
-)
+
 from google.cloud import storage as gcs_storage_client
 from google.genai.types import (
     Image,
@@ -16,11 +14,16 @@ from google.genai.types import (
     EditImageConfig,
 )
 
+from .utils import VertexAIError # Assuming VertexAIError is a custom error class in utils
+from .prompts import PRODUCT_PHOTOSHOOT_GEMINI_PROMPT
+
+
 
 def generate_product_background_prompt(
     image_bytes: bytes,
     mime_type: str,
-    gemini_model_name: str = "gemini-1.5-flash",  # Using 1.5-flash which is more stable
+    gemini_model_name: str = "gemini-1.5-flash", # Using 1.5-flash which is more stable
+    gemini_prompt: str = PRODUCT_PHOTOSHOOT_GEMINI_PROMPT
 ) -> str:
     """
     Generates a descriptive background prompt for a product image using Gemini.
@@ -29,6 +32,7 @@ def generate_product_background_prompt(
         image_bytes: The product image in bytes.
         mime_type: The MIME type of the image (e.g., "image/jpeg", "image/png").
         gemini_model_name: The name of the Gemini model to use.
+        gemini_prompt: The instructional prompt to guide the Gemini model.
 
     Returns:
         A string containing the suggested background prompt.
@@ -60,21 +64,7 @@ def generate_product_background_prompt(
         )
 
         # Meta-prompt to guide Gemini
-        prompt_instructions = """You are an expert creative assistant for product photography.
-Describe a detailed and creative background prompt for the provided product image.
-This prompt will be used by an advanced image generation model (like Imagen 3) to create a new scene with the product.
-Focus on suggesting elements for the background that would enhance the product's appeal.
-Consider:
-- Setting: (e.g., a rustic wooden table, a minimalist studio, a vibrant outdoor scene, a thematic environment like a kitchen for a food product)
-- Lighting: (e.g., soft natural light, dramatic studio lighting, warm ambient light, golden hour)
-- Composition: (e.g., rule of thirds, leading lines, negative space, depth of field, flat lay, dynamic angle)
-- Props and Styling: (e.g., complementary props, textures, colors, lifestyle elements that tell a story)
-- Overall Mood/Atmosphere: (e.g., luxurious, cozy, energetic, serene, futuristic, vintage)
-
-Do NOT describe the product itself. Assume the product will be a separate input to the image generation model.
-The output should be a single, coherent paragraph that can be directly used as a text prompt for image generation.
-Be specific and imaginative. For example, instead of "a nice background", suggest "A sun-drenched wooden pier overlooking a calm turquoise ocean, with a slightly out-of-focus sailboat in the distant background. Shot during the golden hour with long, soft shadows."
-"""
+        prompt_instructions = gemini_prompt
 
         # Create image part from bytes using the correct method
         image_part = types.Part.from_bytes(data=image_bytes, mime_type=mime_type)

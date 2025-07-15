@@ -1,18 +1,21 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from .routes import router
+from . import brand_kit as bk
 import os
 from dotenv import load_dotenv
 
 load_dotenv()
 
+
 def create_app():
+    bk.init_db()  # Initialize the database
     app = FastAPI()
 
     frontend_url = os.getenv("FRONTEND_URL")
 
     origins = [
-        "http://localhost:3000", # Frontend dev server
+        "http://localhost:3000",  # Frontend dev server
     ]
     if frontend_url:
         origins.append(frontend_url)

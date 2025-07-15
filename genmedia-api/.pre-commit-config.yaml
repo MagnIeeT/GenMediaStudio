@@ -1,0 +1,30 @@
+# See https://pre-commit.com for more information
+# See https://pre-commit.com/hooks.html for more hooks
+repos:
+-   repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v4.6.0
+    hooks:
+    -   id: trailing-whitespace
+        files: ^genmedia-api/
+        exclude: \.md$
+    -   id: end-of-file-fixer
+        files: ^genmedia-api/
+        exclude: \.md$
+    -   id: check-yaml
+        files: ^genmedia-api/.*\.(yaml|yml)$
+    -   id: check-json
+        files: ^genmedia-api/.*\.json$
+    -   id: check-merge-conflict
+-   repo: https://github.com/psf/black
+    rev: 24.4.2
+    hooks:
+    -   id: black
+        files: ^genmedia-api/
+-   repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.4.4
+    hooks:
+    -   id: ruff
+        args: [--fix]
+        files: ^genmedia-api/
+    -   id: ruff-format
+        files: ^genmedia-api/

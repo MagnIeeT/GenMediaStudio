@@ -1,21 +1,17 @@
-from fastapi import APIRouter, HTTPException, Depends
-from fastapi.responses import Response, RedirectResponse
+from fastapi import APIRouter, HTTPException
+from typing import Optional
 import os
 from pydantic import BaseModel, Field, HttpUrl
 from typing import Optional
 from .gcs_utils import get_image_from_gcs, generate_signed_url
 from .image_generation import (
-    generate_image_imagen, 
-    IMAGEN_MODELS, 
-    SUPPORTED_ASPECT_RATIOS, 
-    SUPPORTED_SAFETY_FILTER_LEVELS,
-    SUPPORTED_PERSON_GENERATION,
-    SUPPORTED_MIME_TYPES,
+    generate_image_imagen,
+    IMAGEN_MODELS,
     VirtualTryOnRequest,
     VirtualTryOnResponse,
     ImageResponse,
     VtonParameters,
-    generate_virtual_try_on_image
+    generate_virtual_try_on_image,
 )
 from .gcs_utils import upload_base64_to_gcs, copy_gcs_object_and_get_new_uri # For uploading input images
 from .utils import VertexAIError, SignedUrlError
@@ -65,6 +61,7 @@ class ModelEnum(str, Enum):
     imagen4_ultra = "imagen4-ultra"
     imagen_fast = "imagen-fast"
 
+
 class AspectRatioEnum(str, Enum):
     ratio_1x1 = "1:1"
     ratio_3x4 = "3:4"
@@ -72,20 +69,24 @@ class AspectRatioEnum(str, Enum):
     ratio_9x16 = "9:16"
     ratio_16x9 = "16:9"
 
+
 class SafetyFilterEnum(str, Enum):
     block_low_and_above = "block_low_and_above"
     block_medium_and_above = "block_medium_and_above"
     block_only_high = "block_only_high"
     block_none = "block_none"
 
+
 class PersonGenerationEnum(str, Enum):
     dont_allow = "dont_allow"
     allow_adult = "allow_adult"
     allow_all = "allow_all"
 
+
 class MimeTypeEnum(str, Enum):
     png = "image/png"
     jpeg = "image/jpeg"
+
 
 class GenerateImageRequest(BaseModel):
     prompt: str
@@ -97,11 +98,13 @@ class GenerateImageRequest(BaseModel):
     safety_filter_level: SafetyFilterEnum = SafetyFilterEnum.block_medium_and_above
     add_watermark: bool = True
     output_mime_type: MimeTypeEnum = MimeTypeEnum.png
-    seed: int = None
+    seed: Optional[int] = None
+
 
 @router.get("/")
 def home():
     return {"message": "Welcome to the GenMedia API!"}
+
 
 @router.get("/images/{filename}")
 def get_image(filename: str):
@@ -111,17 +114,20 @@ def get_image(filename: str):
         raise HTTPException(status_code=500, detail="GCS_BUCKET_NAME not configured")
 
     blob_name = f"generated-images/{filename}"
-    
+
     try:
         signed_url = generate_signed_url(bucket_name, blob_name)
         if signed_url:
             return {"signed_url": signed_url}
+        else:
+            raise HTTPException(status_code=404, detail="Image not found")
     except SignedUrlError as e:
-        if "not found" in str(e).lower():
-            raise HTTPException(status_code=404, detail=str(e))
-        raise HTTPException(status_code=500, detail={"message": str(e), "details": e.details})
-    
-    raise HTTPException(status_code=404, detail="Image not found or failed to generate signed URL")
+        # Catching potential errors during signed URL generation, though the primary
+        # check for existence is now handled by the absence of a returned URL.
+        raise HTTPException(
+            status_code=500, detail={"message": str(e), "details": e.details}
+        )
+
 
 @router.post("/generate-image")
 def generate_image_route(request: GenerateImageRequest):
@@ -132,7 +138,10 @@ def generate_image_route(request: GenerateImageRequest):
 
     results = []
     if request.model not in IMAGEN_MODELS:
-        raise HTTPException(status_code=400, detail=f"Invalid model specified. Use one of {list(IMAGEN_MODELS.keys())}")
+        raise HTTPException(
+            status_code=400,
+            detail=f"Invalid model specified. Use one of {list(IMAGEN_MODELS.keys())}",
+        )
 
     try:
         image_data_list = generate_image_imagen(
@@ -146,27 +155,34 @@ def generate_image_route(request: GenerateImageRequest):
             safety_filter_level=request.safety_filter_level.value,
             add_watermark=request.add_watermark,
             output_mime_type=request.output_mime_type.value,
-            seed=request.seed
+            seed=request.seed,
         )
         for image_filename, gcs_uri in image_data_list:
             blob_name = f"generated-images/{image_filename}"
             signed_url = generate_signed_url(bucket_name, blob_name)
-            results.append({
-                "image_url": f"/images/{image_filename}",
-                "gcs_uri": gcs_uri,
-                "signed_url": signed_url
-            })
+            results.append(
+                {
+                    "image_url": f"/images/{image_filename}",
+                    "gcs_uri": gcs_uri,
+                    "signed_url": signed_url,
+                }
+            )
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
     except (VertexAIError, SignedUrlError) as e:
-        raise HTTPException(status_code=500, detail=e.details if hasattr(e, 'details') else str(e))
+        raise HTTPException(
+            status_code=500, detail=e.details if hasattr(e, "details") else str(e)
+        )
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Failed to generate image: {str(e)}")
+        raise HTTPException(
+            status_code=500, detail=f"Failed to generate image: {str(e)}"
+        )
 
     if results:
         return {"generated_images": results}
     else:
         raise HTTPException(status_code=500, detail="Failed to generate image")
+
 
 @router.post("/brand-kits", response_model=bk.BrandKit)
 def create_brand_kit_route(brand_kit: bk.BrandKitCreate):
@@ -175,6 +191,7 @@ def create_brand_kit_route(brand_kit: bk.BrandKitCreate):
     except ValueError as e:
         raise HTTPException(status_code=409, detail=str(e))
 
+
 @router.get("/brand-kits/{brand_kit_id}", response_model=bk.BrandKit)
 def get_brand_kit_route(brand_kit_id: str):
     brand_kit = bk.get_brand_kit(brand_kit_id)
@@ -182,9 +199,11 @@ def get_brand_kit_route(brand_kit_id: str):
         raise HTTPException(status_code=404, detail="Brand kit not found")
     return brand_kit
 
+
 @router.get("/brand-kits", response_model=list[bk.BrandKit])
 def get_all_brand_kits_route():
     return bk.get_all_brand_kits()
+
 
 @router.put("/brand-kits/{brand_kit_id}", response_model=bk.BrandKit)
 def update_brand_kit_route(brand_kit_id: str, brand_kit_update: bk.BrandKitCreate):
@@ -195,11 +214,13 @@ def update_brand_kit_route(brand_kit_id: str, brand_kit_update: bk.BrandKitCreat
         raise HTTPException(status_code=404, detail="Brand kit not found")
     return updated_kit
 
+
 @router.delete("/brand-kits/{brand_kit_id}")
 def delete_brand_kit_route(brand_kit_id: str):
     if not bk.delete_brand_kit(brand_kit_id):
         raise HTTPException(status_code=404, detail="Brand kit not found")
     return {"message": "Brand kit deleted successfully"}
+
 
 @router.post("/virtual-try-on", response_model=VirtualTryOnResponse)
 async def virtual_try_on_route(request: VirtualTryOnRequest):
@@ -218,62 +239,63 @@ async def virtual_try_on_route(request: VirtualTryOnRequest):
     try:
         # --- Handle Person Image ---
         if request.person_image.base64:
+            if not person_image_mime_type:
+                raise HTTPException(
+                    status_code=400,
+                    detail="person_image.mime_type is required for base64 upload",
+                )
+            # Let upload_base64_to_gcs handle unique name generation in vton-inputs/
             _, person_image_gcs_uri = upload_base64_to_gcs(
-                bucket_name=bucket_name,
-                base64_string=request.person_image.base64,
-                default_folder=VTON_INPUT_FOLDER,
-                mime_type=request.person_image.mime_type
+                bucket_name,
+                request.person_image.base64,
+                mime_type=person_image_mime_type,
             )
+            if not person_image_gcs_uri:
+                raise HTTPException(
+                    status_code=500, detail="Failed to upload person image"
+                )
             # Store original image details for response
-            person_blob_name = person_image_gcs_uri.replace(f"gs://{bucket_name}/", "")
-            person_signed_url = generate_signed_url(bucket_name, person_blob_name)
-            response_data.original_person_image = ImageResponse(gcs_uri=person_image_gcs_uri, signed_url=person_signed_url)
-        elif request.person_image.gcs_uri:
-            source_person_bucket = request.person_image.gcs_uri.split('/')[2]
-            source_person_blob = '/'.join(request.person_image.gcs_uri.split('/')[3:])
-            person_image_gcs_uri, new_person_filename = copy_gcs_object_and_get_new_uri(
-                source_bucket_name=source_person_bucket,
-                source_blob_name=source_person_blob,
-                dest_bucket_name=bucket_name, # Assuming same bucket for inputs
-                dest_folder=VTON_INPUT_FOLDER,
-                new_filename_stem="person"
+            person_signed_url = generate_signed_url(
+                bucket_name, person_image_gcs_uri.replace(f"gs://{bucket_name}/", "")
             )
-            person_blob_name = person_image_gcs_uri.replace(f"gs://{bucket_name}/", "")
-            person_signed_url = generate_signed_url(bucket_name, person_blob_name)
-            response_data.original_person_image = ImageResponse(gcs_uri=person_image_gcs_uri, signed_url=person_signed_url)
-        # person_image_mime_type is already set from request or defaults in Pydantic model
+            response_data.original_person_image = ImageResponse(
+                gcs_uri=person_image_gcs_uri, signed_url=person_signed_url
+            )
 
-        # --- Handle Product Image ---
+        # Upload product image if base64 is provided
         if request.product_image.base64:
+            if not product_image_mime_type:
+                raise HTTPException(
+                    status_code=400,
+                    detail="product_image.mime_type is required for base64 upload",
+                )
             _, product_image_gcs_uri = upload_base64_to_gcs(
-                bucket_name=bucket_name,
-                base64_string=request.product_image.base64,
-                default_folder=VTON_INPUT_FOLDER,
-                mime_type=request.product_image.mime_type
+                bucket_name,
+                request.product_image.base64,
+                mime_type=product_image_mime_type,
             )
-            product_blob_name = product_image_gcs_uri.replace(f"gs://{bucket_name}/", "")
-            product_signed_url = generate_signed_url(bucket_name, product_blob_name)
-            response_data.original_product_image = ImageResponse(gcs_uri=product_image_gcs_uri, signed_url=product_signed_url)
-        elif request.product_image.gcs_uri:
-            source_product_bucket = request.product_image.gcs_uri.split('/')[2]
-            source_product_blob = '/'.join(request.product_image.gcs_uri.split('/')[3:])
-            product_image_gcs_uri, new_product_filename = copy_gcs_object_and_get_new_uri(
-                source_bucket_name=source_product_bucket,
-                source_blob_name=source_product_blob,
-                dest_bucket_name=bucket_name, # Assuming same bucket for inputs
-                dest_folder=VTON_INPUT_FOLDER,
-                new_filename_stem="product"
+            if not product_image_gcs_uri:
+                raise HTTPException(
+                    status_code=500, detail="Failed to upload product image"
+                )
+            product_signed_url = generate_signed_url(
+                bucket_name, product_image_gcs_uri.replace(f"gs://{bucket_name}/", "")
             )
-            product_blob_name = product_image_gcs_uri.replace(f"gs://{bucket_name}/", "")
-            product_signed_url = generate_signed_url(bucket_name, product_blob_name)
-            response_data.original_product_image = ImageResponse(gcs_uri=product_image_gcs_uri, signed_url=product_signed_url)
-        # product_image_mime_type is already set from request or defaults in Pydantic model
+            response_data.original_product_image = ImageResponse(
+                gcs_uri=product_image_gcs_uri, signed_url=product_signed_url
+            )
 
         # Ensure GCS URIs are present before calling VTON service
         if not person_image_gcs_uri or not product_image_gcs_uri:
-            # This condition should ideally be caught by Pydantic validation if fields are mandatory
-            # or by the logic above not setting them.
-            raise HTTPException(status_code=400, detail="Could not obtain GCS URIs for person or product image after processing inputs.")
+            raise HTTPException(
+                status_code=400,
+                detail="Could not obtain GCS URIs for person or product image.",
+            )
+        if not person_image_mime_type or not product_image_mime_type:
+            raise HTTPException(
+                status_code=400,
+                detail="Could not obtain mime types for person or product image.",
+            )
 
         # Prepare VTON parameters
         vton_params = VtonParameters(
@@ -281,15 +303,16 @@ async def virtual_try_on_route(request: VirtualTryOnRequest):
             baseSteps=request.base_steps,
             seed=request.seed,
             safetySetting=request.safety_setting,
-            personGeneration=request.person_generation
+            personGeneration=request.person_generation,
+            addWatermark=request.add_watermark,
         )
 
         generated_gcs_uris = await generate_virtual_try_on_image(
             person_image_gcs_uri=person_image_gcs_uri,
-            person_image_mime_type=person_image_mime_type, # Pass mime_type from request
+            person_image_mime_type=person_image_mime_type,  # Pass mime_type from request
             product_image_gcs_uri=product_image_gcs_uri,
-            product_image_mime_type=product_image_mime_type, # Pass mime_type from request
-            params=vton_params
+            product_image_mime_type=product_image_mime_type,  # Pass mime_type from request
+            params=vton_params,
         )
 
         for gcs_uri in generated_gcs_uris:
@@ -297,20 +320,33 @@ async def virtual_try_on_route(request: VirtualTryOnRequest):
             # For generate_signed_url, we need the blob_name, which is "path/image.png"
             blob_name = gcs_uri.replace(f"gs://{bucket_name}/", "")
             signed_url = generate_signed_url(bucket_name, blob_name)
-            response_data.generated_images.append(ImageResponse(gcs_uri=gcs_uri, signed_url=signed_url))
+            response_data.generated_images.append(
+                ImageResponse(gcs_uri=gcs_uri, signed_url=signed_url)
+            )
 
-    except ValueError as e: # Catches Pydantic validation errors and others
+    except ValueError as e:  # Catches Pydantic validation errors and others
         raise HTTPException(status_code=400, detail=str(e))
-    except (VertexAIError, SignedUrlError, IOError) as e: # IOError for GCS upload failures
-        error_detail = e.details if hasattr(e, 'details') and e.details else str(e)
+    except (
+        VertexAIError,
+        SignedUrlError,
+        IOError,
+    ) as e:  # IOError for GCS upload failures
+        error_detail = e.details if hasattr(e, "details") and e.details else str(e)
         raise HTTPException(status_code=500, detail=error_detail)
     except Exception as e:
         # Log the exception for debugging
         print(f"Unexpected error in /virtual-try-on: {type(e).__name__} - {str(e)}")
-        raise HTTPException(status_code=500, detail=f"An unexpected error occurred: {str(e)}")
+        raise HTTPException(
+            status_code=500, detail=f"An unexpected error occurred: {str(e)}"
+        )
 
-    if not response_data.generated_images and not (response_data.original_person_image or response_data.original_product_image) :
-         raise HTTPException(status_code=500, detail="VTON processing failed to produce images and no input images were uploaded.")
+    if not response_data.generated_images and not (
+        response_data.original_person_image or response_data.original_product_image
+    ):
+        raise HTTPException(
+            status_code=500,
+            detail="VTON processing failed to produce images and no input images were uploaded.",
+        )
 
     return response_data
 
@@ -586,7 +622,7 @@ I have provided you with a website URL {analysis_url}. Please analyze the websit
 1. The brand's visual style, design aesthetic, and overall tone
 2. The brand's messaging, values, and target audience
 3. The website's color scheme, typography, and visual elements
-4. The brand's product/service positioning and unique selling points
+4. The brand's product/service positioning, and unique selling points
 5. Any brand colors, fonts, or logo styles visible on the site
 
 Instructions:

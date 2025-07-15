@@ -1,14 +1,16 @@
-
 from dotenv import load_dotenv
+from typing import Optional
 import os
 import uvicorn
 from app import create_app
 from fastmcp import FastMCP
-from app.image_generation import generate_image_imagen, generate_virtual_try_on_image, VtonParameters
-from app.gcs_utils import get_image_from_gcs, generate_signed_url, upload_base64_to_gcs
-from app.utils import VertexAIError # For error handling
-import base64
-import asyncio # For running async function
+from app.image_generation import (
+    generate_image_imagen,
+    generate_virtual_try_on_image,
+    VtonParameters,
+)
+from app.gcs_utils import generate_signed_url
+from app.utils import VertexAIError  # For error handling
 
 # Load environment variables from .env file
 load_dotenv()
@@ -30,7 +32,8 @@ print("------------------------------------")
 app = create_app()
 
 # 2. Create the FastMCP server
-mcp = FastMCP(name="GenMediaAPI")
+mcp: FastMCP = FastMCP(name="GenMediaAPI")
+
 
 # --- Tool Wrappers ---
 def generate_image_tool(
@@ -43,7 +46,7 @@ def generate_image_tool(
     safety_filter_level: str = "block_medium_and_above",
     add_watermark: bool = True,
     output_mime_type: str = "image/png",
-    seed: int = None,
+    seed: Optional[int] = None,
 ):
     """
     Generates one or more images and returns a temporary signed URL for each.
@@ -70,7 +73,7 @@ def generate_image_tool(
     bucket_name = os.getenv("GCS_BUCKET_NAME")
     if not bucket_name:
         raise ValueError("GCS_BUCKET_NAME environment variable not set")
-    
+
     image_data_list = generate_image_imagen(
         prompt=prompt,
         bucket_name=bucket_name,
@@ -89,12 +92,15 @@ def generate_image_tool(
     for image_filename, gcs_uri in image_data_list:
         blob_name = f"generated-images/{image_filename}"
         signed_url = generate_signed_url(bucket_name, blob_name)
-        results.append({
-            "image_url": f"/images/{image_filename}",
-            "gcs_uri": gcs_uri,
-            "signed_url": signed_url
-        })
+        results.append(
+            {
+                "image_url": f"/images/{image_filename}",
+                "gcs_uri": gcs_uri,
+                "signed_url": signed_url,
+            }
+        )
     return results
+
 
 def get_image_tool(filename: str):
     """
@@ -113,7 +119,7 @@ def get_image_tool(filename: str):
     bucket_name = os.getenv("GCS_BUCKET_NAME")
     if not bucket_name:
         raise ValueError("GCS_BUCKET_NAME environment variable not set")
-    
+
     blob_name = f"generated-images/{filename}"
     signed_url = generate_signed_url(bucket_name, blob_name)
     if signed_url:
@@ -123,12 +129,12 @@ def get_image_tool(filename: str):
 
 async def virtual_try_on_tool(
     person_image_gcs_uri: str,
-    person_image_mime_type: str, # e.g., "image/jpeg" or "image/png"
+    person_image_mime_type: str,  # e.g., "image/jpeg" or "image/png"
     product_image_gcs_uri: str,
-    product_image_mime_type: str, # e.g., "image/jpeg" or "image/png"
+    product_image_mime_type: str,  # e.g., "image/jpeg" or "image/png"
     sample_count: int = 1,
     base_steps: int = 32,
-    seed: int = None,
+    seed: Optional[int] = None,
     safety_setting: str = "block_medium_and_above",
     person_generation: str = "allow_adult",
     add_watermark: bool = True,
@@ -164,7 +170,7 @@ async def virtual_try_on_tool(
         seed=seed,
         safetySetting=safety_setting,
         personGeneration=person_generation,
-        addWatermark=add_watermark
+        addWatermark=add_watermark,
     )
 
     try:
@@ -176,16 +182,16 @@ async def virtual_try_on_tool(
             person_image_mime_type=person_image_mime_type,
             product_image_gcs_uri=product_image_gcs_uri,
             product_image_mime_type=product_image_mime_type,
-            params=vton_params
+            params=vton_params,
         )
     except VertexAIError as e:
         # Log the error or handle it as needed for MCP
         print(f"VTON Tool Error (VertexAIError): {e.details}")
         return {"error": "VTON generation failed.", "details": e.details}
-    except ValueError as e: # Catch other validation errors
+    except ValueError as e:  # Catch other validation errors
         print(f"VTON Tool Error (ValueError): {str(e)}")
         return {"error": "VTON input validation failed.", "details": str(e)}
-    except Exception as e: # Catch any other unexpected errors
+    except Exception as e:  # Catch any other unexpected errors
         print(f"VTON Tool Error (Exception): {str(e)}")
         return {"error": "An unexpected error occurred during VTON.", "details": str(e)}
 
@@ -195,20 +201,21 @@ async def virtual_try_on_tool(
             blob_name = gcs_uri.replace(f"gs://{bucket_name}/", "")
             try:
                 signed_url = generate_signed_url(bucket_name, blob_name)
-                results.append({
-                    "gcs_uri": gcs_uri,
-                    "signed_url": signed_url
-                })
+                results.append({"gcs_uri": gcs_uri, "signed_url": signed_url})
             except Exception as e:
                 print(f"Error generating signed URL for {gcs_uri}: {str(e)}")
-                results.append({
-                    "gcs_uri": gcs_uri,
-                    "signed_url": None, # Indicate signed URL generation failure
-                    "error": f"Failed to generate signed URL: {str(e)}"
-                })
+                results.append(
+                    {
+                        "gcs_uri": gcs_uri,
+                        "signed_url": None,  # Indicate signed URL generation failure
+                        "error": f"Failed to generate signed URL: {str(e)}",
+                    }
+                )
 
     if not results:
-        return {"error": "VTON processing returned no images or failed to get signed URLs."}
+        return {
+            "error": "VTON processing returned no images or failed to get signed URLs."
+        }
 
     return {"generated_vton_images": results}
 
@@ -224,7 +231,7 @@ mcp.tool(virtual_try_on_tool, name="virtual_try_on")
 
 
 # 4. Create the MCP sub-application
-mcp_app = mcp.http_app(path='/mcp', stateless_http=True)
+mcp_app = mcp.http_app(path="/mcp", stateless_http=True)
 
 # 5. Mount the MCP server as a sub-application
 app.mount("/mcp-server", mcp_app)

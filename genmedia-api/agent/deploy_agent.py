@@ -1,4 +1,3 @@
-
 """
 Deploys the GenMedia agent to the Vertex AI Agent Engine.
 
@@ -19,6 +18,7 @@ from dotenv import load_dotenv
 from vertexai import agent_engines
 from .agent import root_agent
 
+
 def main():
     """Initializes Vertex AI, deploys the agent, and prints the resource name."""
     # Load environment variables from .env file
@@ -33,7 +33,9 @@ def main():
 
     if not all([project_id, location, staging_bucket]):
         print("\n❌ Deployment failed: Missing required environment variables.")
-        print("Please ensure GCP_PROJECT_ID, GCP_LOCATION, and GCS_STAGING_BUCKET are set.")
+        print(
+            "Please ensure GCP_PROJECT_ID, GCP_LOCATION, and GCS_STAGING_BUCKET are set."
+        )
         return
 
     try:
@@ -54,7 +56,7 @@ def main():
         remote_agent = agent_engines.create(
             agent_engine=root_agent,
             requirements=requirements,
-            display_name="GenMedia Agent"
+            display_name="GenMedia Agent",
         )
 
         print("\n✅ Agent deployed successfully!")
@@ -63,8 +65,10 @@ def main():
 
     except Exception as e:
         print(f"\n❌ Agent deployment failed: {e}")
-        print("\nPlease check your authentication, permissions, and that the GCS bucket exists.")
+        print(
+            "\nPlease check your authentication, permissions, and that the GCS bucket exists."
+        )
+
 
 if __name__ == "__main__":
     main()
-

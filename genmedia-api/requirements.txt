@@ -11,3 +11,4 @@ pytest-asyncio
 fastmcp
 google-auth
 google-cloud-firestore
+pre-commit

@@ -14,7 +14,10 @@ AGENT_ID = os.getenv("AGENT_ID")
 # This is used by the agent to connect to its tools.
 # It defaults to the production server for deployment purposes.
 # For local development, override this in a .env file.
-MCP_SERVER_URL = os.getenv("MCP_SERVER_URL", "https://genmedia-api-535227831889.asia-southeast1.run.app/mcp-server/mcp")
+MCP_SERVER_URL = os.getenv(
+    "MCP_SERVER_URL",
+    "https://genmedia-api-535227831889.asia-southeast1.run.app/mcp-server/mcp",
+)
 
 # Google Cloud Project, Location, and Staging Bucket for Vertex AI
 GCP_PROJECT_ID = os.getenv("GCP_PROJECT_ID")

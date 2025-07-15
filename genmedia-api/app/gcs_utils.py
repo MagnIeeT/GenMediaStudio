@@ -6,18 +6,23 @@ from typing import Optional
 from .utils import SignedUrlError
 import google.auth
 from google.auth.impersonated_credentials import Credentials as ImpersonatedCredentials
+import base64
+import uuid
+import mimetypes
 
 
 def generate_signed_url(bucket_name, blob_name):
     """Generates a v4 signed URL for a blob, handling both local and prod environments."""
-    
+
     print(f"Attempting to generate signed URL for gs://{bucket_name}/{blob_name}")
     service_account_email = os.environ.get("SIGNING_SERVICE_ACCOUNT_EMAIL")
     expiration = datetime.timedelta(minutes=15)
 
     # For local development, use impersonated credentials to sign the URL.
     if service_account_email:
-        print(f"Attempting to impersonate service account '{service_account_email}' for signing URL.")
+        print(
+            f"Attempting to impersonate service account '{service_account_email}' for signing URL."
+        )
         try:
             source_credentials, _ = google.auth.default()
             signing_credentials = ImpersonatedCredentials(
@@ -30,7 +35,10 @@ def generate_signed_url(bucket_name, blob_name):
             blob = bucket.blob(blob_name)
 
             if not blob.exists():
-                raise SignedUrlError("Image not found in GCS bucket.", details={"bucket": bucket_name, "blob": blob_name})
+                raise SignedUrlError(
+                    "Image not found in GCS bucket.",
+                    details={"bucket": bucket_name, "blob": blob_name},
+                )
 
             url = blob.generate_signed_url(
                 version="v4",
@@ -45,20 +53,23 @@ def generate_signed_url(bucket_name, blob_name):
                 f"service account specified in SIGNING_SERVICE_ACCOUNT_EMAIL ('{service_account_email}')."
             )
             raise SignedUrlError(error_message, details=str(e)) from e
-    
+
     # In a deployed environment (like Cloud Run), use the IAM API to sign the URL.
     else:
         try:
             credentials, _ = google.auth.default()
             # Refresh credentials to get the access token for signing
             credentials.refresh(google.auth.transport.requests.Request())
-            
+
             storage_client = storage.Client(credentials=credentials)
             bucket = storage_client.bucket(bucket_name)
             blob = bucket.blob(blob_name)
 
             if not blob.exists():
-                raise SignedUrlError("Image not found in GCS bucket.", details={"bucket": bucket_name, "blob": blob_name})
+                raise SignedUrlError(
+                    "Image not found in GCS bucket.",
+                    details={"bucket": bucket_name, "blob": blob_name},
+                )
 
             url = blob.generate_signed_url(
                 version="v4",
@@ -85,15 +96,11 @@ def upload_to_gcs(bucket_name, source_file_name, destination_blob_name):
     blob.upload_from_filename(source_file_name)
     gcs_uri = f"gs://{bucket_name}/{destination_blob_name}"
     print(f"File {source_file_name} uploaded to {gcs_uri}.")
-    
+
     filename = os.path.basename(destination_blob_name)
-    
+
     return filename, gcs_uri
 
-
-import base64
-import uuid
-import mimetypes
 
 def upload_base64_to_gcs(
     bucket_name: str,
@@ -143,7 +150,9 @@ def upload_base64_to_gcs(
         blob.upload_from_string(image_bytes, content_type=mime_type)
     except Exception as e:
         print(f"Error uploading to GCS: {e}")
-        raise IOError(f"Failed to upload image to GCS bucket {bucket_name} at {final_blob_name}.") from e
+        raise IOError(
+            f"Failed to upload image to GCS bucket {bucket_name} at {final_blob_name}."
+        ) from e
 
     gcs_uri = f"gs://{bucket_name}/{final_blob_name}"
     filename = os.path.basename(final_blob_name)

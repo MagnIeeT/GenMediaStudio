@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronsUpDown, LogOut, Settings2 } from "lucide-react";
+import { ChevronsUpDown, LogOut, Settings2, Users2 } from "lucide-react";
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
@@ -77,6 +77,12 @@ export function NavUser({ user }: { user?: User }) {
             </DropdownMenuLabel>
             <DropdownMenuSeparator />
             <DropdownMenuGroup>
+              <Link href="/teams">
+                <DropdownMenuItem className="cursor-pointer">
+                  <Users2 />
+                  Teams
+                </DropdownMenuItem>
+              </Link>
               <Link href="/settings">
                 <DropdownMenuItem className="cursor-pointer">
                   <Settings2 />

@@ -5,6 +5,16 @@ import { z } from "zod";
 const adapter = FirestoreAdapter();
 
 export const teamRouter = createTRPCRouter({
+  addUser: privateProcedure
+    .input(z.object({ teamId: z.string(), email: z.string().email() }))
+    .mutation(async ({ input }) => {
+      const { teamId, email } = input;
+      const userId = await adapter.getUserIdByEmail(email);
+      if (!userId) {
+        throw new Error("User not found");
+      }
+      await adapter.addUserToTeam(userId, teamId);
+    }),
   create: privateProcedure
     .input(z.object({ name: z.string(), logo: z.string().nullable() }))
     .mutation(async ({ ctx, input }) => {
@@ -23,7 +33,7 @@ export const teamRouter = createTRPCRouter({
     const userId = session!.metadata.firebaseUid;
     const user = await adapter.getUser(userId);
     if (!user || !user.teams) return [];
-    const teams = await adapter.getTeams(user.teams);
+    const teams = await adapter.getTeamsWithMembers(user.teams);
     return teams;
   }),
 });

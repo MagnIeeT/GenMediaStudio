@@ -1,6 +1,15 @@
 "use client";
 
+import { AddUserForm } from "@/components/teams/add-user-form";
 import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 import {
   Table,
   TableBody,
@@ -21,6 +30,7 @@ export function TeamsTable() {
       <TableHeader>
         <TableRow>
           <TableHead>Name</TableHead>
+          <TableHead>Members</TableHead>
           <TableHead>Created At</TableHead>
           <TableHead>Actions</TableHead>
         </TableRow>
@@ -29,11 +39,25 @@ export function TeamsTable() {
         {teams?.map((team) => (
           <TableRow key={team.id}>
             <TableCell>{team.name}</TableCell>
+            <TableCell>{team.members_count}</TableCell>
             <TableCell>{new Date(team.created_at).toLocaleString()}</TableCell>
             <TableCell>
-              <Button variant="outline" size="sm">
-                Add User
-              </Button>
+              <Dialog>
+                <DialogTrigger asChild>
+                  <Button variant="outline" size="sm">
+                    Add User
+                  </Button>
+                </DialogTrigger>
+                <DialogContent>
+                  <DialogHeader className="mb-3">
+                    <DialogTitle>Add New User</DialogTitle>
+                    <DialogDescription>
+                      Add a user to {team.name}
+                    </DialogDescription>
+                  </DialogHeader>
+                  <AddUserForm teamId={team.id} />
+                </DialogContent>
+              </Dialog>
             </TableCell>
           </TableRow>
         ))}

@@ -107,6 +107,26 @@ export function FirestoreAdapter() {
       );
     },
 
+    async getTeamsWithMembers(ids: string[]) {
+      if (!ids || ids.length === 0) return [];
+      const teams = await getManyDocs(
+        C.teams.where(FieldPath.documentId(), "in", ids)
+      );
+      const teamsWithMemberCount = await Promise.all(
+        teams.map(async (team) => {
+          const membersSnapshot = await C.users
+            .where("teams", "array-contains", team.id)
+            .get();
+          return {
+            ...team,
+            members_count: membersSnapshot.size,
+            created_at: (team.created_at as Timestamp).toDate().toISOString(),
+          };
+        })
+      );
+      return teamsWithMemberCount;
+    },
+
     async getUser(id: string) {
       return await getDoc(C.users.doc(id));
     },

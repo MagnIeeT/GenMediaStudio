@@ -697,10 +697,13 @@ async def suggest_ad_prompt(request: AdGenerationPromptRequest):
 # --- Video Generation Endpoints ---
 
 
-@router.post("/video-generation", response_model=vg.VideoGenerationJob)
-def create_video_generation_route(request: vg.VideoGenerationRequest):
+@router.post("/video-generation/team/{team_id}", response_model=vg.VideoGenerationJob)
+def create_video_generation_route(team_id: str, request: vg.VideoGenerationRequest):
+    """
+    Starts a new text-to-video generation job for a team for a team.
+    """
     try:
-        job = vg.generate_video_veo(request)
+        job = vg.generate_video_veo(team_id, request)
         return job
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
@@ -714,21 +717,29 @@ def create_video_generation_route(request: vg.VideoGenerationRequest):
         )
 
 
-@router.get("/video-generation", response_model=list[vg.VideoGenerationJob])
-def get_all_video_jobs_route():
+@router.get(
+    "/video-generation/team/{team_id}",
+    response_model=vg.PaginatedVideoJobsResponse,
+)
+def get_all_video_jobs_route(
+    team_id: str, page_size: int = 10, page_token: Optional[str] = None
+):
     """
-    Lists all video generation jobs.
+    Lists all video generation jobs for a team for a team.
     """
-    return vg.get_all_video_jobs()
+    return vg.get_all_video_jobs(team_id, page_size=page_size, page_token=page_token)
 
 
-@router.get("/video-generation/{job_id}", response_model=vg.VideoGenerationJobResponse)
-def get_video_job_route(job_id: str):
+@router.get(
+    "/video-generation/{job_id}/team/{team_id}",
+    response_model=vg.VideoGenerationJobResponse,
+)
+def get_video_job_route(job_id: str, team_id: str):
     """
-    Gets the status of a specific video generation job.
+    Gets the status of a specific video generation job for a team for a team.
     If the job is still processing, it will check for an update from the backend operation.
     """
-    job = vg.check_and_update_job_status(job_id)
+    job = vg.check_and_update_job_status(team_id, job_id)
     if not job:
         raise HTTPException(status_code=404, detail="Video generation job not found")
     return job

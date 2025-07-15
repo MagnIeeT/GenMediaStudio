@@ -38,10 +38,17 @@ class VideoGenerationJobResponse(VideoGenerationJob):
     signed_url: Optional[HttpUrl] = None
 
 
-video_jobs_collection = db.collection("video_generation_jobs")
+class PaginatedVideoJobsResponse(BaseModel):
+    jobs: list[VideoGenerationJobResponse]
+    next_page_token: Optional[str] = None
 
 
-def get_video_job(job_id: str) -> Optional[VideoGenerationJobResponse]:
+def _get_video_jobs_collection(team_id: str):
+    return db.collection("teams").document(team_id).collection("video_generation_jobs")
+
+
+def get_video_job(team_id: str, job_id: str) -> Optional[VideoGenerationJobResponse]:
+    video_jobs_collection = _get_video_jobs_collection(team_id)
     job_doc = video_jobs_collection.document(job_id).get()
     if not job_doc.exists:
         return None
@@ -60,18 +67,55 @@ def get_video_job(job_id: str) -> Optional[VideoGenerationJobResponse]:
     return job
 
 
-def get_all_video_jobs() -> list[VideoGenerationJob]:
-    return [
-        VideoGenerationJob(**doc.to_dict()) for doc in video_jobs_collection.stream()
-    ]
+def get_all_video_jobs(
+    team_id: str, page_size: int = 10, page_token: Optional[str] = None
+) -> PaginatedVideoJobsResponse:
+    video_jobs_collection = _get_video_jobs_collection(team_id)
+    query = video_jobs_collection.order_by(
+        "created_at", direction=firestore.Query.DESCENDING
+    )
+
+    if page_token:
+        last_doc_snapshot = video_jobs_collection.document(page_token).get()
+        if last_doc_snapshot.exists:
+            query = query.start_after(last_doc_snapshot)
+
+    docs = list(query.limit(page_size + 1).stream())
+
+    next_page_token = None
+    if len(docs) > page_size:
+        next_page_token = docs[page_size - 1].id
+        docs_to_process = docs[:page_size]
+    else:
+        docs_to_process = docs
+
+    jobs = [VideoGenerationJob(**doc.to_dict()) for doc in docs_to_process]
+
+    updated_jobs = []
+    for job in jobs:
+        if job.status == "processing":
+            updated_job = check_and_update_job_status(team_id, job.id)
+            if updated_job:
+                updated_jobs.append(updated_job)
+        else:
+            job_with_url = get_video_job(team_id, job.id)
+            if job_with_url:
+                updated_jobs.append(job_with_url)
+
+    return PaginatedVideoJobsResponse(
+        jobs=updated_jobs, next_page_token=next_page_token
+    )
 
 
-def update_video_job(job_id: str, update_data: dict):
+def update_video_job(team_id: str, job_id: str, update_data: dict):
+    video_jobs_collection = _get_video_jobs_collection(team_id)
     job_ref = video_jobs_collection.document(job_id)
     job_ref.update(update_data)
 
 
-def generate_video_veo(request: VideoGenerationRequest) -> VideoGenerationJob:
+def generate_video_veo(
+    team_id: str, request: VideoGenerationRequest
+) -> VideoGenerationJob:
     """Generates a video using the Veo model and creates a job record in Firestore."""
     project_id = os.environ.get("GCP_PROJECT_ID")
     bucket_name = os.environ.get("GCS_BUCKET_NAME")
@@ -108,6 +152,7 @@ def generate_video_veo(request: VideoGenerationRequest) -> VideoGenerationJob:
     }
 
     job = VideoGenerationJob(**job_data)
+    video_jobs_collection = _get_video_jobs_collection(team_id)
     job_ref = video_jobs_collection.document(job.id)
 
     try:
@@ -118,7 +163,7 @@ def generate_video_veo(request: VideoGenerationRequest) -> VideoGenerationJob:
     except Conflict:
         raise ValueError(f"Video generation job with id {job.id} already exists")
 
-    created_job = get_video_job(job.id)
+    created_job = get_video_job(team_id, job.id)
     if created_job is None:
         raise ValueError(
             f"Could not retrieve video job with id {job.id} after creation."
@@ -127,9 +172,11 @@ def generate_video_veo(request: VideoGenerationRequest) -> VideoGenerationJob:
     return created_job
 
 
-def check_and_update_job_status(job_id: str) -> Optional[VideoGenerationJob]:
+def check_and_update_job_status(
+    team_id: str, job_id: str
+) -> Optional[VideoGenerationJob]:
     """Checks the status of a video generation job and updates Firestore."""
-    job = get_video_job(job_id)
+    job = get_video_job(team_id, job_id)
     if not job or not job.operation_id or job.status != "processing":
         return job
 
@@ -155,7 +202,7 @@ def check_and_update_job_status(job_id: str) -> Optional[VideoGenerationJob]:
         else:
             update_data["status"] = "failed"
 
-        update_video_job(job_id, update_data)
-        return get_video_job(job_id)
+        update_video_job(team_id, job_id, update_data)
+        return get_video_job(team_id, job_id)
 
     return job

@@ -268,13 +268,13 @@ The Brand Kit APIs allow you to manage brand kits, which include colors, logos, 
 
 ### Video Generation
 
-This set of endpoints allows you to create text-to-video generations using the Veo model, check the status of a generation job, and list all jobs.
+This set of endpoints allows you to create text-to-video generations using the Veo model, check the status of a generation job, and list all jobs for a specific team. All video generation jobs are scoped to a `team_id`.
 
 #### 1. Create a Video Generation Job
 
-Starts an asynchronous job to generate a video from a text prompt.
+Starts an asynchronous job to generate a video from a text prompt for a given team.
 
-- **URL**: `/video-generation`
+- **URL**: `/video-generation/team/{team_id}`
 - **Method**: `POST`
 - **Body**:
   ```json
@@ -300,15 +300,16 @@ Starts an asynchronous job to generate a video from a text prompt.
     "output_gcs_bucket": "gs://your-bucket/video-generation",
     "output_uri": null,
     "status": "processing",
-    "created_at": "2025-07-14T12:00:00.000Z",
-    "updated_at": "2025-07-14T12:00:00.000Z",
+    "created_at": "2025-07-15T12:00:00.000Z",
+    "updated_at": "2025-07-15T12:00:00.000Z",
     "signed_url": null
   }
   ```
 
 - **cURL Command**:
   ```bash
-  curl -X POST "http://127.0.0.1:5001/video-generation" \
+  # Replace {TEAM_ID} with a valid team identifier
+  curl -X POST "http://127.0.0.1:5001/video-generation/team/{TEAM_ID}" \
   -H "Content-Type: application/json" \
   -d '{
     "prompt": "A cinematic shot of a robot DJing in a futuristic city, neon lights reflecting on its metallic surface.",
@@ -318,9 +319,9 @@ Starts an asynchronous job to generate a video from a text prompt.
 
 #### 2. Get Job Status
 
-Retrieves the status of a specific video generation job. Once the job is complete, the response will include the GCS URI of the output video and a temporary signed URL for direct access.
+Retrieves the status of a specific video generation job for a team. If the job is still processing, its status will be checked and updated. Once the job is complete, the response will include the GCS URI of the output video and a temporary signed URL for direct access.
 
-- **URL**: `/video-generation/{job_id}`
+- **URL**: `/video-generation/{job_id}/team/{team_id}`
 - **Method**: `GET`
 - **Success Response (200 OK - Completed)**:
   ```json
@@ -331,27 +332,28 @@ Retrieves the status of a specific video generation job. Once the job is complet
     "output_gcs_bucket": "gs://your-bucket/video-generation",
     "output_uri": "gs://your-bucket/video-generation/output-video.mp4",
     "status": "completed",
-    "created_at": "2025-07-14T12:00:00.000Z",
-    "updated_at": "2025-07-14T12:05:00.000Z",
+    "created_at": "2025-07-15T12:00:00.000Z",
+    "updated_at": "2025-07-15T12:05:00.000Z",
     "signed_url": "https://storage.googleapis.com/..."
   }
   ```
 
 - **cURL Command**:
   ```bash
-  # Replace {JOB_ID} with the actual ID from the create step
-  curl -X GET "http://127.0.0.1:5001/video-generation/{JOB_ID}"
+  # Replace {JOB_ID} and {TEAM_ID} with actual IDs
+  curl -X GET "http://127.0.0.1:5001/video-generation/{JOB_ID}/team/{TEAM_ID}"
   ```
 
-#### 3. List All Video Jobs
+#### 3. List All Video Jobs for a Team
 
-Retrieves a list of all video generation jobs.
+Retrieves a list of all video generation jobs for a specific team. This endpoint automatically checks and updates the status of any jobs that are currently `processing`.
 
-- **URL**: `/video-generation`
+- **URL**: `/video-generation/team/{team_id}`
 - **Method**: `GET`
 - **cURL Command**:
   ```bash
-  curl -X GET "http://127.0.0.1:5001/video-generation"
+  # Replace {TEAM_ID} with a valid team identifier
+  curl -X GET "http://127.0.0.1:5001/video-generation/team/{TEAM_ID}"
   ```
 
 ---

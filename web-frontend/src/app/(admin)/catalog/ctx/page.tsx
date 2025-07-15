@@ -22,6 +22,24 @@ export default function Page() {
       />
       <div className="mb-8">
         <div className="mb-4">
+          <h2 className="text-3xl font-semibold">Made by You</h2>
+        </div>
+        {hasImages ? null : (
+          <div className="flex items-center justify-center h-full">
+            <NonIdealState
+              icon={<Images className="w-16 h-16 text-muted-foreground" />}
+              title="No Images Yet"
+              description="You haven't generated any images yet. Get started by creating a new one."
+              action={{
+                label: "Generate Image",
+                href: "/catalog/ctx/new",
+              }}
+            />
+          </div>
+        )}
+      </div>
+      <div className="mb-8">
+        <div className="mb-4">
           <h2 className="text-3xl font-semibold">Samples</h2>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
@@ -42,24 +60,6 @@ export default function Page() {
             </Link>
           ))}
         </div>
-      </div>
-      <div className="mb-8">
-        <div className="mb-4">
-          <h2 className="text-3xl font-semibold">Made by You</h2>
-        </div>
-        {hasImages ? null : (
-          <div className="flex items-center justify-center h-full">
-            <NonIdealState
-              icon={<Images className="w-16 h-16 text-muted-foreground" />}
-              title="No Images Yet"
-              description="You haven't generated any images yet. Get started by creating a new one."
-              action={{
-                label: "Generate Image",
-                href: "/catalog/ctx/new",
-              }}
-            />
-          </div>
-        )}
       </div>
       <Fab href="/catalog/ctx/new" tooltip="New Image">
         <Plus />

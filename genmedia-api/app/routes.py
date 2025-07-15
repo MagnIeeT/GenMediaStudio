@@ -726,13 +726,15 @@ def create_video_generation_route(team_id: str, request: vg.VideoGenerationReque
 
 @router.get(
     "/video-generation/team/{team_id}",
-    response_model=list[vg.VideoGenerationJobResponse],
+    response_model=vg.PaginatedVideoJobsResponse,
 )
-def get_all_video_jobs_route(team_id: str):
+def get_all_video_jobs_route(
+    team_id: str, page_size: int = 10, page_token: Optional[str] = None
+):
     """
     Lists all video generation jobs for a team for a team.
     """
-    return vg.get_all_video_jobs(team_id)
+    return vg.get_all_video_jobs(team_id, page_size=page_size, page_token=page_token)
 
 
 @router.get(

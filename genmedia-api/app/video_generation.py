@@ -38,6 +38,11 @@ class VideoGenerationJobResponse(VideoGenerationJob):
     signed_url: Optional[HttpUrl] = None
 
 
+class PaginatedVideoJobsResponse(BaseModel):
+    jobs: list[VideoGenerationJobResponse]
+    next_page_token: Optional[str] = None
+
+
 def _get_video_jobs_collection(team_id: str):
     return db.collection("teams").document(team_id).collection("video_generation_jobs")
 
@@ -62,11 +67,29 @@ def get_video_job(team_id: str, job_id: str) -> Optional[VideoGenerationJobRespo
     return job
 
 
-def get_all_video_jobs(team_id: str) -> list[VideoGenerationJobResponse]:
+def get_all_video_jobs(
+    team_id: str, page_size: int = 10, page_token: Optional[str] = None
+) -> PaginatedVideoJobsResponse:
     video_jobs_collection = _get_video_jobs_collection(team_id)
-    jobs = [
-        VideoGenerationJob(**doc.to_dict()) for doc in video_jobs_collection.stream()
-    ]
+    query = video_jobs_collection.order_by(
+        "created_at", direction=firestore.Query.DESCENDING
+    )
+
+    if page_token:
+        last_doc_snapshot = video_jobs_collection.document(page_token).get()
+        if last_doc_snapshot.exists:
+            query = query.start_after(last_doc_snapshot)
+
+    docs = list(query.limit(page_size + 1).stream())
+
+    next_page_token = None
+    if len(docs) > page_size:
+        next_page_token = docs[page_size - 1].id
+        docs_to_process = docs[:page_size]
+    else:
+        docs_to_process = docs
+
+    jobs = [VideoGenerationJob(**doc.to_dict()) for doc in docs_to_process]
 
     updated_jobs = []
     for job in jobs:
@@ -79,7 +102,9 @@ def get_all_video_jobs(team_id: str) -> list[VideoGenerationJobResponse]:
             if job_with_url:
                 updated_jobs.append(job_with_url)
 
-    return updated_jobs
+    return PaginatedVideoJobsResponse(
+        jobs=updated_jobs, next_page_token=next_page_token
+    )
 
 
 def update_video_job(team_id: str, job_id: str, update_data: dict):

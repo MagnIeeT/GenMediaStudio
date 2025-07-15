@@ -8,6 +8,7 @@ from app.image_generation import (
     generate_virtual_try_on_image,
     VtonParameters,
     VtonApiResponse,
+    VtonPrediction,
 )
 
 

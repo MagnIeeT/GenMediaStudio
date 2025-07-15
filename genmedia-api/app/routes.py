@@ -515,7 +515,7 @@ def save_vton_result_route(
             success=True, payload=vton_s.VtonSaveSuccessPayload(id=saved_job.id)
         )
     except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=409, detail=str(e))
     except Exception as e:
         raise HTTPException(
             status_code=500, detail=f"Failed to save VTON result: {str(e)}"
@@ -581,7 +581,7 @@ def save_product_photoshoot_route(
             payload=photoshoot_service.PhotoshootSaveSuccessPayload(id=saved_job.id),
         )
     except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=409, detail=str(e))
     except Exception as e:
         raise HTTPException(
             status_code=500, detail=f"Failed to save photoshoot result: {str(e)}"
@@ -800,29 +800,6 @@ async def scene_generation_route(request: sgs.SceneGenerationRequest):
         raise HTTPException(
             status_code=500,
             detail="GCP_PROJECT_ID or GCP_LOCATION not configured for Gemini.",
-        )
-
-    try:
-        scenes = await sgs.generate_scenes(
-            ad_description=request.ad_description,
-            number_of_scenes=request.number_of_scenes,
-            theme=request.theme,
-            gemini_model_name=request.gemini_model,
-            system_prompt=request.system_prompt,
-            aspect_ratio=request.aspect_ratio,
-            generate_image=request.generate_image,
-            project_id=gcp_project_id,
-            location=gcp_location,
-        )
-        return scenes
-    except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
-    except Exception as e:
-        print(
-            f"Unexpected error in /scene-generation: {type(e).__name__} - {str(e)}"
-        )
-        raise HTTPException(
-            status_code=500, detail=f"An unexpected error occurred: {str(e)}"
         )
 
     try:
@@ -1097,7 +1074,7 @@ def save_product_recontext_route(
             payload=recontext_s.RecontextSaveSuccessPayload(id=saved_job.id),
         )
     except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=409, detail=str(e))
     except Exception as e:
         raise HTTPException(
             status_code=500,

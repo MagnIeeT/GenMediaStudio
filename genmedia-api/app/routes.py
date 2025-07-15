@@ -528,6 +528,52 @@ def get_saved_vton_route(
 
 
 @router.post(
+    "/product-photoshoot/save/team/{team_id}",
+    response_model=photoshoot_service.PhotoshootSaveSuccessResponse,
+)
+def save_product_photoshoot_route(
+    team_id: str,
+    request: photoshoot_service.PhotoshootSaveRequest,
+    db_client: firestore.Client = Depends(db.get_db),
+):
+    """
+    Saves a product photoshoot result to Firestore for a specific team.
+    """
+    try:
+        saved_job = photoshoot_service.save_photoshoot_result(
+            team_id, request, db_client
+        )
+        return photoshoot_service.PhotoshootSaveSuccessResponse(
+            success=True,
+            payload=photoshoot_service.PhotoshootSaveSuccessPayload(id=saved_job.id),
+        )
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    except Exception as e:
+        raise HTTPException(
+            status_code=500, detail=f"Failed to save photoshoot result: {str(e)}"
+        )
+
+
+@router.get(
+    "/product-photoshoot/team/{team_id}",
+    response_model=photoshoot_service.AllPhotoshootsResponse,
+)
+def get_all_saved_photoshoots_route(
+    team_id: str, db_client: firestore.Client = Depends(db.get_db)
+):
+    """
+    Retrieves all saved product photoshoot results for a specific team.
+    """
+    try:
+        return photoshoot_service.get_all_saved_photoshoots(team_id, db_client)
+    except Exception as e:
+        raise HTTPException(
+            status_code=500, detail=f"Failed to retrieve photoshoot results: {str(e)}"
+        )
+
+
+@router.post(
     "/product-photoshoot/suggest-prompt", response_model=ProductPhotoshootPromptResponse
 )
 async def suggest_product_photoshoot_prompt(request: ProductPhotoshootPromptRequest):

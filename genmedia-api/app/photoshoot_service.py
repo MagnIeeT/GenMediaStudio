@@ -14,10 +14,156 @@ from google.genai.types import (
     EditImageConfig,
 )
 
-from .utils import (
-    VertexAIError,
-)  # Assuming VertexAIError is a custom error class in utils
+from .gcs_utils import (
+    generate_signed_url,
+)
+from .utils import VertexAIError, SignedUrlError
 from .prompts import PRODUCT_PHOTOSHOOT_GEMINI_PROMPT
+from . import db
+from fastapi import Depends
+from pydantic import BaseModel, Field, HttpUrl
+from typing import Optional, List
+from datetime import datetime
+from google.api_core.exceptions import Conflict
+from google.cloud import firestore
+
+
+# --- Pydantic Models for Firestore Persistence ---
+
+
+class PhotoshootSaveRequest(BaseModel):
+    name: str
+    generated_image_uri: str = Field(
+        ..., description="GCS URI of the selected generated image."
+    )
+    input_product_image_uri: str = Field(
+        ..., description="GCS URI of the original product image used."
+    )
+    prompt_used: str = Field(
+        ..., description="The background prompt used for generation."
+    )
+    aspect_ratio: str
+    output_mime_type: str
+
+
+class PhotoshootJob(BaseModel):
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    name: str
+    generated_image_uri: str
+    input_product_image_uri: str
+    prompt_used: str
+    aspect_ratio: str
+    output_mime_type: str
+    created_at: Optional[datetime] = None
+
+
+class PhotoshootSaveSuccessPayload(BaseModel):
+    id: str
+
+
+class PhotoshootSaveSuccessResponse(BaseModel):
+    success: bool
+    payload: PhotoshootSaveSuccessPayload
+
+
+class ImageWithSignedUrl(BaseModel):
+    gcs_uri: str
+    signed_url: HttpUrl
+
+
+class PhotoshootJobResponse(BaseModel):
+    id: str
+    name: str
+    generated_image: ImageWithSignedUrl
+    input_product_image: ImageWithSignedUrl
+    prompt_used: str
+    aspect_ratio: str
+    output_mime_type: str
+    created_at: datetime
+
+
+class AllPhotoshootsResponse(BaseModel):
+    product_photoshoots: List[PhotoshootJobResponse]
+
+
+# --- Helper Functions ---
+
+
+def _get_photoshoots_collection(team_id: str, db_client: firestore.Client):
+    return (
+        db_client.collection("teams")
+        .document(team_id)
+        .collection("product_photoshoots")
+    )
+
+
+def _get_signed_url_for_uri(gcs_uri: str) -> HttpUrl:
+    try:
+        bucket_name = gcs_uri.split("/")[2]
+        blob_name = "/".join(gcs_uri.split("/")[3:])
+        return generate_signed_url(bucket_name, blob_name)
+    except (SignedUrlError, IndexError) as e:
+        print(f"Failed to generate signed URL for {gcs_uri}: {e}")
+        return HttpUrl("https://storage.googleapis.com/placeholder.png")
+
+
+def _create_photoshoot_job_response(job_data: dict) -> PhotoshootJobResponse:
+    return PhotoshootJobResponse(
+        id=job_data["id"],
+        name=job_data["name"],
+        generated_image=ImageWithSignedUrl(
+            gcs_uri=job_data["generated_image_uri"],
+            signed_url=_get_signed_url_for_uri(job_data["generated_image_uri"]),
+        ),
+        input_product_image=ImageWithSignedUrl(
+            gcs_uri=job_data["input_product_image_uri"],
+            signed_url=_get_signed_url_for_uri(job_data["input_product_image_uri"]),
+        ),
+        prompt_used=job_data["prompt_used"],
+        aspect_ratio=job_data["aspect_ratio"],
+        output_mime_type=job_data["output_mime_type"],
+        created_at=job_data["created_at"],
+    )
+
+
+# --- Service Functions ---
+
+
+def save_photoshoot_result(
+    team_id: str,
+    save_request: PhotoshootSaveRequest,
+    db_client: firestore.Client = Depends(db.get_db),
+) -> PhotoshootJob:
+    photoshoots_collection = _get_photoshoots_collection(team_id, db_client)
+    job = PhotoshootJob(**save_request.model_dump())
+    job_ref = photoshoots_collection.document(job.id)
+
+    try:
+        job_doc = job.model_dump()
+        job_doc["created_at"] = firestore.SERVER_TIMESTAMP
+        job_ref.create(job_doc)
+    except Conflict:
+        raise ValueError(f"Photoshoot result with id {job.id} already exists.")
+
+    created_doc = job_ref.get()
+    if not created_doc.exists:
+        raise ValueError(
+            f"Could not retrieve photoshoot result with id {job.id} after creation."
+        )
+
+    return PhotoshootJob(**created_doc.to_dict())
+
+
+def get_all_saved_photoshoots(
+    team_id: str, db_client: firestore.Client = Depends(db.get_db)
+) -> AllPhotoshootsResponse:
+    photoshoots_collection = _get_photoshoots_collection(team_id, db_client)
+    photoshoot_jobs = []
+    for doc in photoshoots_collection.order_by(
+        "created_at", direction=firestore.Query.DESCENDING
+    ).stream():
+        photoshoot_jobs.append(_create_photoshoot_job_response(doc.to_dict()))
+    return AllPhotoshootsResponse(product_photoshoots=photoshoot_jobs)
 
 
 def generate_product_background_prompt(

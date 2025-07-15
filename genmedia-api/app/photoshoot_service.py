@@ -172,8 +172,6 @@ def generate_product_background_prompt(
     mime_type: str,
     gemini_model_name: str = "gemini-1.5-flash",  # Using 1.5-flash which is more stable
     gemini_prompt: str = PRODUCT_PHOTOSHOOT_GEMINI_PROMPT,
-    gemini_model_name: str = "gemini-1.5-flash",  # Using 1.5-flash which is more stable
-    gemini_prompt: str = PRODUCT_PHOTOSHOOT_GEMINI_PROMPT,
 ) -> str:
     """
     Generates a descriptive background prompt for a product image using Gemini.

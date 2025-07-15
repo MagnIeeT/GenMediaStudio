@@ -32,7 +32,7 @@ export default function Page() {
     <>
       <TitleBar
         title="Image Generation"
-        description="Generate high-quality images from text prompts, with options for style, mood, and content."
+        description="Create stunning images from scratch, using a template, or by providing a product image."
       />
       {hasImages ? null : (
         <div className="flex items-center justify-center h-full">

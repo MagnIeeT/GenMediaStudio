@@ -44,7 +44,9 @@ export const SIDEBAR_CONFIG: {
       url: "/catalog",
       icon: Images,
       items: [
-        { title: "Images", url: "/images" },
+        { title: "Virtual Try-on", url: "/vton" },
+        { title: "Photoshoot", url: "/photoshoot" },
+        { title: "Contextualization", url: "/ctx" },
         { title: "Videos", url: "/videos" },
       ],
     },

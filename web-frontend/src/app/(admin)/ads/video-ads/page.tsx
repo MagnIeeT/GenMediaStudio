@@ -15,7 +15,7 @@ export default function Page() {
     <>
       <TitleBar
         title="Advertising Creative - Videos"
-        description="Generate high-quality videos from text prompts, with options for style, mood, and content."
+        description="Produce engaging video ads by combining scenes, voiceovers, and text overlays."
       />
       {hasImages ? null : (
         <div className="flex items-center justify-center h-full">

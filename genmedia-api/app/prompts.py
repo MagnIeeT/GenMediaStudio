@@ -1,12 +1,26 @@
+DEFAULT_BRAND_EXTRACT_PROMPT = """Your sole task is to analyze a website and return its branding elements as a single, minified JSON object.
+Your entire response must be ONLY the JSON object. Do not include any other text, markdown, or explanations.
+The JSON object must have the following structure:{"colors":{"primary_color":"#RRGGBB","secondary_color":"#RRGGBB","accent_color":"#RRGGBB"},"font_family":"Font Name"}
+Instructions for extraction:
+1.  **colors**:
+    -   `primary_color`: The most dominant color on the website.
+    -   `secondary_color`: The second most used color.
+    -   `accent_color`: The color used for links, buttons, or highlights.
+    -   All colors must be in hex format.
+2.  **font_family**: The most prominent font family for headings or body text.
 
-DEFAULT_BRAND_EXTRACT_PROMPT = """You are an expert brand designer and web analyst. Your task is to analyze the provided website URL and extract its core branding elements.
+Example of a correct response:
+{"colors":{"primary_color":"#1A2B3C","secondary_color":"#D4E5F6","accent_color":"#FF6600"},"font_family":"Roboto"}
+
+Your response must be the raw JSON object and nothing else.
 
 Analyze the website and identify the following:
 1.  **Color Palette**: Determine the primary, secondary, and accent colors. Provide these as hex codes. The primary color is the most dominant color on the site. The secondary color is the next most used color. The accent color is used for calls-to-action, links, or highlights.
 2.  **Typography**: Identify the main font family used for headings or body text. If multiple are used, return the most prominent one.
 
 Return your findings as a single, minified JSON object with no other text, explanation, or markdown formatting. The JSON object must strictly follow this structure:
-{"colors":{"primary_color":"#RRGGBB","secondary_color":"#RRGGBB","accent_color":"#RRGGBB"},"font_family":"Font Name"}"""
+{"colors":{"primary_color":"#RRGGBB","secondary_color":"#RRGGBB","accent_color":"#RRGGBB"},"font_family":"Font Name"}
+"""
 
 PRODUCT_PHOTOSHOOT_GEMINI_PROMPT = """You are an expert creative assistant for product photography.
 Describe a detailed and creative background prompt for the provided product image.

@@ -158,7 +158,7 @@ class VirtualTryOnRequest(BaseModel):
         "allow_adult", description="Controls generation of people."
     )
     add_watermark: Optional[bool] = Field(
-        True, description="Whether to add an invisible watermark. Default is true."
+        False, description="Whether to add an invisible watermark. Default is true."
     )
 
     # Ensure at least one field is provided for each image
@@ -439,16 +439,17 @@ async def generate_virtual_try_on_image(
                 generated_image_mime_type = prediction.mimeType
 
                 # Define a blob name for the generated image
-
-                file_extension = mimetypes.guess_extension(generated_image_mime_type) or ".png"
+                file_extension = (
+                    mimetypes.guess_extension(generated_image_mime_type) or ".png"
+                )
                 generated_blob_name = f"{VTON_GENERATED_FOLDER}/{uuid.uuid4()}-prediction-{i}{file_extension}"
-
 
                 # Upload the base64 generated image to GCS
                 _, gcs_uri = upload_base64_to_gcs(
                     bucket_name=bucket_name,
                     base64_string=generated_image_base64,
                     desired_blob_name=generated_blob_name,
+                    default_folder=VTON_GENERATED_FOLDER,
                     mime_type=generated_image_mime_type,
                 )
                 generated_image_gcs_uris.append(gcs_uri)

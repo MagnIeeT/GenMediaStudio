@@ -703,10 +703,11 @@ async def suggest_ad_prompt(request: AdGenerationPromptRequest):
 
 # --- Video Generation Endpoints ---
 
+
 @router.post("/video-generation/team/{team_id}", response_model=vg.VideoGenerationJob)
 def create_video_generation_route(team_id: str, request: vg.VideoGenerationRequest):
     """
-    Starts a new text-to-video generation job for a team.
+    Starts a new text-to-video generation job for a team for a team.
     """
     try:
         job = vg.generate_video_veo(team_id, request)
@@ -723,17 +724,24 @@ def create_video_generation_route(team_id: str, request: vg.VideoGenerationReque
         )
 
 
-@router.get("/video-generation/team/{team_id}", response_model=list[vg.VideoGenerationJobResponse])
+@router.get(
+    "/video-generation/team/{team_id}",
+    response_model=list[vg.VideoGenerationJobResponse],
+)
 def get_all_video_jobs_route(team_id: str):
     """
-    Lists all video generation jobs for a team.
+    Lists all video generation jobs for a team for a team.
     """
     return vg.get_all_video_jobs(team_id)
 
-@router.get("/video-generation/{job_id}/team/{team_id}", response_model=vg.VideoGenerationJobResponse)
+
+@router.get(
+    "/video-generation/{job_id}/team/{team_id}",
+    response_model=vg.VideoGenerationJobResponse,
+)
 def get_video_job_route(job_id: str, team_id: str):
     """
-    Gets the status of a specific video generation job for a team.
+    Gets the status of a specific video generation job for a team for a team.
     If the job is still processing, it will check for an update from the backend operation.
     """
     job = vg.check_and_update_job_status(team_id, job_id)

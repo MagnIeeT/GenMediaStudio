@@ -39,7 +39,7 @@ class VideoGenerationJobResponse(VideoGenerationJob):
 
 
 def _get_video_jobs_collection(team_id: str):
-    return db.collection('teams').document(team_id).collection('video_generation_jobs')
+    return db.collection("teams").document(team_id).collection("video_generation_jobs")
 
 
 def get_video_job(team_id: str, job_id: str) -> Optional[VideoGenerationJobResponse]:
@@ -62,14 +62,15 @@ def get_video_job(team_id: str, job_id: str) -> Optional[VideoGenerationJobRespo
     return job
 
 
-
 def get_all_video_jobs(team_id: str) -> list[VideoGenerationJobResponse]:
     video_jobs_collection = _get_video_jobs_collection(team_id)
-    jobs = [VideoGenerationJob(**doc.to_dict()) for doc in video_jobs_collection.stream()]
-    
+    jobs = [
+        VideoGenerationJob(**doc.to_dict()) for doc in video_jobs_collection.stream()
+    ]
+
     updated_jobs = []
     for job in jobs:
-        if job.status == 'processing':
+        if job.status == "processing":
             updated_job = check_and_update_job_status(team_id, job.id)
             if updated_job:
                 updated_jobs.append(updated_job)
@@ -80,13 +81,16 @@ def get_all_video_jobs(team_id: str) -> list[VideoGenerationJobResponse]:
 
     return updated_jobs
 
+
 def update_video_job(team_id: str, job_id: str, update_data: dict):
     video_jobs_collection = _get_video_jobs_collection(team_id)
     job_ref = video_jobs_collection.document(job_id)
     job_ref.update(update_data)
 
 
-def generate_video_veo(team_id: str, request: VideoGenerationRequest) -> VideoGenerationJob:
+def generate_video_veo(
+    team_id: str, request: VideoGenerationRequest
+) -> VideoGenerationJob:
     """Generates a video using the Veo model and creates a job record in Firestore."""
     project_id = os.environ.get("GCP_PROJECT_ID")
     bucket_name = os.environ.get("GCS_BUCKET_NAME")
@@ -143,10 +147,12 @@ def generate_video_veo(team_id: str, request: VideoGenerationRequest) -> VideoGe
     return created_job
 
 
-def check_and_update_job_status(team_id: str, job_id: str) -> Optional[VideoGenerationJob]:
+def check_and_update_job_status(
+    team_id: str, job_id: str
+) -> Optional[VideoGenerationJob]:
     """Checks the status of a video generation job and updates Firestore."""
     job = get_video_job(team_id, job_id)
-    if not job or not job.operation_id or job.status != 'processing':
+    if not job or not job.operation_id or job.status != "processing":
         return job
 
     project_id = os.environ.get("GCP_PROJECT_ID")
@@ -170,7 +176,7 @@ def check_and_update_job_status(team_id: str, job_id: str) -> Optional[VideoGene
                 update_data["status"] = "completed_with_no_output"
         else:
             update_data["status"] = "failed"
-        
+
         update_video_job(team_id, job_id, update_data)
         return get_video_job(team_id, job_id)
 

@@ -18,4 +18,12 @@ export const teamRouter = createTRPCRouter({
 
       return { teamId };
     }),
+  list: privateProcedure.query(async ({ ctx }) => {
+    const { session } = ctx;
+    const userId = session!.metadata.firebaseUid;
+    const user = await adapter.getUser(userId);
+    if (!user || !user.teams) return [];
+    const teams = await adapter.getTeams(user.teams);
+    return teams;
+  }),
 });

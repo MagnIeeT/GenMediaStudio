@@ -1,6 +1,11 @@
 import type { DBUser } from "@/types/user";
 import { applicationDefault, getApps, initializeApp } from "firebase-admin/app";
-import { FieldPath, FieldValue, getFirestore } from "firebase-admin/firestore";
+import {
+  FieldPath,
+  FieldValue,
+  getFirestore,
+  type Timestamp,
+} from "firebase-admin/firestore";
 
 export const adminApp =
   getApps().length === 0
@@ -74,7 +79,10 @@ export function FirestoreAdapter() {
     },
 
     async createTeam(team: { name: string; logo: string | null }) {
-      const { id } = await C.teams.add(team);
+      const { id } = await C.teams.add({
+        ...team,
+        created_at: FieldValue.serverTimestamp(),
+      });
       return id;
     },
 
@@ -91,6 +99,11 @@ export function FirestoreAdapter() {
       if (!ids || ids.length === 0) return [];
       return await getManyDocs(
         C.teams.where(FieldPath.documentId(), "in", ids)
+      ).then((teams) =>
+        teams.map((team) => ({
+          ...team,
+          created_at: (team.created_at as Timestamp).toDate().toISOString(),
+        }))
       );
     },
 

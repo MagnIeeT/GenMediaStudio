@@ -156,11 +156,11 @@ This endpoint performs a virtual try-on by applying a product image to a person'
 
 ### Brand Kit APIs
 
-The Brand Kit APIs allow you to manage brand kits, which include colors, logos, and fonts.
+The Brand Kit APIs allow you to manage brand kits, which include colors, logos, and fonts, scoped to a specific team.
 
 #### Create a Brand Kit
 
-- **URL**: `/brand-kits`
+- **URL**: `/brand-kits/team/{team_id}`
 - **Method**: `POST`
 - **Body**:
   ```json
@@ -172,97 +172,135 @@ The Brand Kit APIs allow you to manage brand kits, which include colors, logos, 
       "accent_color": "#ead7c3"
     },
     "logo_set": {
-      "horizontal_dark": "https://via.placeholder.com/150",
-      "horizontal_light": "https://via.placeholder.com/150",
-      "vertical_dark": "https://via.placeholder.com/150",
-      "vertical_light": "https://via.placeholder.com/150",
-      "square_dark": "https://via.placeholder.com/150",
-      "square_light": "https://via.placeholder.com/150"
+      "primary_logo": "https://example.com/logo.png",
+      "secondary_logo": "https://example.com/logo_secondary.png"
     },
     "font_family": "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap",
     "web_source": "https://www.giva.com"
   }
   ```
-- **cURL Command**:
-  ```bash
-  curl -X POST http://127.0.0.1:5001/brand-kits \
-  -H "Content-Type: application/json" \
-  -d '{
-    "name": "Brand Kit 1",
-    "colors": {
-      "primary_color": "#dce0d9",
-      "secondary_color": "#fbf6ef",
-      "accent_color": "#ead7c3"
-    },
-    "logo_set": {
-      "horizontal_dark": "https://via.placeholder.com/150",
-      "horizontal_light": "https://via.placeholder.com/150",
-      "vertical_dark": "https://via.placeholder.com/150",
-      "vertical_light": "https://via.placeholder.com/150",
-      "square_dark": "https://via.placeholder.com/150",
-      "square_light": "https://via.placeholder.com/150"
-    },
-    "font_family": "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap",
-    "web_source": "https://www.giva.com"
-  }'
-  ```
 
 #### Get a Brand Kit
 
-- **URL**: `/brand-kits/{brand_kit_id}`
+- **URL**: `/brand-kits/{brand_kit_id}/team/{team_id}`
 - **Method**: `GET`
-- **cURL Command**:
-  ```bash
-  curl http://127.0.0.1:5001/brand-kits/brand-kit-1
-  ```
 
-#### Get All Brand Kits
+#### Get All Brand Kits for a Team
 
-- **URL**: `/brand-kits`
+- **URL**: `/brand-kits/team/{team_id}`
 - **Method**: `GET`
-- **cURL Command**:
-  ```bash
-  curl http://127.0.0.1:5001/brand-kits
-  ```
 
 #### Update a Brand Kit
 
-- **URL**: `/brand-kits/{brand_kit_id}`
+- **URL**: `/brand-kits/{brand_kit_id}/team/{team_id}`
 - **Method**: `PUT`
 - **Body**: (Same as the create request)
-- **cURL Command**:
-  ```bash
-  curl -X PUT http://127.0.0.1:5001/brand-kits/brand-kit-1 \
-  -H "Content-Type: application/json" \
-  -d '{
-    "id": "brand-kit-1",
-    "name": "Updated Brand Kit 1",
-    "colors": {
-      "primary_color": "#000000",
-      "secondary_color": "#ffffff",
-      "accent_color": "#ff0000"
-    },
-    "logo_set": {
-      "horizontal_dark": "https://via.placeholder.com/150",
-      "horizontal_light": "https://via.placeholder.com/150",
-      "vertical_dark": "https://via.placeholder.com/150",
-      "vertical_light": "https://via.placeholder.com/150",
-      "square_dark": "https://via.placeholder.com/150",
-      "square_light": "https://via.placeholder.com/150"
-    },
-    "font_family": "https://fonts.googleapis.com/css2?family=Roboto&display=swap",
-    "web_source": "https://www.example.com"
-  }'
-  ```
 
 #### Delete a Brand Kit
 
-- **URL**: `/brand-kits/{brand_kit_id}`
+- **URL**: `/brand-kits/{brand_kit_id}/team/{team_id}`
 - **Method**: `DELETE`
-- **cURL Command**:
-  ```bash
-  curl -X DELETE http://127.0.0.1:5001/brand-kits/brand-kit-1
+
+---
+
+### Virtual Try-On (VTON)
+
+These endpoints allow for the generation and persistence of Virtual Try-On images.
+
+#### Generate a VTON Image
+- **URL**: `/virtual-try-on`
+- **Method**: `POST`
+- **Body**: See the original documentation.
+
+#### Save a VTON Result
+- **URL**: `/virtual-try-on/save/team/{team_id}`
+- **Method**: `POST`
+- **Body**:
+  ```json
+  {
+    "name": "My Custom VTON Look",
+    "generated_image_uri": "gs://...",
+    "person_image_uri": "gs://...",
+    "product_image_uri": "gs://...",
+    "original_generation_params": {}
+  }
   ```
+
+#### Get All Saved VTON Results
+- **URL**: `/virtual-try-on/team/{team_id}`
+- **Method**: `GET`
+
+---
+
+### Product Photoshoot
+
+These endpoints allow for the generation and persistence of product photoshoot images.
+
+#### Suggest a Product Photoshoot Prompt
+- **URL**: `/product-photoshoot/suggest-prompt`
+- **Method**: `POST`
+- **Body**: See the original documentation.
+
+#### Generate a Product Photoshoot Image
+- **URL**: `/product-photoshoot/generate-image`
+- **Method**: `POST`
+- **Body**: See the original documentation.
+
+#### Save a Product Photoshoot Result
+- **URL**: `/product-photoshoot/save/team/{team_id}`
+- **Method**: `POST`
+- **Body**:
+  ```json
+  {
+    "name": "Luxury Watch on Marble",
+    "generated_image_uri": "gs://...",
+    "input_product_image_uri": "gs://...",
+    "prompt_used": "A sleek black marble surface...",
+    "aspect_ratio": "1:1",
+    "output_mime_type": "image/png"
+  }
+  ```
+
+#### Get All Saved Product Photoshoots
+- **URL**: `/product-photoshoot/team/{team_id}`
+- **Method**: `GET`
+
+---
+
+### Product Recontextualization
+
+These endpoints allow for the generation and persistence of product recontextualization images.
+
+#### Generate a Product Recontextualization Image
+- **URL**: `/product-recontext`
+- **Method**: `POST`
+- **Body**: See the original documentation.
+
+#### Save a Product Recontextualization Result
+- **URL**: `/product-recontext/save/team/{team_id}`
+- **Method**: `POST`
+- **Body**:
+  ```json
+  {
+    "name": "Coffee Mug in Cafe",
+    "generated_image_uri": "gs://...",
+    "input_product_images_uris": ["gs://..."],
+    "prompt": "A cozy cafe setting...",
+    "product_description": "A sleek, silver smart coffee mug.",
+    "enhance_prompt": true,
+    "base_steps": 32,
+    "sample_count": 1,
+    "seed": 12345,
+    "safety_setting": "block_medium_and_above",
+    "person_generation": "allow_adult",
+    "add_watermark": true
+  }
+  ```
+
+#### Get All Saved Product Recontextualization Results
+- **URL**: `/product-recontext/team/{team_id}`
+- **Method**: `GET`
+
 
 ---
 

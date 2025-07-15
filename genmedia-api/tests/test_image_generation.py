@@ -193,6 +193,7 @@ async def test_generate_virtual_try_on_image_success(
     mock_upload_base64_to_gcs.assert_called_once_with(
         bucket_name="test-bucket",
         base64_string="dGVzdF9pbWFnZQ==",
+        default_folder="vton-generated-images",
         desired_blob_name=unittest.mock.ANY,  # Path is generated with UUID
         mime_type="image/png",
     )

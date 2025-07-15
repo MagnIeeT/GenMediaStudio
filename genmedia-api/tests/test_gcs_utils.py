@@ -204,7 +204,7 @@ def test_upload_base64_to_gcs_success_no_desired_name(
     expected_blob_name = "vton-inputs/mockuuid.jpg"  # .jpg from image/jpeg
 
     filename, gcs_uri = upload_base64_to_gcs(
-        bucket_name, base64_string, mime_type=mime_type
+        bucket_name, base64_string, "vton-inputs", mime_type=mime_type
     )
 
     mock_b64decode.assert_called_once_with(base64_string)
@@ -238,6 +238,7 @@ def test_upload_base64_to_gcs_success_with_desired_name(
     filename, gcs_uri = upload_base64_to_gcs(
         bucket_name,
         base64_string,
+        "vton-inputs",
         desired_blob_name=desired_blob_name,
         mime_type=mime_type,
     )
@@ -264,7 +265,9 @@ def test_upload_base64_to_gcs_decoding_error(mock_b64decode, mock_storage_client
     base64_string = "invalid-base64"
 
     with pytest.raises(ValueError, match="Invalid base64 string provided."):
-        upload_base64_to_gcs("test-bucket", base64_string, mime_type="image/png")
+        upload_base64_to_gcs(
+            "test-bucket", base64_string, "vton-inputs", mime_type="image/png"
+        )
 
 
 @patch("base64.b64decode")
@@ -279,7 +282,9 @@ def test_upload_base64_to_gcs_upload_error(
     base64_string = "c29tZV9kYXRh"  # "some_data"
 
     with pytest.raises(IOError, match="Failed to upload image to GCS bucket"):
-        upload_base64_to_gcs("test-bucket", base64_string, mime_type="image/png")
+        upload_base64_to_gcs(
+            "test-bucket", base64_string, "vton-inputs", mime_type="image/png"
+        )
 
 
 def test_upload_base64_to_gcs_name_generation_default_path(
@@ -292,6 +297,7 @@ def test_upload_base64_to_gcs_name_generation_default_path(
         upload_base64_to_gcs(
             "test-bucket",
             "ZGF0YQ==",
+            "vton-inputs",
             desired_blob_name="myimage.webp",
             mime_type="image/webp",
         )
@@ -309,7 +315,9 @@ def test_upload_base64_to_gcs_name_generation_unknown_mime(
     """
     Should default to .png if mime type extension cannot be guessed.
     """
-    upload_base64_to_gcs("test-bucket", "ZGF0YQ==", mime_type="image/weird")
+    upload_base64_to_gcs(
+        "test-bucket", "ZGF0YQ==", "vton-inputs", mime_type="image/weird"
+    )
     # Expected blob name based on mock_uuid and default .png extension
     expected_blob_name = "vton-inputs/mockuuid.png"
     mock_storage_client.bucket().blob.assert_called_once_with(expected_blob_name)

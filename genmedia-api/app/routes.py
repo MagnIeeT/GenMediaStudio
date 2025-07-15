@@ -2,8 +2,7 @@ from fastapi import APIRouter, HTTPException
 from typing import Optional
 import os
 from pydantic import BaseModel, Field, HttpUrl
-from typing import Optional
-from .gcs_utils import get_image_from_gcs, generate_signed_url
+from .gcs_utils import generate_signed_url
 from .image_generation import (
     generate_image_imagen,
     IMAGEN_MODELS,
@@ -13,12 +12,23 @@ from .image_generation import (
     VtonParameters,
     generate_virtual_try_on_image,
 )
-from .gcs_utils import upload_base64_to_gcs, copy_gcs_object_and_get_new_uri # For uploading input images
+from .gcs_utils import (
+    upload_base64_to_gcs,
+    copy_gcs_object_and_get_new_uri,
+)  # For uploading input images
 from .utils import VertexAIError, SignedUrlError
 from enum import Enum
 from . import brand_kit as bk
-import uuid
 from . import video_generation as vg
+from .photoshoot_models import (
+    ProductPhotoshootPromptRequest,
+    ProductPhotoshootPromptResponse,
+    ProductPhotoshootGenerateRequest,
+    ProductPhotoshootGenerateResponse,
+    GeneratedImageDetail,
+)
+from . import photoshoot_service  # Import the new service
+from google.cloud import storage
 
 router = APIRouter()
 
@@ -33,28 +43,24 @@ VTON_INPUT_FOLDER = "vton-inputs"
 
 # Example: from .photoshoot_models import AspectRatioEnum as PSApectRatioEnum # Alias if names conflict
 
+
 # --- Helper Functions ---
 def get_photoshoot_bucket_name():
     bucket_name = os.environ.get("PHOTOSHOOT_GCS_BUCKET_NAME")
     if not bucket_name:
         bucket_name = os.environ.get("GCS_BUCKET_NAME")
     if not bucket_name:
-        raise HTTPException(status_code=500, detail="PHOTOSHOOT_GCS_BUCKET_NAME or GCS_BUCKET_NAME not configured.")
+        raise HTTPException(
+            status_code=500,
+            detail="PHOTOSHOOT_GCS_BUCKET_NAME or GCS_BUCKET_NAME not configured.",
+        )
     return bucket_name
 
+
 # --- Model Imports ---
-from .photoshoot_models import (
-    ProductPhotoshootPromptRequest,
-    ProductPhotoshootPromptResponse,
-    ProductPhotoshootGenerateRequest,
-    ProductPhotoshootGenerateResponse,
-    GeneratedImageDetail
-)
-from . import photoshoot_service # Import the new service
 
 # For downloading image from GCS to pass bytes to Gemini
-from google.cloud import storage
-from io import BytesIO
+
 
 class ModelEnum(str, Enum):
     imagen4 = "imagen4"
@@ -122,6 +128,8 @@ def get_image(filename: str):
         else:
             raise HTTPException(status_code=404, detail="Image not found")
     except SignedUrlError as e:
+        if "Image not found" in str(e):
+            raise HTTPException(status_code=404, detail="Image not found")
         # Catching potential errors during signed URL generation, though the primary
         # check for existence is now handled by the absence of a returned URL.
         raise HTTPException(
@@ -224,7 +232,6 @@ def delete_brand_kit_route(brand_kit_id: str):
 
 @router.post("/virtual-try-on", response_model=VirtualTryOnResponse)
 async def virtual_try_on_route(request: VirtualTryOnRequest):
-    
     bucket_name = os.environ.get("GCS_BUCKET_NAME")
     if not bucket_name:
         raise HTTPException(status_code=500, detail="GCS_BUCKET_NAME not configured")
@@ -353,16 +360,22 @@ async def virtual_try_on_route(request: VirtualTryOnRequest):
 
 # --- Product Photoshoot Endpoints ---
 
-@router.post("/product-photoshoot/suggest-prompt", response_model=ProductPhotoshootPromptResponse)
+
+@router.post(
+    "/product-photoshoot/suggest-prompt", response_model=ProductPhotoshootPromptResponse
+)
 async def suggest_product_photoshoot_prompt(request: ProductPhotoshootPromptRequest):
     gcp_project_id = os.environ.get("GCP_PROJECT_ID")
-    gcp_location = os.environ.get("GCP_LOCATION") # Required for Gemini client
+    gcp_location = os.environ.get("GCP_LOCATION")  # Required for Gemini client
     if not gcp_project_id or not gcp_location:
-        raise HTTPException(status_code=500, detail="GCP_PROJECT_ID or GCP_LOCATION not configured for Gemini.")
+        raise HTTPException(
+            status_code=500,
+            detail="GCP_PROJECT_ID or GCP_LOCATION not configured for Gemini.",
+        )
 
     bucket_name = get_photoshoot_bucket_name()
     input_image_gcs_uri = None
-    processed_image_blob_name = None # To store the path within the bucket
+    processed_image_blob_name = None  # To store the path within the bucket
 
     try:
         if request.image_base64:
@@ -370,91 +383,128 @@ async def suggest_product_photoshoot_prompt(request: ProductPhotoshootPromptRequ
                 bucket_name=bucket_name,
                 base64_string=request.image_base64,
                 default_folder=PHOTOSHOOT_INPUT_FOLDER,
-                mime_type=request.mime_type.value # Get value from Enum
+                mime_type=request.mime_type.value,  # Get value from Enum
             )
-            processed_image_blob_name = input_image_gcs_uri.replace(f"gs://{bucket_name}/", "")
+            processed_image_blob_name = input_image_gcs_uri.replace(
+                f"gs://{bucket_name}/", ""
+            )
 
         elif request.image_gcs_uri:
-            source_bucket = request.image_gcs_uri.split('/')[2]
-            source_blob = '/'.join(request.image_gcs_uri.split('/')[3:])
+            source_bucket = request.image_gcs_uri.split("/")[2]
+            source_blob = "/".join(request.image_gcs_uri.split("/")[3:])
 
             input_image_gcs_uri, new_filename = copy_gcs_object_and_get_new_uri(
                 source_bucket_name=source_bucket,
                 source_blob_name=source_blob,
                 dest_bucket_name=bucket_name,
                 dest_folder=PHOTOSHOOT_INPUT_FOLDER,
-                new_filename_stem="product_input"
+                new_filename_stem="product_input",
             )
-            processed_image_blob_name = input_image_gcs_uri.replace(f"gs://{bucket_name}/", "")
+            processed_image_blob_name = input_image_gcs_uri.replace(
+                f"gs://{bucket_name}/", ""
+            )
 
         if not input_image_gcs_uri or not processed_image_blob_name:
-             raise HTTPException(status_code=400, detail="Could not obtain GCS URI for the input image.")
+            raise HTTPException(
+                status_code=400, detail="Could not obtain GCS URI for the input image."
+            )
 
         # Download image bytes from GCS for Gemini
         storage_client = storage.Client()
         img_bucket = storage_client.bucket(bucket_name)
         blob = img_bucket.blob(processed_image_blob_name)
         if not blob.exists():
-            raise HTTPException(status_code=404, detail=f"Processed input image not found in GCS: {input_image_gcs_uri}")
+            raise HTTPException(
+                status_code=404,
+                detail=f"Processed input image not found in GCS: {input_image_gcs_uri}",
+            )
 
         image_bytes = blob.download_as_bytes()
 
         # Determine mime type for Gemini (Pydantic model ensures request.mime_type is valid if base64)
         # If GCS URI was given, try to get content type from blob, else fallback or require it.
-        actual_mime_type = request.mime_type.value if request.mime_type else blob.content_type
+        actual_mime_type = (
+            request.mime_type.value if request.mime_type else blob.content_type
+        )
         if not actual_mime_type:
             # Attempt to guess or raise error if essential and not found
             # For now, rely on it being set if base64, or GCS metadata
-             raise HTTPException(status_code=400, detail=f"Could not determine MIME type for image at {input_image_gcs_uri}. Please provide if using GCS URI without clear content type.")
-
+            raise HTTPException(
+                status_code=400,
+                detail=f"Could not determine MIME type for image at {input_image_gcs_uri}. Please provide if using GCS URI without clear content type.",
+            )
 
         suggested_prompt_str = photoshoot_service.generate_product_background_prompt(
             image_bytes=image_bytes,
             mime_type=actual_mime_type,
-            gemini_model_name=request.gemini_model
+            gemini_model_name=request.gemini_model,
         )
 
         return ProductPhotoshootPromptResponse(
             input_image_gcs_uri=input_image_gcs_uri,
-            suggested_prompt=suggested_prompt_str
+            suggested_prompt=suggested_prompt_str,
         )
 
-    except ValueError as e: # Pydantic validation or other value errors
+    except ValueError as e:  # Pydantic validation or other value errors
         raise HTTPException(status_code=400, detail=str(e))
     except (VertexAIError, SignedUrlError, IOError) as e:
-        error_detail = e.details if hasattr(e, 'details') and e.details else str(e)
+        error_detail = e.details if hasattr(e, "details") and e.details else str(e)
         raise HTTPException(status_code=500, detail=error_detail)
     except Exception as e:
-        print(f"Unexpected error in /product-photoshoot/suggest-prompt: {type(e).__name__} - {str(e)}")
-        raise HTTPException(status_code=500, detail=f"An unexpected error occurred: {str(e)}")
+        print(
+            f"Unexpected error in /product-photoshoot/suggest-prompt: {type(e).__name__} - {str(e)}"
+        )
+        raise HTTPException(
+            status_code=500, detail=f"An unexpected error occurred: {str(e)}"
+        )
 
 
-@router.post("/product-photoshoot/generate-image", response_model=ProductPhotoshootGenerateResponse)
+@router.post(
+    "/product-photoshoot/generate-image",
+    response_model=ProductPhotoshootGenerateResponse,
+)
 async def generate_product_photoshoot_image(request: ProductPhotoshootGenerateRequest):
     gcp_project_id = os.environ.get("GCP_PROJECT_ID")
     gcp_location = os.environ.get("GCP_LOCATION")
     if not gcp_project_id or not gcp_location:
-        raise HTTPException(status_code=500, detail="GCP_PROJECT_ID or GCP_LOCATION not configured.")
+        raise HTTPException(
+            status_code=500, detail="GCP_PROJECT_ID or GCP_LOCATION not configured."
+        )
 
     output_bucket_name = get_photoshoot_bucket_name()
 
     # Validate input_image_gcs_uri is from the correct bucket and folder
     expected_prefix = f"gs://{output_bucket_name}/{PHOTOSHOOT_INPUT_FOLDER}/"
     if not request.input_image_gcs_uri.startswith(expected_prefix):
-        raise HTTPException(status_code=400, detail=f"Invalid input_image_gcs_uri. Must be an image from the '{PHOTOSHOOT_INPUT_FOLDER}' directory.")
+        raise HTTPException(
+            status_code=400,
+            detail=f"Invalid input_image_gcs_uri. Must be an image from the '{PHOTOSHOOT_INPUT_FOLDER}' directory.",
+        )
 
     try:
-        generated_image_details_list = photoshoot_service.generate_photoshoot_image_imagen3(
-            input_image_gcs_uri=request.input_image_gcs_uri,
-            prompt=request.prompt,
-            num_images=request.number_of_images,
-            aspect_ratio=request.aspect_ratio.value if request.aspect_ratio else "1:1", # Pass enum value
-            operation_mode=request.operation_mode.value if request.operation_mode else "background_swap", # Pass enum value
-            output_mime_type=request.output_mime_type.value if request.output_mime_type else "image/png",
-            output_bucket_name=output_bucket_name,
-            output_folder=PHOTOSHOOT_GENERATED_FOLDER,
-            project_id=gcp_project_id,
-            location=gcp_location
+        generated_image_details_list = (
+            photoshoot_service.generate_photoshoot_image_imagen3(
+                input_image_gcs_uri=request.input_image_gcs_uri,
+                prompt=request.prompt,
+                num_images=request.number_of_images,
+                aspect_ratio=(
+                    request.aspect_ratio.value if request.aspect_ratio else "1:1"
+                ),  # Pass enum value
+                operation_mode=(
+                    request.operation_mode.value
+                    if request.operation_mode
+                    else "background_swap"
+                ),  # Pass enum value
+                output_mime_type=(
+                    request.output_mime_type.value
+                    if request.output_mime_type
+                    else "image/png"
+                ),
+                output_bucket_name=output_bucket_name,
+                output_folder=PHOTOSHOOT_GENERATED_FOLDER,
+                project_id=gcp_project_id,
+                location=gcp_location,
+            )
         )
 
         response_images = []
@@ -462,41 +512,65 @@ async def generate_product_photoshoot_image(request: ProductPhotoshootGenerateRe
             # Blob name for generated image is path after bucket
             blob_name = gcs_uri.replace(f"gs://{output_bucket_name}/", "")
             signed_url = generate_signed_url(output_bucket_name, blob_name)
-            response_images.append(GeneratedImageDetail(gcs_uri=gcs_uri, signed_url=signed_url))
+            response_images.append(
+                GeneratedImageDetail(gcs_uri=gcs_uri, signed_url=signed_url)
+            )
 
         if not response_images:
-            raise HTTPException(status_code=500, detail="Image generation failed to produce any images.")
+            raise HTTPException(
+                status_code=500, detail="Image generation failed to produce any images."
+            )
 
         return ProductPhotoshootGenerateResponse(
             input_image_gcs_uri=request.input_image_gcs_uri,
             generated_images=response_images,
-            prompt_used=request.prompt
+            prompt_used=request.prompt,
         )
 
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
     except (VertexAIError, SignedUrlError, IOError) as e:
-        error_detail = e.details if hasattr(e, 'details') and e.details else str(e)
+        error_detail = e.details if hasattr(e, "details") and e.details else str(e)
         raise HTTPException(status_code=500, detail=error_detail)
     except Exception as e:
-        print(f"Unexpected error in /product-photoshoot/generate-image: {type(e).__name__} - {str(e)}")
-        raise HTTPException(status_code=500, detail=f"An unexpected error occurred: {str(e)}")
+        print(
+            f"Unexpected error in /product-photoshoot/generate-image: {type(e).__name__} - {str(e)}"
+        )
+        raise HTTPException(
+            status_code=500, detail=f"An unexpected error occurred: {str(e)}"
+        )
+
 
 # --- Ad Generation Models ---
 class AdGenerationPromptRequest(BaseModel):
     prompt: str = Field(..., description="User's initial prompt for the ad")
-    brand_kit_id: Optional[str] = Field(None, description="Optional ID of the brand kit to use for guidelines")
-    url: Optional[HttpUrl] = Field(None, description="Optional website URL to analyze for brand insights")
-    gemini_model: str = Field("gemini-2.0-flash-exp", description="Gemini model to use for prompt generation")
+    brand_kit_id: Optional[str] = Field(
+        None, description="Optional ID of the brand kit to use for guidelines"
+    )
+    url: Optional[HttpUrl] = Field(
+        None, description="Optional website URL to analyze for brand insights"
+    )
+    gemini_model: str = Field(
+        "gemini-2.0-flash-exp", description="Gemini model to use for prompt generation"
+    )
+
 
 class AdGenerationPromptResponse(BaseModel):
-    brand_kit_id: Optional[str] = Field(None, description="ID of the brand kit used (if any)")
+    brand_kit_id: Optional[str] = Field(
+        None, description="ID of the brand kit used (if any)"
+    )
     url: Optional[str] = Field(None, description="Website URL analyzed (if any)")
     original_prompt: str = Field(..., description="User's original prompt")
-    enhanced_prompt: str = Field(..., description="Enhanced prompt following brand guidelines")
-    brand_kit_name: Optional[str] = Field(None, description="Name of the brand kit used (if any)")
+    enhanced_prompt: str = Field(
+        ..., description="Enhanced prompt following brand guidelines"
+    )
+    brand_kit_name: Optional[str] = Field(
+        None, description="Name of the brand kit used (if any)"
+    )
+
 
 # --- Ad Generation Endpoints ---
+
 
 @router.post("/ad-generation/suggest-prompt", response_model=AdGenerationPromptResponse)
 async def suggest_ad_prompt(request: AdGenerationPromptRequest):
@@ -506,23 +580,29 @@ async def suggest_ad_prompt(request: AdGenerationPromptRequest):
     # Validate that at least one source is provided
     if not request.brand_kit_id and not request.url:
         raise HTTPException(
-            status_code=400, 
-            detail="Either 'brand_kit_id' or 'url' must be provided for prompt enhancement"
+            status_code=400,
+            detail="Either 'brand_kit_id' or 'url' must be provided for prompt enhancement",
         )
-    
+
     # Get the brand kit if provided
     brand_kit = None
     if request.brand_kit_id:
         brand_kit = bk.get_brand_kit(request.brand_kit_id)
         if not brand_kit:
-            raise HTTPException(status_code=404, detail=f"Brand kit with ID '{request.brand_kit_id}' not found")
-    
+            raise HTTPException(
+                status_code=404,
+                detail=f"Brand kit with ID '{request.brand_kit_id}' not found",
+            )
+
     gcp_project_id = os.environ.get("GCP_PROJECT_ID")
     gcp_location = os.environ.get("GCP_LOCATION")
-    
+
     if not gcp_project_id or not gcp_location:
-        raise HTTPException(status_code=500, detail="GCP_PROJECT_ID or GCP_LOCATION not configured for Gemini.")
-    
+        raise HTTPException(
+            status_code=500,
+            detail="GCP_PROJECT_ID or GCP_LOCATION not configured for Gemini.",
+        )
+
     try:
         # Create the enhanced prompt using Gemini
         enhanced_prompt = await generate_ad_prompt_with_brand_guidelines(
@@ -531,22 +611,26 @@ async def suggest_ad_prompt(request: AdGenerationPromptRequest):
             url=str(request.url) if request.url else None,
             gemini_model_name=request.gemini_model,
             project_id=gcp_project_id,
-            location=gcp_location
+            location=gcp_location,
         )
-        
+
         return AdGenerationPromptResponse(
             brand_kit_id=request.brand_kit_id,
             url=str(request.url) if request.url else None,
             original_prompt=request.prompt,
             enhanced_prompt=enhanced_prompt,
-            brand_kit_name=brand_kit.name if brand_kit else None
+            brand_kit_name=brand_kit.name if brand_kit else None,
         )
-    
+
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
     except Exception as e:
-        print(f"Unexpected error in /ad-generation/suggest-prompt: {type(e).__name__} - {str(e)}")
-        raise HTTPException(status_code=500, detail=f"An unexpected error occurred: {str(e)}")
+        print(
+            f"Unexpected error in /ad-generation/suggest-prompt: {type(e).__name__} - {str(e)}"
+        )
+        raise HTTPException(
+            status_code=500, detail=f"An unexpected error occurred: {str(e)}"
+        )
 
 
 async def generate_ad_prompt_with_brand_guidelines(
@@ -555,7 +639,7 @@ async def generate_ad_prompt_with_brand_guidelines(
     url: str = None,
     gemini_model_name: str = "gemini-2.0-flash-exp",
     project_id: str = "",
-    location: str = ""
+    location: str = "",
 ) -> str:
     """
     Use Gemini to enhance a user prompt with brand kit guidelines and/or website analysis for ad generation.
@@ -564,14 +648,14 @@ async def generate_ad_prompt_with_brand_guidelines(
     from google import genai
     from google.genai.types import Tool, GenerateContentConfig
     from google.genai import types
-    
+
     # Determine the URL to analyze (brand kit website or provided URL)
     analysis_url = None
     if brand_kit and brand_kit.web_source:
         analysis_url = brand_kit.web_source
     elif url:
         analysis_url = url
-    
+
     # Create brand guidelines if brand kit is provided
     brand_guidelines = ""
     if brand_kit:
@@ -585,7 +669,7 @@ Brand Guidelines for {brand_kit.name}:
 """
         if brand_kit.web_source:
             brand_guidelines += f"- Brand Website: {brand_kit.web_source}"
-    
+
     # Create system prompt based on available information
     if analysis_url:
         if brand_kit:
@@ -612,7 +696,7 @@ Instructions:
 9. Ensure the final prompt will result in a cohesive brand-consistent advertisement that feels authentic to the brand
 
 Return only the enhanced prompt - no explanations or additional text."""
-            
+
             user_message = f"Original prompt: {user_prompt}\n\nPlease analyze the brand website {analysis_url} and enhance this prompt to create a brand-consistent advertisement following the guidelines above."
         else:
             # Only URL available, no brand kit
@@ -636,7 +720,7 @@ Instructions:
 8. Ensure the final prompt will result in a cohesive brand-consistent advertisement that feels authentic to the brand
 
 Return only the enhanced prompt - no explanations or additional text."""
-            
+
             user_message = f"Original prompt: {user_prompt}\n\nPlease analyze the website {analysis_url} and enhance this prompt to create a brand-consistent advertisement following the guidelines above."
     else:
         # Only brand kit available, no website
@@ -654,53 +738,47 @@ Instructions:
 7. Ensure the final prompt will result in a cohesive brand-consistent advertisement
 
 Return only the enhanced prompt - no explanations or additional text."""
-        
+
         user_message = f"Original prompt: {user_prompt}\n\nPlease enhance this prompt to create a brand-consistent advertisement following the guidelines above."
-    
+
     try:
         client = genai.Client(vertexai=True, project=project_id, location=location)
-        
+
         # Create URL context tool if any website is available for analysis
         config = None
         if analysis_url:
-            url_context_tool = Tool(
-                url_context=types.UrlContext()
-            )
+            url_context_tool = Tool(url_context=types.UrlContext())
             config = GenerateContentConfig(
                 tools=[url_context_tool],
                 response_modalities=["TEXT"],
             )
-        
+
         # Create the content with combined prompt (Gemini doesn't support system role)
         combined_prompt = f"{system_prompt}\n\n{user_message}"
-        contents = [
-            {"role": "user", "parts": [{"text": combined_prompt}]}
-        ]
-        
+        contents = [{"role": "user", "parts": [{"text": combined_prompt}]}]
+
         # Generate content with or without URL context tool
         if config:
             response = client.models.generate_content(
-                model=gemini_model_name,
-                contents=contents,
-                config=config
+                model=gemini_model_name, contents=contents, config=config
             )
         else:
             response = client.models.generate_content(
-                model=gemini_model_name,
-                contents=contents
+                model=gemini_model_name, contents=contents
             )
-        
+
         if response.candidates and response.candidates[0].content.parts:
             enhanced_prompt = response.candidates[0].content.parts[0].text.strip()
             return enhanced_prompt
         else:
             raise ValueError("Gemini did not return a valid response")
-            
+
     except Exception as e:
         raise ValueError(f"Failed to generate enhanced prompt with Gemini: {str(e)}")
 
 
 # --- Video Generation Endpoints ---
+
 
 @router.post("/video-generation", response_model=vg.VideoGenerationJob)
 def create_video_generation_route(request: vg.VideoGenerationRequest):
@@ -713,9 +791,14 @@ def create_video_generation_route(request: vg.VideoGenerationRequest):
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
     except VertexAIError as e:
-        raise HTTPException(status_code=500, detail=e.details if hasattr(e, 'details') else str(e))
+        raise HTTPException(
+            status_code=500, detail=e.details if hasattr(e, "details") else str(e)
+        )
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Failed to start video generation job: {str(e)}")
+        raise HTTPException(
+            status_code=500, detail=f"Failed to start video generation job: {str(e)}"
+        )
+
 
 @router.get("/video-generation", response_model=list[vg.VideoGenerationJob])
 def get_all_video_jobs_route():
@@ -723,6 +806,7 @@ def get_all_video_jobs_route():
     Lists all video generation jobs.
     """
     return vg.get_all_video_jobs()
+
 
 @router.get("/video-generation/{job_id}", response_model=vg.VideoGenerationJobResponse)
 def get_video_job_route(job_id: str):
@@ -733,5 +817,5 @@ def get_video_job_route(job_id: str):
     job = vg.check_and_update_job_status(job_id)
     if not job:
         raise HTTPException(status_code=404, detail="Video generation job not found")
-    
+
     return job

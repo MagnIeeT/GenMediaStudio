@@ -1,0 +1,184 @@
+{
+  "products": [
+    {
+      "id": "prebuilt-products-recon-uuid-39518",
+      "name": "basketball",
+      "prompt": "",
+      "product_description": "",
+      "image": {
+        "gcs_uri": "gs://common-content/recontexualization/input/basketball.jpeg",
+        "signed_uri": "https://storage.googleapis.com/common-content/recontexualization/input/basketball.jpeg"
+      },
+      "aspect_ratio": "1:1",
+      "created_at": "2025-07-14T10:30:00Z"
+    },
+    {
+      "id": "prebuilt-products-recon-uuid-50824",
+      "name": "denim-jeans",
+      "prompt": "",
+      "product_description": "",
+      "image": {
+        "gcs_uri": "gs://common-content/recontexualization/input/denim-jeans.jpeg",
+        "signed_uri": "https://storage.googleapis.com/common-content/recontexualization/input/denim-jeans.jpeg"
+      },
+      "aspect_ratio": "1:1",
+      "created_at": "2025-07-14T10:30:00Z"
+    },
+    {
+      "id": "prebuilt-products-recon-uuid-05488",
+      "name": "espresso-machine",
+      "prompt": "",
+      "product_description": "",
+      "image": {
+        "gcs_uri": "gs://common-content/recontexualization/input/espresso-machine.jpeg",
+        "signed_uri": "https://storage.googleapis.com/common-content/recontexualization/input/espresso-machine.jpeg"
+      },
+      "aspect_ratio": "1:1",
+      "created_at": "2025-07-14T10:30:00Z"
+    },
+    {
+      "id": "prebuilt-products-recon-uuid-80676",
+      "name": "formal-shoes",
+      "prompt": "",
+      "product_description": "",
+      "image": {
+        "gcs_uri": "gs://common-content/recontexualization/input/formal-shoes.jpeg",
+        "signed_uri": "https://storage.googleapis.com/common-content/recontexualization/input/formal-shoes.jpeg"
+      },
+      "aspect_ratio": "1:1",
+      "created_at": "2025-07-14T10:30:00Z"
+    },
+    {
+      "id": "prebuilt-products-recon-uuid-09013",
+      "name": "garden-hose-reel",
+      "prompt": "",
+      "product_description": "",
+      "image": {
+        "gcs_uri": "gs://common-content/recontexualization/input/garden-hose-reel.jpeg",
+        "signed_uri": "https://storage.googleapis.com/common-content/recontexualization/input/garden-hose-reel.jpeg"
+      },
+      "aspect_ratio": "1:1",
+      "created_at": "2025-07-14T10:30:00Z"
+    },
+    {
+      "id": "prebuilt-products-recon-uuid-16820",
+      "name": "lawn-mover",
+      "prompt": "",
+      "product_description": "",
+      "image": {
+        "gcs_uri": "gs://common-content/recontexualization/input/lawn-mover.jpeg",
+        "signed_uri": "https://storage.googleapis.com/common-content/recontexualization/input/lawn-mover.jpeg"
+      },
+      "aspect_ratio": "1:1",
+      "created_at": "2025-07-14T10:30:00Z"
+    },
+    {
+      "id": "prebuilt-products-recon-uuid-72951",
+      "name": "monopoly",
+      "prompt": "",
+      "product_description": "",
+      "image": {
+        "gcs_uri": "gs://common-content/recontexualization/input/monopoly.jpeg",
+        "signed_uri": "https://storage.googleapis.com/common-content/recontexualization/input/monopoly.jpeg"
+      },
+      "aspect_ratio": "1:1",
+      "created_at": "2025-07-14T10:30:00Z"
+    },
+    {
+      "id": "prebuilt-products-recon-uuid-37836",
+      "name": "necklace",
+      "prompt": "",
+      "product_description": "",
+      "image": {
+        "gcs_uri": "gs://common-content/recontexualization/input/necklace.jpeg",
+        "signed_uri": "https://storage.googleapis.com/common-content/recontexualization/input/necklace.jpeg"
+      },
+      "aspect_ratio": "1:1",
+      "created_at": "2025-07-14T10:30:00Z"
+    },
+    {
+      "id": "prebuilt-products-recon-uuid-15782",
+      "name": "robotic-arm",
+      "prompt": "",
+      "product_description": "",
+      "image": {
+        "gcs_uri": "gs://common-content/recontexualization/input/robotic-arm.jpeg",
+        "signed_uri": "https://storage.googleapis.com/common-content/recontexualization/input/robotic-arm.jpeg"
+      },
+      "aspect_ratio": "1:1",
+      "created_at": "2025-07-14T10:30:00Z"
+    },
+    {
+      "id": "prebuilt-products-recon-uuid-69022",
+      "name": "shoes",
+      "prompt": "",
+      "product_description": "",
+      "image": {
+        "gcs_uri": "gs://common-content/recontexualization/input/shoes.jpeg",
+        "signed_uri": "https://storage.googleapis.com/common-content/recontexualization/input/shoes.jpeg"
+      },
+      "aspect_ratio": "1:1",
+      "created_at": "2025-07-14T10:30:00Z"
+    },
+    {
+      "id": "prebuilt-products-recon-uuid-59460",
+      "name": "sofa",
+      "prompt": "",
+      "product_description": "",
+      "image": {
+        "gcs_uri": "gs://common-content/recontexualization/input/sofa.jpeg",
+        "signed_uri": "https://storage.googleapis.com/common-content/recontexualization/input/sofa.jpeg"
+      },
+      "aspect_ratio": "1:1",
+      "created_at": "2025-07-14T10:30:00Z"
+    },
+    {
+      "id": "prebuilt-products-recon-uuid-22460",
+      "name": "table",
+      "prompt": "",
+      "product_description": "",
+      "image": {
+        "gcs_uri": "gs://common-content/recontexualization/input/table.jpeg",
+        "signed_uri": "https://storage.googleapis.com/common-content/recontexualization/input/table.jpeg"
+      },
+      "aspect_ratio": "1:1",
+      "created_at": "2025-07-14T10:30:00Z"
+    },
+    {
+      "id": "prebuilt-products-recon-uuid-30766",
+      "name": "toys",
+      "prompt": "",
+      "product_description": "",
+      "image": {
+        "gcs_uri": "gs://common-content/recontexualization/input/toys.jpeg",
+        "signed_uri": "https://storage.googleapis.com/common-content/recontexualization/input/toys.jpeg"
+      },
+      "aspect_ratio": "1:1",
+      "created_at": "2025-07-14T10:30:00Z"
+    },
+    {
+      "id": "prebuilt-products-recon-uuid-27706",
+      "name": "white-tee",
+      "prompt": "",
+      "product_description": "",
+      "image": {
+        "gcs_uri": "gs://common-content/recontexualization/input/white-tee.jpeg",
+        "signed_uri": "https://storage.googleapis.com/common-content/recontexualization/input/white-tee.jpeg"
+      },
+      "aspect_ratio": "1:1",
+      "created_at": "2025-07-14T10:30:00Z"
+    },
+    {
+      "id": "prebuilt-products-recon-uuid-20794",
+      "name": "yoga-mat",
+      "prompt": "",
+      "product_description": "",
+      "image": {
+        "gcs_uri": "gs://common-content/recontexualization/input/yoga-mat.jpeg",
+        "signed_uri": "https://storage.googleapis.com/common-content/recontexualization/input/yoga-mat.jpeg"
+      },
+      "aspect_ratio": "1:1",
+      "created_at": "2025-07-14T10:30:00Z"
+    }
+  ]
+}

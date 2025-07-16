@@ -1,6 +1,6 @@
 import { FirestoreAdapter } from "@/lib/firebase-admin";
 import { createTRPCRouter, privateProcedure } from "@/trpc/init";
-import { z } from "zod";
+import { z } from "zod/v4";
 
 const adapter = FirestoreAdapter();
 

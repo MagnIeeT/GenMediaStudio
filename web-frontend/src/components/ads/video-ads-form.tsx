@@ -22,7 +22,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { useVideoAdsStore } from "@/store/video-ads";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
-import { z } from "zod";
+import { z } from "zod/v4";
 import FeelingLuckyBtn from "./feeling-lucky-btn";
 
 const themes = [

@@ -21,7 +21,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import Image from "next/image";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
-import { z } from "zod";
+import { z } from "zod/v4";
 import { VtonResultsDialog } from "./vton-results-dialog";
 
 const baseSchema = z.object({

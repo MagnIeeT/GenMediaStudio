@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "zod/v4";
 
 export const generateImageSchema = z.object({
   prompt: z.string().min(1, { message: "Prompt cannot be empty." }),

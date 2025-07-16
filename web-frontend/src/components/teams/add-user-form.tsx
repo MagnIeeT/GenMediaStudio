@@ -13,7 +13,7 @@ import { Input } from "@/components/ui/input";
 import { trpc } from "@/trpc/client";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
-import { z } from "zod";
+import { z } from "zod/v4";
 
 const addUserSchema = z.object({
   email: z.email(),

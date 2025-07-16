@@ -5,7 +5,7 @@ import {
   publicProcedure,
 } from "@/trpc/init";
 import type { DBUser } from "@/types/user";
-import { z } from "zod";
+import { z } from "zod/v4";
 
 const adapter = FirestoreAdapter();
 

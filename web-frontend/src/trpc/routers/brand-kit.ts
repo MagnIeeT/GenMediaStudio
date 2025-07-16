@@ -1,7 +1,7 @@
 import { api } from "@/lib/api";
 import { createTRPCRouter, privateProcedure } from "@/trpc/init";
 import { brandKitSchema } from "@/types/brand-kit";
-import { z } from "zod";
+import { z } from "zod/v4";
 
 export const brandKitRouter = createTRPCRouter({
   getBrandKits: privateProcedure.query(async ({ ctx }) => {

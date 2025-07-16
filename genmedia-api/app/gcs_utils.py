@@ -247,3 +247,11 @@ def get_image_from_gcs(bucket_name, filename):
     except Exception as e:
         print(f"Error fetching image from GCS: {str(e)}")
         return None, None
+
+
+def generate_public_url(bucket_name: str, blob_name: str) -> str:
+    """
+    Generates a public URL for a GCS object.
+    Note: This assumes the object is publicly accessible.
+    """
+    return f"https://storage.googleapis.com/{bucket_name}/{blob_name}"

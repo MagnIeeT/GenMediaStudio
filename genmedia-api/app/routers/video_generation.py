@@ -6,7 +6,9 @@ from ..utils import VertexAIError
 router = APIRouter()
 
 
-@router.post("/video-generation/team/{team_id}", response_model=vg.VideoGenerationJob)
+@router.post(
+    "/video-generation/team/{team_id}", response_model=vg.VideoGenerationJobResponse
+)
 def create_video_generation_route(team_id: str, request: vg.VideoGenerationRequest):
     """
     Starts a new text-to-video generation job for a team for a team.

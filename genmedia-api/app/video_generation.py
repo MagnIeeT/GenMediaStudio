@@ -8,8 +8,8 @@ from google.api_core.exceptions import Conflict
 from google import genai
 from types import SimpleNamespace
 
-from .utils import VertexAIError, SignedUrlError
-from .gcs_utils import generate_signed_url, upload_base64_to_gcs
+from .utils import VertexAIError
+from .gcs_utils import upload_base64_to_gcs
 
 db = firestore.Client(project=os.environ.get("GCP_PROJECT_ID"))
 
@@ -23,6 +23,7 @@ class VideoGenerationRequest(BaseModel):
     person_generation: str = "allow_all"
     generate_audio: Optional[bool] = True
     input_image_base64: Optional[str] = None
+    input_image_gcs_uri: Optional[str] = None
     input_image_mime_type: Optional[str] = None
 
 
@@ -32,6 +33,7 @@ class VideoGenerationJob(BaseModel):
     operation_id: Optional[str] = None
     output_gcs_bucket: str
     output_uri: Optional[str] = None
+    input_image_gcs_uri: Optional[str] = None
     status: str = "pending"
     created_at: Optional[datetime] = None
     updated_at: Optional[datetime] = None
@@ -39,6 +41,7 @@ class VideoGenerationJob(BaseModel):
 
 class VideoGenerationJobResponse(VideoGenerationJob):
     signed_url: Optional[HttpUrl] = None
+    input_image_url: Optional[HttpUrl] = None
 
 
 class PaginatedVideoJobsResponse(BaseModel):
@@ -63,9 +66,23 @@ def get_video_job(team_id: str, job_id: str) -> Optional[VideoGenerationJobRespo
         try:
             bucket_name = job.output_uri.split("/")[2]
             blob_name = "/".join(job.output_uri.split("/")[3:])
-            job.signed_url = generate_signed_url(bucket_name, blob_name)
-        except (SignedUrlError, IndexError) as e:
-            print(f"Failed to generate signed URL for {job.output_uri}: {e}")
+            job.signed_url = f"https://storage.googleapis.com/{bucket_name}/{blob_name}"
+        except IndexError as e:
+            print(
+                f"Failed to parse GCS URI for public URL generation for {job.output_uri}: {e}"
+            )
+
+    if job.input_image_gcs_uri:
+        try:
+            bucket_name = job.input_image_gcs_uri.split("/")[2]
+            blob_name = "/".join(job.input_image_gcs_uri.split("/")[3:])
+            job.input_image_url = (
+                f"https://storage.googleapis.com/{bucket_name}/{blob_name}"
+            )
+        except IndexError as e:
+            print(
+                f"Failed to parse GCS URI for public URL generation for {job.input_image_gcs_uri}: {e}"
+            )
 
     return job
 
@@ -116,7 +133,9 @@ def update_video_job(team_id: str, job_id: str, update_data: dict):
     job_ref.update(update_data)
 
 
-def generate_video(team_id: str, request: VideoGenerationRequest) -> VideoGenerationJob:
+def generate_video(
+    team_id: str, request: VideoGenerationRequest
+) -> VideoGenerationJobResponse:
     """Generates a video using Veo models and creates a job record in Firestore."""
     project_id = os.environ.get("GCP_PROJECT_ID")
     bucket_name = os.environ.get("GCS_BUCKET_NAME")
@@ -136,10 +155,23 @@ def generate_video(team_id: str, request: VideoGenerationRequest) -> VideoGenera
 
     model_id = request.model
     generate_audio = request.generate_audio
-    image = {"gcsUri": "", "mimeType": ""}
+    image = None
+    input_image_gcs_uri = None
 
-    # Image-to-video generation
-    if request.input_image_base64:
+    # Image-to-video generation. Prioritize GCS URI over base64.
+    if request.input_image_gcs_uri:
+        if not request.input_image_mime_type:
+            raise ValueError(
+                "input_image_mime_type is required when providing an image GCS URI."
+            )
+        model_id = "veo-2.0-generate-001"
+        generate_audio = False
+        input_image_gcs_uri = request.input_image_gcs_uri
+        image = {
+            "gcsUri": input_image_gcs_uri,
+            "mimeType": request.input_image_mime_type,
+        }
+    elif request.input_image_base64:
         if not request.input_image_mime_type:
             raise ValueError(
                 "input_image_mime_type is required when providing a base64 image."
@@ -154,8 +186,8 @@ def generate_video(team_id: str, request: VideoGenerationRequest) -> VideoGenera
                 default_folder="veo2-image-input",
                 mime_type=request.input_image_mime_type,
             )
-            image["gcsUri"] = gcs_uri
-            image["mimeType"] = request.input_image_mime_type
+            input_image_gcs_uri = gcs_uri
+            image = {"gcsUri": gcs_uri, "mimeType": request.input_image_mime_type}
         except (ValueError, IOError) as e:
             raise VertexAIError(
                 "Failed to upload image for video generation", details=str(e)
@@ -170,14 +202,12 @@ def generate_video(team_id: str, request: VideoGenerationRequest) -> VideoGenera
     try:
         print("Generating video with model:", model_id)
         print("Using config:", config)
-        print(
-            "Using image:", image if request.input_image_base64 else "No image provided"
-        )
+        print("Using image:", image if image else "No image provided")
         operation = client.models.generate_videos(
             model=model_id,
             prompt=request.prompt,
             config=config,
-            image=image if request.input_image_base64 else None,
+            image=image,
         )
     except Exception as e:
         raise VertexAIError(
@@ -189,6 +219,7 @@ def generate_video(team_id: str, request: VideoGenerationRequest) -> VideoGenera
         "operation_id": operation.name,
         "output_gcs_bucket": output_gcs_uri,
         "status": "processing",
+        "input_image_gcs_uri": input_image_gcs_uri,
     }
 
     job = VideoGenerationJob(**job_data)

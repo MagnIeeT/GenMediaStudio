@@ -27,7 +27,7 @@ export default async function Page({
             <h2 className="text-2xl font-bold mb-4">Generated Image</h2>
             <div className="aspect-square relative">
               <Image
-                src={contextualization.generated_image.signed_uri}
+                src={contextualization.generated_image.signed_url}
                 alt={contextualization.name}
                 fill
                 className="object-cover rounded-lg"
@@ -38,7 +38,7 @@ export default async function Page({
             <h2 className="text-2xl font-bold mb-4">Input Image</h2>
             <div className="aspect-square relative">
               <Image
-                src={contextualization.input_product_images[0].signed_uri}
+                src={contextualization.input_product_images[0].signed_url}
                 alt={contextualization.name}
                 fill
                 className="object-cover rounded-lg"

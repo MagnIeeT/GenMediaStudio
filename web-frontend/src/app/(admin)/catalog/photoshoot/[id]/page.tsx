@@ -28,7 +28,7 @@ export default async function Page({
           <h2 className="text-2xl font-semibold mb-4">Generated Image</h2>
           <div className="aspect-square relative">
             <Image
-              src={photoshoot.generated_image.signed_uri}
+              src={photoshoot.generated_image.signed_url}
               alt={photoshoot.name}
               fill
               className="object-cover rounded-lg"
@@ -39,7 +39,7 @@ export default async function Page({
           <h2 className="text-2xl font-semibold mb-4">Input Image</h2>
           <div className="aspect-square relative">
             <Image
-              src={photoshoot.input_product_image.signed_uri}
+              src={photoshoot.input_product_image.signed_url}
               alt={photoshoot.name}
               fill
               className="object-cover rounded-lg"

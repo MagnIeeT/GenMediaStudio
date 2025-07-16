@@ -12,6 +12,11 @@ const PROMPTS = [
   "A dramatic and emotional journey of a young athlete training for the Olympics, fueled by our energy drink.",
   "A whimsical and magical adventure of a child who discovers a secret world in their backyard, with our new toy as their guide.",
   "A sleek and futuristic showcase of a new electric car, driving through a neon-lit city at night.",
+  "A cooking show parody where a famous chef comically struggles to cook a simple meal without our new kitchen gadget.",
+  "A time-lapse video of a flower blooming, with our new fertilizer making it grow faster and more vibrant than the others.",
+  "A split-screen comparison of a person's life before and after using our new productivity app, showing the stark contrast in their organization and stress levels.",
+  "A group of friends on a road trip, with our new snack brand being the star of their adventure.",
+  "A mockumentary-style ad about the secret life of garden gnomes, with our new lawnmower being their most feared enemy.",
 ];
 
 export default function FeelingLuckyBtn({

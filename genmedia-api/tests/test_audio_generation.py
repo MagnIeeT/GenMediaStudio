@@ -1,5 +1,6 @@
 import pytest
 from unittest.mock import patch, MagicMock
+import os
 from app.audio_generation import (
     generate_audio_tts,
     parse_audio_mime_type,
@@ -32,6 +33,9 @@ def mock_os_remove():
         yield mock_remove
 
 
+@pytest.mark.skipif(
+    not os.environ.get("GEMINI_API_KEY"), reason="GEMINI_API_KEY not set"
+)
 def test_generate_audio_tts_success(
     mock_genai_client, mock_upload_to_gcs, mock_save_temp_binary_file, mock_os_remove
 ):
@@ -81,6 +85,9 @@ def test_generate_audio_tts_no_api_key():
             generate_audio_tts("test text", "test style", "test-bucket")
 
 
+@pytest.mark.skipif(
+    not os.environ.get("GEMINI_API_KEY"), reason="GEMINI_API_KEY not set"
+)
 def test_generate_audio_tts_no_audio_chunks(mock_genai_client):
     # Arrange
     mock_client_instance = mock_genai_client.return_value

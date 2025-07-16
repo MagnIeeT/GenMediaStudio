@@ -41,6 +41,14 @@ class BrandKitCreate(BaseModel):
     web_source: Optional[str] = None
 
 
+class BrandKitUpdate(BaseModel):
+    name: Optional[str] = None
+    colors: Optional[BrandKitColors] = None
+    logo_set: Optional[LogoSet] = None
+    font_family: Optional[str] = None
+    web_source: Optional[str] = None
+
+
 class BrandKitSuccessPayload(BaseModel):
     id: str
 
@@ -126,16 +134,15 @@ def get_all_brand_kits(
 
 @firestore.transactional
 def update_brand_kit_transaction(
-    transaction, brand_kit_ref, brand_kit_update: BrandKit
+    transaction, brand_kit_ref, brand_kit_update: BrandKitUpdate
 ):
     snapshot = brand_kit_ref.get(transaction=transaction)
     if not snapshot.exists:
         return None
 
-    update_data = brand_kit_update.model_dump()
-    # id and created_at should not be updated by the client
-    update_data.pop("id", None)
-    update_data.pop("created_at", None)
+    update_data = brand_kit_update.model_dump(exclude_unset=True)
+    if not update_data:
+        return True  # No changes to apply
 
     update_data["last_updated_at"] = firestore.SERVER_TIMESTAMP
     transaction.update(brand_kit_ref, update_data)
@@ -145,7 +152,7 @@ def update_brand_kit_transaction(
 def update_brand_kit(
     team_id: str,
     brand_kit_id: str,
-    brand_kit_update: BrandKit,
+    brand_kit_update: BrandKitUpdate,
     db_client: firestore.Client = Depends(db.get_db),
 ) -> Optional[BrandKit]:
     brand_kit_ref = (

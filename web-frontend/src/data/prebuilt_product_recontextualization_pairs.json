@@ -5,12 +5,12 @@
       "name": "basketball",
       "generated_image": {
         "gcs_uri": "gs://common-content/recontexualization/output-with-prompt/basketball.png",
-        "signed_uri": "https://storage.googleapis.com/common-content/recontexualization/output-with-prompt/basketball.png"
+        "signed_url": "https://storage.googleapis.com/common-content/recontexualization/output-with-prompt/basketball.png"
       },
       "input_product_images": [
         {
           "gcs_uri": "gs://common-content/recontexualization/input/basketball.jpeg",
-          "signed_uri": "https://storage.googleapis.com/common-content/recontexualization/input/basketball.jpeg"
+          "signed_url": "https://storage.googleapis.com/common-content/recontexualization/input/basketball.jpeg"
         }
       ],
       "prompt": "A dynamic, wide-angle shot of a vibrant outdoor basketball court at golden hour, bathed in warm, natural light. The court is slightly worn, showing signs of active play, with a high-quality, regulation-sized basketball prominently placed at the free-throw line, perfectly centered and ready for a shot. In the blurred background, a diverse group of friends or athletes are casually gathered, some smiling, one tying a shoelace, suggesting an imminent or just-finished pickup game. The atmosphere is energetic and authentic, emphasizing community, healthy activity, and the love of the game. The basketball itself is in sharp focus, showcasing its textured surface and classic black lines, appearing robust and ready for action. Add subtle dust motes dancing in the sunbeams to enhance realism",
@@ -31,12 +31,12 @@
       "name": "denim-jeans",
       "generated_image": {
         "gcs_uri": "gs://common-content/recontexualization/output-with-prompt/denim-jeans.png",
-        "signed_uri": "https://storage.googleapis.com/common-content/recontexualization/output-with-prompt/denim-jeans.png"
+        "signed_url": "https://storage.googleapis.com/common-content/recontexualization/output-with-prompt/denim-jeans.png"
       },
       "input_product_images": [
         {
           "gcs_uri": "gs://common-content/recontexualization/input/denim-jeans.jpeg",
-          "signed_uri": "https://storage.googleapis.com/common-content/recontexualization/input/denim-jeans.jpeg"
+          "signed_url": "https://storage.googleapis.com/common-content/recontexualization/input/denim-jeans.jpeg"
         }
       ],
       "prompt": "A natural, candid shot of a stylish woman comfortably sitting on a rustic, sun-drenched wooden bench in a trendy, urban coffee shop or a sunlit park. The blue jeans are the focal point, showing their relaxed fit, subtle distressing, and how they drape naturally as the person is slightly turned, perhaps looking at a smartphone or a book. The setting should convey ease, comfort, and modern casual elegance. Include elements like a half-empty coffee cup or a pair of classic sneakers peeking out, adding to the relaxed vibe. The lighting is soft and inviting, emphasizing the texture and wash of the denim.",
@@ -57,12 +57,12 @@
       "name": "espresso-machine",
       "generated_image": {
         "gcs_uri": "gs://common-content/recontexualization/output-with-prompt/espresso-machine.png",
-        "signed_uri": "https://storage.googleapis.com/common-content/recontexualization/output-with-prompt/espresso-machine.png"
+        "signed_url": "https://storage.googleapis.com/common-content/recontexualization/output-with-prompt/espresso-machine.png"
       },
       "input_product_images": [
         {
           "gcs_uri": "gs://common-content/recontexualization/input/espresso-machine.jpeg",
-          "signed_uri": "https://storage.googleapis.com/common-content/recontexualization/input/espresso-machine.jpeg"
+          "signed_url": "https://storage.googleapis.com/common-content/recontexualization/input/espresso-machine.jpeg"
         }
       ],
       "prompt": "A close-up, slightly low-angle shot capturing the gleaming chrome and sleek design of a high-end commercial espresso machine in a bustling, artisanal coffee shop during peak morning hours. Barista hands are artfully at work, perhaps pulling a rich espresso shot or steaming milk, creating a dynamic sense of action. Steam gracefully rises, and reflections of warm cafe lights twinkle on the polished surfaces. In the background, subtly blurred, customers are enjoying their drinks, suggesting the high demand and quality provided by the machine. The setting should exude a sophisticated, professional, and inviting coffee culture, emphasizing the machine's role in crafting perfect beverages.",
@@ -83,12 +83,12 @@
       "name": "formal-shoes",
       "generated_image": {
         "gcs_uri": "gs://common-content/recontexualization/output-with-prompt/formal-shoes.png",
-        "signed_uri": "https://storage.googleapis.com/common-content/recontexualization/output-with-prompt/formal-shoes.png"
+        "signed_url": "https://storage.googleapis.com/common-content/recontexualization/output-with-prompt/formal-shoes.png"
       },
       "input_product_images": [
         {
           "gcs_uri": "gs://common-content/recontexualization/input/formal-shoes.jpeg",
-          "signed_uri": "https://storage.googleapis.com/common-content/recontexualization/input/formal-shoes.jpeg"
+          "signed_url": "https://storage.googleapis.com/common-content/recontexualization/input/formal-shoes.jpeg"
         }
       ],
       "prompt": "An elegant, eye-level shot of a pair of polished brown leather loafers gracing a finely woven rug or classic wooden floor in a sophisticated setting, such as a cozy, well-appointed study, a high-end hotel lobby, or a sunlit library. The shoes are positioned naturally, as if just stepped out of, showcasing their craftsmanship, rich color, and refined texture. In the soft-focused background, hints of luxury – a leather-bound book, a crystal decanter, or a classic armchair – suggest a lifestyle of comfort, discerning taste, and relaxed refinement. The lighting should be soft and warm, highlighting the leather's sheen and the shoe's timeless design",
@@ -109,12 +109,12 @@
       "name": "garden-hose-reel",
       "generated_image": {
         "gcs_uri": "gs://common-content/recontexualization/output-with-prompt/garden-hose-reel.png",
-        "signed_uri": "https://storage.googleapis.com/common-content/recontexualization/output-with-prompt/garden-hose-reel.png"
+        "signed_url": "https://storage.googleapis.com/common-content/recontexualization/output-with-prompt/garden-hose-reel.png"
       },
       "input_product_images": [
         {
           "gcs_uri": "gs://common-content/recontexualization/input/garden-hose-reel.jpeg",
-          "signed_uri": "https://storage.googleapis.com/common-content/recontexualization/input/garden-hose-reel.jpeg"
+          "signed_url": "https://storage.googleapis.com/common-content/recontexualization/input/garden-hose-reel.jpeg"
         }
       ],
       "prompt": "A bright, inviting shot of a neatly organized yellow garden hose reel positioned next to a vibrant flower bed or a lush, healthy vegetable garden on a sunny day. A section of the hose is subtly unspooled and actively watering plants, showing its ease of use and immediate benefit. In the background, a glimpse of a well-kept patio, a neatly trimmed lawn, or garden tools hanging orderly on a shed wall reinforces the theme of effortless garden maintenance and aesthetic appeal. The overall feeling should be one of freshness, order, and the satisfaction of a beautiful, easily managed garden space",
@@ -135,12 +135,12 @@
       "name": "lawn-mover",
       "generated_image": {
         "gcs_uri": "gs://common-content/recontexualization/output-with-prompt/lawn-mover.png",
-        "signed_uri": "https://storage.googleapis.com/common-content/recontexualization/output-with-prompt/lawn-mover.png"
+        "signed_url": "https://storage.googleapis.com/common-content/recontexualization/output-with-prompt/lawn-mover.png"
       },
       "input_product_images": [
         {
           "gcs_uri": "gs://common-content/recontexualization/input/lawn-mover.jpeg",
-          "signed_uri": "https://storage.googleapis.com/common-content/recontexualization/input/lawn-mover.jpeg"
+          "signed_url": "https://storage.googleapis.com/common-content/recontexualization/input/lawn-mover.jpeg"
         }
       ],
       "prompt": "A dynamic, slightly low-angle shot of a sleek green lawn mower in action, leaving perfectly crisp, parallel stripes on a freshly cut, vibrant green lawn under clear blue skies. The sun casts a gentle glow, highlighting the mower's modern design and the lushness of the grass. In the soft-focused background, elements of a well-maintained home – a tidy flower bed, a welcoming porch, or a distant garden shed – contribute to a serene and appealing suburban scene, emphasizing the satisfaction of a beautiful yard and easy outdoor care. Subtle dew or a faint scent of fresh-cut grass can be imagined",
@@ -161,12 +161,12 @@
       "name": "necklace",
       "generated_image": {
         "gcs_uri": "gs://common-content/recontexualization/output-with-prompt/necklace.png",
-        "signed_uri": "https://storage.googleapis.com/common-content/recontexualization/output-with-prompt/necklace.png"
+        "signed_url": "https://storage.googleapis.com/common-content/recontexualization/output-with-prompt/necklace.png"
       },
       "input_product_images": [
         {
           "gcs_uri": "gs://common-content/recontexualization/input/necklace.jpeg",
-          "signed_uri": "https://storage.googleapis.com/common-content/recontexualization/input/necklace.jpeg"
+          "signed_url": "https://storage.googleapis.com/common-content/recontexualization/input/necklace.jpeg"
         }
       ],
       "prompt": "A close-up, elegant shot of a silver circle pendant necklace gracefully resting on the collarbone of a person (gender ambiguous) dressed in a simple, high-quality fabric like cashmere or silk, subtly revealing the skin underneath. The lighting is soft and flattering, emphasizing the necklace's subtle gleam and refined craftsmanship. The background is softly blurred, hinting at an upscale yet understated setting – perhaps a chic minimalist interior, a sophisticated evening event, or a quiet moment of reflection. The focus is entirely on the necklace's understated beauty and its ability to add a touch of timeless elegance and personal meaning to any look",
@@ -187,12 +187,12 @@
       "name": "robotic-arm",
       "generated_image": {
         "gcs_uri": "gs://common-content/recontexualization/output-with-prompt/robotic-arm.png",
-        "signed_uri": "https://storage.googleapis.com/common-content/recontexualization/output-with-prompt/robotic-arm.png"
+        "signed_url": "https://storage.googleapis.com/common-content/recontexualization/output-with-prompt/robotic-arm.png"
       },
       "input_product_images": [
         {
           "gcs_uri": "gs://common-content/recontexualization/input/robotic-arm.jpeg",
-          "signed_uri": "https://storage.googleapis.com/common-content/recontexualization/input/robotic-arm.jpeg"
+          "signed_url": "https://storage.googleapis.com/common-content/recontexualization/input/robotic-arm.jpeg"
         }
       ],
       "prompt": "A powerful, well-lit shot of a industrial robotic arm expertly performing a precise task on an assembly line or in a high-tech manufacturing facility. Sparks or subtle laser lines might emanate from its work, highlighting its precision and capability. The environment is clean, modern, and well-organized, with other advanced machinery or technical screens in the softly blurred background, suggesting a sophisticated and efficient operation. The scene should convey innovation, automation, and the seamless integration of technology into modern industry, emphasizing the robot's role in boosting productivity and accuracy",
@@ -213,12 +213,12 @@
       "name": "shoes",
       "generated_image": {
         "gcs_uri": "gs://common-content/recontexualization/output-with-prompt/shoes.png",
-        "signed_uri": "https://storage.googleapis.com/common-content/recontexualization/output-with-prompt/shoes.png"
+        "signed_url": "https://storage.googleapis.com/common-content/recontexualization/output-with-prompt/shoes.png"
       },
       "input_product_images": [
         {
           "gcs_uri": "gs://common-content/recontexualization/input/shoes.jpeg",
-          "signed_uri": "https://storage.googleapis.com/common-content/recontexualization/input/shoes.jpeg"
+          "signed_url": "https://storage.googleapis.com/common-content/recontexualization/input/shoes.jpeg"
         }
       ],
       "prompt": "A dynamic, low-angle shot of  blue running shoes in action, mid-stride on a scenic outdoor running path – perhaps a sun-dappled trail through a park, a track with a scenic view, or a coastal promenade at sunrise/sunset. The shoes are in sharp focus, showing their design, texture, and how they connect with the ground. Water droplets might subtly splash if on a wet surface, or a hint of dust might kick up, emphasizing motion. The background is blurred, showing the general environment and a sense of forward momentum. The overall feeling is one of energy, freedom, and the exhilaration of a great run, highlighting the shoes' performance and comfort",
@@ -239,12 +239,12 @@
       "name": "sofa",
       "generated_image": {
         "gcs_uri": "gs://common-content/recontexualization/output-with-prompt/sofa.png",
-        "signed_uri": "https://storage.googleapis.com/common-content/recontexualization/output-with-prompt/sofa.png"
+        "signed_url": "https://storage.googleapis.com/common-content/recontexualization/output-with-prompt/sofa.png"
       },
       "input_product_images": [
         {
           "gcs_uri": "gs://common-content/recontexualization/input/sofa.jpeg",
-          "signed_uri": "https://storage.googleapis.com/common-content/recontexualization/input/sofa.jpeg"
+          "signed_url": "https://storage.googleapis.com/common-content/recontexualization/input/sofa.jpeg"
         }
       ],
       "prompt": "A bright and airy living room scene featuring a grey three-seater sofa as the focal point. The sofa is comfortably arranged with a few subtly textured throw pillows and a soft, inviting blanket draped casually over one arm, suggesting relaxation. Natural light streams in from a large window or sliding door, illuminating a simple, tasteful side table with a cup of coffee and a book nearby. The room has a modern minimalist decor with hints of warmth, such as a potted plant or a framed abstract art piece on the wall. The overall feeling is one of calm, comfort, and modern sophistication, making the sofa appear as an essential element of a welcoming home",
@@ -265,12 +265,12 @@
       "name": "table",
       "generated_image": {
         "gcs_uri": "gs://common-content/recontexualization/output-with-prompt/table.png",
-        "signed_uri": "https://storage.googleapis.com/common-content/recontexualization/output-with-prompt/table.png"
+        "signed_url": "https://storage.googleapis.com/common-content/recontexualization/output-with-prompt/table.png"
       },
       "input_product_images": [
         {
           "gcs_uri": "gs://common-content/recontexualization/input/table.jpeg",
-          "signed_uri": "https://storage.googleapis.com/common-content/recontexualization/input/table.jpeg"
+          "signed_url": "https://storage.googleapis.com/common-content/recontexualization/input/table.jpeg"
         }
       ],
       "prompt": "A warm, inviting overhead shot of a natural wooden dining table, beautifully set for a casual brunch or a family meal. Sunlight streams onto the table, highlighting its natural grain and warmth. Scattered across the surface are a mix of artisanal ceramic plates, linen napkins, a fresh bouquet of flowers in a simple vase, and perhaps some half-eaten pastries or fruit, suggesting recent or ongoing activity. The hands of family members or friends are subtly visible at the edges, engaged in conversation or reaching for food, emphasizing connection and shared moments. The background is softly blurred, hinting at a cozy kitchen or dining room setting, creating a sense of togetherness and home",
@@ -291,12 +291,12 @@
       "name": "white-tee",
       "generated_image": {
         "gcs_uri": "gs://common-content/recontexualization/output-with-prompt/white-tee.png",
-        "signed_uri": "https://storage.googleapis.com/common-content/recontexualization/output-with-prompt/white-tee.png"
+        "signed_url": "https://storage.googleapis.com/common-content/recontexualization/output-with-prompt/white-tee.png"
       },
       "input_product_images": [
         {
           "gcs_uri": "gs://common-content/recontexualization/input/white-tee.jpeg",
-          "signed_uri": "https://storage.googleapis.com/common-content/recontexualization/input/white-tee.jpeg"
+          "signed_url": "https://storage.googleapis.com/common-content/recontexualization/input/white-tee.jpeg"
         }
       ],
       "prompt": "A natural, candid shot of a man standing at a scenic overlook or trail, wearing a crisp white t-shirt. The setting is breathtaking: perhaps a mountain vista, a vast desert landscape, or a serene coastline at sunrise/sunset, with the light perfectly hitting the shirt. The person is looking out towards the view, backpack casually slung, conveying a sense of adventure, freedom, and connection with nature. The focus is on the shirt's relaxed fit and soft texture, suggesting comfort for travel and outdoor activities. The overall mood is inspiring and aspirational, linking the shirt to unforgettable experiences",
@@ -317,12 +317,12 @@
       "name": "yoga-mat",
       "generated_image": {
         "gcs_uri": "gs://common-content/recontexualization/output-with-prompt/yoga-mat.png",
-        "signed_uri": "https://storage.googleapis.com/common-content/recontexualization/output-with-prompt/yoga-mat.png"
+        "signed_url": "https://storage.googleapis.com/common-content/recontexualization/output-with-prompt/yoga-mat.png"
       },
       "input_product_images": [
         {
           "gcs_uri": "gs://common-content/recontexualization/input/yoga-mat.jpeg",
-          "signed_uri": "https://storage.googleapis.com/common-content/recontexualization/input/yoga-mat.jpeg"
+          "signed_url": "https://storage.googleapis.com/common-content/recontexualization/input/yoga-mat.jpeg"
         }
       ],
       "prompt": "A serene, balanced shot of a grey yoga mat unrolled on a clean, light-colored wooden floor or a soft, neutral rug in a sunlit home yoga space or a minimalist studio. A person's bare feet or hands are gently placed on the mat, indicating a quiet moment before or after practice, or perhaps mid-stretch (blurred for privacy). Soft, natural light bathes the scene, highlighting the mat's texture and thickness. In the background, subtly blurred elements like a small potted plant, a lit candle, or a few meditation cushions enhance the peaceful, wellness-focused atmosphere. The overall feeling is one of calm, self-care, and quiet strength, inviting the viewer to find their inner peace",
@@ -343,12 +343,12 @@
       "name": "basketball",
       "generated_image": {
         "gcs_uri": "gs://common-content/recontexualization/output-without-prompt/basketball.png",
-        "signed_uri": "https://storage.googleapis.com/common-content/recontexualization/output-without-prompt/basketball.png"
+        "signed_url": "https://storage.googleapis.com/common-content/recontexualization/output-without-prompt/basketball.png"
       },
       "input_product_images": [
         {
           "gcs_uri": "gs://common-content/recontexualization/input/basketball.jpeg",
-          "signed_uri": "https://storage.googleapis.com/common-content/recontexualization/input/basketball.jpeg"
+          "signed_url": "https://storage.googleapis.com/common-content/recontexualization/input/basketball.jpeg"
         }
       ],
       "prompt": "",
@@ -369,12 +369,12 @@
       "name": "denim-jeans",
       "generated_image": {
         "gcs_uri": "gs://common-content/recontexualization/output-without-prompt/denim-jeans.png",
-        "signed_uri": "https://storage.googleapis.com/common-content/recontexualization/output-without-prompt/denim-jeans.png"
+        "signed_url": "https://storage.googleapis.com/common-content/recontexualization/output-without-prompt/denim-jeans.png"
       },
       "input_product_images": [
         {
           "gcs_uri": "gs://common-content/recontexualization/input/denim-jeans.jpeg",
-          "signed_uri": "https://storage.googleapis.com/common-content/recontexualization/input/denim-jeans.jpeg"
+          "signed_url": "https://storage.googleapis.com/common-content/recontexualization/input/denim-jeans.jpeg"
         }
       ],
       "prompt": "",
@@ -395,12 +395,12 @@
       "name": "espresso-machine",
       "generated_image": {
         "gcs_uri": "gs://common-content/recontexualization/output-without-prompt/espresso-machine.png",
-        "signed_uri": "https://storage.googleapis.com/common-content/recontexualization/output-without-prompt/espresso-machine.png"
+        "signed_url": "https://storage.googleapis.com/common-content/recontexualization/output-without-prompt/espresso-machine.png"
       },
       "input_product_images": [
         {
           "gcs_uri": "gs://common-content/recontexualization/input/espresso-machine.jpeg",
-          "signed_uri": "https://storage.googleapis.com/common-content/recontexualization/input/espresso-machine.jpeg"
+          "signed_url": "https://storage.googleapis.com/common-content/recontexualization/input/espresso-machine.jpeg"
         }
       ],
       "prompt": "",
@@ -421,12 +421,12 @@
       "name": "formal-shoes",
       "generated_image": {
         "gcs_uri": "gs://common-content/recontexualization/output-without-prompt/formal-shoes.png",
-        "signed_uri": "https://storage.googleapis.com/common-content/recontexualization/output-without-prompt/formal-shoes.png"
+        "signed_url": "https://storage.googleapis.com/common-content/recontexualization/output-without-prompt/formal-shoes.png"
       },
       "input_product_images": [
         {
           "gcs_uri": "gs://common-content/recontexualization/input/formal-shoes.jpeg",
-          "signed_uri": "https://storage.googleapis.com/common-content/recontexualization/input/formal-shoes.jpeg"
+          "signed_url": "https://storage.googleapis.com/common-content/recontexualization/input/formal-shoes.jpeg"
         }
       ],
       "prompt": "",
@@ -447,12 +447,12 @@
       "name": "garden-hose-reel",
       "generated_image": {
         "gcs_uri": "gs://common-content/recontexualization/output-without-prompt/garden-hose-reel.png",
-        "signed_uri": "https://storage.googleapis.com/common-content/recontexualization/output-without-prompt/garden-hose-reel.png"
+        "signed_url": "https://storage.googleapis.com/common-content/recontexualization/output-without-prompt/garden-hose-reel.png"
       },
       "input_product_images": [
         {
           "gcs_uri": "gs://common-content/recontexualization/input/garden-hose-reel.jpeg",
-          "signed_uri": "https://storage.googleapis.com/common-content/recontexualization/input/garden-hose-reel.jpeg"
+          "signed_url": "https://storage.googleapis.com/common-content/recontexualization/input/garden-hose-reel.jpeg"
         }
       ],
       "prompt": "",
@@ -473,12 +473,12 @@
       "name": "lawn-mover",
       "generated_image": {
         "gcs_uri": "gs://common-content/recontexualization/output-without-prompt/lawn-mover.png",
-        "signed_uri": "https://storage.googleapis.com/common-content/recontexualization/output-without-prompt/lawn-mover.png"
+        "signed_url": "https://storage.googleapis.com/common-content/recontexualization/output-without-prompt/lawn-mover.png"
       },
       "input_product_images": [
         {
           "gcs_uri": "gs://common-content/recontexualization/input/lawn-mover.jpeg",
-          "signed_uri": "https://storage.googleapis.com/common-content/recontexualization/input/lawn-mover.jpeg"
+          "signed_url": "https://storage.googleapis.com/common-content/recontexualization/input/lawn-mover.jpeg"
         }
       ],
       "prompt": "",
@@ -499,12 +499,12 @@
       "name": "monopoly",
       "generated_image": {
         "gcs_uri": "gs://common-content/recontexualization/output-without-prompt/monopoly.png",
-        "signed_uri": "https://storage.googleapis.com/common-content/recontexualization/output-without-prompt/monopoly.png"
+        "signed_url": "https://storage.googleapis.com/common-content/recontexualization/output-without-prompt/monopoly.png"
       },
       "input_product_images": [
         {
           "gcs_uri": "gs://common-content/recontexualization/input/monopoly.jpeg",
-          "signed_uri": "https://storage.googleapis.com/common-content/recontexualization/input/monopoly.jpeg"
+          "signed_url": "https://storage.googleapis.com/common-content/recontexualization/input/monopoly.jpeg"
         }
       ],
       "prompt": "",
@@ -525,12 +525,12 @@
       "name": "necklace",
       "generated_image": {
         "gcs_uri": "gs://common-content/recontexualization/output-without-prompt/necklace.png",
-        "signed_uri": "https://storage.googleapis.com/common-content/recontexualization/output-without-prompt/necklace.png"
+        "signed_url": "https://storage.googleapis.com/common-content/recontexualization/output-without-prompt/necklace.png"
       },
       "input_product_images": [
         {
           "gcs_uri": "gs://common-content/recontexualization/input/necklace.jpeg",
-          "signed_uri": "https://storage.googleapis.com/common-content/recontexualization/input/necklace.jpeg"
+          "signed_url": "https://storage.googleapis.com/common-content/recontexualization/input/necklace.jpeg"
         }
       ],
       "prompt": "",
@@ -551,12 +551,12 @@
       "name": "robotic-arm",
       "generated_image": {
         "gcs_uri": "gs://common-content/recontexualization/output-without-prompt/robotic-arm.png",
-        "signed_uri": "https://storage.googleapis.com/common-content/recontexualization/output-without-prompt/robotic-arm.png"
+        "signed_url": "https://storage.googleapis.com/common-content/recontexualization/output-without-prompt/robotic-arm.png"
       },
       "input_product_images": [
         {
           "gcs_uri": "gs://common-content/recontexualization/input/robotic-arm.jpeg",
-          "signed_uri": "https://storage.googleapis.com/common-content/recontexualization/input/robotic-arm.jpeg"
+          "signed_url": "https://storage.googleapis.com/common-content/recontexualization/input/robotic-arm.jpeg"
         }
       ],
       "prompt": "",
@@ -577,12 +577,12 @@
       "name": "shoes",
       "generated_image": {
         "gcs_uri": "gs://common-content/recontexualization/output-without-prompt/shoes.png",
-        "signed_uri": "https://storage.googleapis.com/common-content/recontexualization/output-without-prompt/shoes.png"
+        "signed_url": "https://storage.googleapis.com/common-content/recontexualization/output-without-prompt/shoes.png"
       },
       "input_product_images": [
         {
           "gcs_uri": "gs://common-content/recontexualization/input/shoes.jpeg",
-          "signed_uri": "https://storage.googleapis.com/common-content/recontexualization/input/shoes.jpeg"
+          "signed_url": "https://storage.googleapis.com/common-content/recontexualization/input/shoes.jpeg"
         }
       ],
       "prompt": "",
@@ -603,12 +603,12 @@
       "name": "table",
       "generated_image": {
         "gcs_uri": "gs://common-content/recontexualization/output-without-prompt/table.png",
-        "signed_uri": "https://storage.googleapis.com/common-content/recontexualization/output-without-prompt/table.png"
+        "signed_url": "https://storage.googleapis.com/common-content/recontexualization/output-without-prompt/table.png"
       },
       "input_product_images": [
         {
           "gcs_uri": "gs://common-content/recontexualization/input/table.jpeg",
-          "signed_uri": "https://storage.googleapis.com/common-content/recontexualization/input/table.jpeg"
+          "signed_url": "https://storage.googleapis.com/common-content/recontexualization/input/table.jpeg"
         }
       ],
       "prompt": "",
@@ -629,12 +629,12 @@
       "name": "toys",
       "generated_image": {
         "gcs_uri": "gs://common-content/recontexualization/output-without-prompt/toys.png",
-        "signed_uri": "https://storage.googleapis.com/common-content/recontexualization/output-without-prompt/toys.png"
+        "signed_url": "https://storage.googleapis.com/common-content/recontexualization/output-without-prompt/toys.png"
       },
       "input_product_images": [
         {
           "gcs_uri": "gs://common-content/recontexualization/input/toys.jpeg",
-          "signed_uri": "https://storage.googleapis.com/common-content/recontexualization/input/toys.jpeg"
+          "signed_url": "https://storage.googleapis.com/common-content/recontexualization/input/toys.jpeg"
         }
       ],
       "prompt": "",
@@ -655,12 +655,12 @@
       "name": "yoga-mat",
       "generated_image": {
         "gcs_uri": "gs://common-content/recontexualization/output-without-prompt/yoga-mat.png",
-        "signed_uri": "https://storage.googleapis.com/common-content/recontexualization/output-without-prompt/yoga-mat.png"
+        "signed_url": "https://storage.googleapis.com/common-content/recontexualization/output-without-prompt/yoga-mat.png"
       },
       "input_product_images": [
         {
           "gcs_uri": "gs://common-content/recontexualization/input/yoga-mat.jpeg",
-          "signed_uri": "https://storage.googleapis.com/common-content/recontexualization/input/yoga-mat.jpeg"
+          "signed_url": "https://storage.googleapis.com/common-content/recontexualization/input/yoga-mat.jpeg"
         }
       ],
       "prompt": "",

@@ -166,16 +166,21 @@ class ProductContextualizationService extends BaseApiService {
   }
 
   async saveResult(
+    teamId: string,
     data: SaveProductContextualizationRequest
   ): Promise<SavedProductContextualization | null> {
     return this.post<
       SaveProductContextualizationRequest,
       SavedProductContextualization
-    >("product-recontext/save", data);
+    >(`product-recontext/save/team/${teamId}`, data);
   }
 
-  async list(): Promise<GetProductContextualizationsResponse | null> {
-    return this.get<GetProductContextualizationsResponse>("product-recontext");
+  async list(
+    teamId: string
+  ): Promise<GetProductContextualizationsResponse | null> {
+    return this.get<GetProductContextualizationsResponse>(
+      `product-recontext/team/${teamId}`
+    );
   }
 }
 

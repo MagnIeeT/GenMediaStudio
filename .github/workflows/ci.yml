@@ -6,11 +6,14 @@ on:
       - main
     paths:
       - "genmedia-api/**"
+      - ".github/workflows/**"
   pull_request:
     branches:
       - main
     paths:
       - "genmedia-api/**"
+      - ".github/workflows/**"
+  workflow_dispatch:
 
 jobs:
   python-tests:
@@ -27,15 +30,17 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: Cache pip dependencies
+      - name: Cache venv
+        id: cache-venv
         uses: actions/cache@v4
         with:
-          path: ~/.cache/pip
-          key: ${{ runner.os }}-pip-${{ hashFiles('**/requirements.txt') }}
+          path: genmedia-api/venv
+          key: ${{ runner.os }}-python-3.11-venv-${{ hashFiles('genmedia-api/requirements.txt') }}
           restore-keys: |
-            ${{ runner.os }}-pip-
+            ${{ runner.os }}-python-3.11-venv-
 
       - name: Install Python dependencies
+        if: steps.cache-venv.outputs.cache-hit != 'true'
         run: |
           python -m venv venv
           source venv/bin/activate
@@ -45,12 +50,6 @@ jobs:
         run: |
           source venv/bin/activate
           PYTHONPATH=. pytest
-
-      - name: Upload Python venv
-        uses: actions/upload-artifact@v4
-        with:
-          name: python-venv
-          path: genmedia-api/venv/
 
   e2e-tests:
     needs: python-tests
@@ -67,14 +66,26 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Download Python venv
-        uses: actions/download-artifact@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
         with:
-          name: python-venv
-          path: genmedia-api/venv/
+          python-version: '3.11'
 
-      - name: Restore venv executable permissions
-        run: chmod +x venv/bin/python
+      - name: Cache venv
+        id: cache-venv
+        uses: actions/cache@v4
+        with:
+          path: genmedia-api/venv
+          key: ${{ runner.os }}-python-3.11-venv-${{ hashFiles('genmedia-api/requirements.txt') }}
+          restore-keys: |
+            ${{ runner.os }}-python-3.11-venv-
+
+      - name: Install Python dependencies
+        if: steps.cache-venv.outputs.cache-hit != 'true'
+        run: |
+          python -m venv venv
+          source venv/bin/activate
+          pip install -r requirements.txt
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
@@ -93,6 +104,7 @@ jobs:
         run: npm ci
 
       - name: Cache Playwright Browsers
+        id: cache-playwright
         uses: actions/cache@v4
         with:
           path: ~/.cache/ms-playwright/
@@ -101,6 +113,7 @@ jobs:
             ${{ runner.os }}-playwright-
 
       - name: Install Playwright Browsers
+        if: steps.cache-playwright.outputs.cache-hit != 'true'
         run: npx playwright install --with-deps chromium
 
       - id: 'auth'
@@ -120,12 +133,12 @@ jobs:
           CI: true
 
       - name: Upload Playwright report
-        if: always()
+        if: failure()
         uses: actions/upload-artifact@v4
         with:
           name: playwright-report
           path: genmedia-api/playwright-report/
-          retention-days: 30
+          retention-days: 5
 
   deploy-to-cloud-run:
     needs: e2e-tests
@@ -150,12 +163,20 @@ jobs:
       - name: 'Set up Cloud SDK'
         uses: 'google-github-actions/setup-gcloud@v2'
 
+      - name: 'Configure Docker'
+        run: gcloud auth configure-docker asia-southeast1-docker.pkg.dev
+
+      - name: 'Build and Push Docker Image'
+        run: |
+          docker build -t asia-southeast1-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/genmedia-api/genmedia-api:${{ github.sha }} ./genmedia-api
+          docker push asia-southeast1-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/genmedia-api/genmedia-api:${{ github.sha }}
+
       - name: 'Deploy to Cloud Run'
         run: |
           gcloud run deploy genmedia-api \
-            --source ./genmedia-api \
+            --image asia-southeast1-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/genmedia-api/genmedia-api:${{ github.sha }} \
             --region asia-southeast1 \
             --project ${{ secrets.GCP_PROJECT_ID }} \
             --service-account "github-actions-runner@${{ secrets.GCP_PROJECT_ID }}.iam.gserviceaccount.com" \
-            --set-env-vars "GCP_PROJECT_ID=${{ secrets.GCP_PROJECT_ID }},GCS_BUCKET_NAME=${{ secrets.GCS_BUCKET_NAME }},GCP_LOCATION=${{ secrets.GCP_LOCATION }}" \
+            --set-env-vars "GCP_PROJECT_ID=${{ secrets.GCP_PROJECT_ID }},GCS_BUCKET_NAME=${{ secrets.GCS_BUCKET_NAME }},GCP_LOCATION=${{ secrets.GCP_LOCATION }},FRONTEND_URL=${{ secrets.FRONTEND_URL }}" \
             --allow-unauthenticated

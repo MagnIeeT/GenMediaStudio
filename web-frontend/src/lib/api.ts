@@ -1,34 +1,132 @@
-import { GenerateImageRequest, InteractRequest } from '@/types/api';
+import { InteractRequest } from "@/types/api";
+import { BrandKit } from "@/types/brand-kit";
+import { GenerateImageDto, GenerateImageResponse } from "@/types/image-gen";
+import {
+  GenerateProductContextualizationImageRequest,
+  GenerateProductContextualizationImageResponse,
+  GetProductContextualizationsResponse,
+  SaveProductContextualizationRequest,
+  SavedProductContextualization,
+} from "@/types/product-contextualization";
+import {
+  GenerateProductPhotoshootImageRequest,
+  GenerateProductPhotoshootImageResponse,
+  GetSavedProductPhotoshootResultsResponse,
+  SaveProductPhotoshootResultRequest,
+  SaveProductPhotoshootResultResponse,
+  SuggestProductPhotoshootPromptRequest,
+  SuggestProductPhotoshootPromptResponse,
+} from "@/types/product-photoshoot";
+import {
+  GenerateProductVideoRequest,
+  GenerateProductVideoResponse,
+} from "@/types/product-video";
+import { VtonDto, VtonResponse } from "@/types/vton";
 
 class BaseApiService {
   protected getApiUrl() {
-    const baseUrl = process.env.NEXT_PUBLIC_API_URL || process.env.API_URL;
+    const baseUrl = process.env.API_URL;
     if (!baseUrl) {
-      throw new Error('API_URL is not defined in the environment variables');
+      throw new Error("API_URL is not defined in the environment variables");
     }
     return baseUrl;
   }
 
-  protected async get(endpoint: string) {
+  protected async get<U>(endpoint: string): Promise<U> {
     const response = await fetch(`${this.getApiUrl()}/${endpoint}`);
     if (!response.ok) {
-      throw new Error(`HTTP error! status: ${response.status}`);
+      console.error(await response.text());
+      throw new Error(
+        `[ApiService] GET /${endpoint} failed with status: ${response.status}`
+      );
     }
     return response.json();
   }
 
-  protected async post<T>(endpoint: string, data: T) {
+  protected async post<T, U>(endpoint: string, data: T): Promise<U> {
     const response = await fetch(`${this.getApiUrl()}/${endpoint}`, {
-      method: 'POST',
+      method: "POST",
       headers: {
-        'Content-Type': 'application/json',
+        "Content-Type": "application/json",
       },
       body: JSON.stringify(data),
     });
     if (!response.ok) {
-      throw new Error(`HTTP error! status: ${response.status}`);
+      console.error(await response.text());
+      throw new Error(
+        `[ApiService] POST /${endpoint} failed with status: ${response.status}`
+      );
     }
     return response.json();
+  }
+
+  protected async put<T, U>(endpoint: string, data: T): Promise<U> {
+    const response = await fetch(`${this.getApiUrl()}/${endpoint}`, {
+      method: "PUT",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(data),
+    });
+    if (!response.ok) {
+      console.error(await response.text());
+      throw new Error(
+        `[ApiService] PUT /${endpoint} failed with status: ${response.status}`
+      );
+    }
+    return response.json();
+  }
+
+  protected async delete(endpoint: string): Promise<void> {
+    const response = await fetch(`${this.getApiUrl()}/${endpoint}`, {
+      method: "DELETE",
+    });
+    if (!response.ok) {
+      console.error(await response.text());
+      throw new Error(
+        `[ApiService] DELETE /${endpoint} failed with status: ${response.status}`
+      );
+    }
+  }
+}
+
+class AgentService extends BaseApiService {
+  async interact(data: InteractRequest) {
+    return this.post("interact", data);
+  }
+}
+
+class BrandKitService extends BaseApiService {
+  async create(data: Omit<BrandKit, "id">): Promise<BrandKit | null> {
+    return this.post<Omit<BrandKit, "id">, BrandKit>("brand-kits", data);
+  }
+
+  async getById(id: string): Promise<BrandKit | null> {
+    return this.get<BrandKit>(`brand-kits/${id}`);
+  }
+
+  async list(): Promise<BrandKit[]> {
+    try {
+      const result = await this.get<BrandKit[]>("brand-kits");
+      return result ?? [];
+    } catch (error) {
+      console.error(error);
+      return [];
+    }
+  }
+
+  async update(id: string, data: BrandKit): Promise<BrandKit | null> {
+    return this.put<BrandKit, BrandKit>(`brand-kits/${id}`, data);
+  }
+
+  async deleteById(id: string) {
+    return this.delete(`brand-kits/${id}`);
+  }
+
+  async extractFromUrl(url: string): Promise<BrandKit | null> {
+    return this.post<{ url: string }, BrandKit>("brand-kits/extract-from-url", {
+      url,
+    });
   }
 }
 
@@ -37,24 +135,109 @@ class ImageService extends BaseApiService {
     return `${this.getApiUrl()}/images/${filename}`;
   }
 
-  generate(data: GenerateImageRequest) {
-    return this.post('generate-image', data);
+  async generate(
+    data: GenerateImageDto
+  ): Promise<GenerateImageResponse | null> {
+    return this.post<GenerateImageDto, GenerateImageResponse>(
+      "generate-image",
+      data
+    );
   }
 }
 
-class AgentService extends BaseApiService {
-  interact(data: InteractRequest) {
-    return this.post('interact', data);
+class ProductContextualizationService extends BaseApiService {
+  async generateImage(
+    data: GenerateProductContextualizationImageRequest
+  ): Promise<GenerateProductContextualizationImageResponse | null> {
+    return this.post<
+      GenerateProductContextualizationImageRequest,
+      GenerateProductContextualizationImageResponse
+    >("product-recontext", data);
+  }
+
+  async saveResult(
+    data: SaveProductContextualizationRequest
+  ): Promise<SavedProductContextualization | null> {
+    return this.post<
+      SaveProductContextualizationRequest,
+      SavedProductContextualization
+    >("product-recontext/save", data);
+  }
+
+  async list(): Promise<GetProductContextualizationsResponse | null> {
+    return this.get<GetProductContextualizationsResponse>("product-recontext");
+  }
+}
+
+class ProductPhotoshootService extends BaseApiService {
+  async generateImage(
+    data: GenerateProductPhotoshootImageRequest
+  ): Promise<GenerateProductPhotoshootImageResponse | null> {
+    return this.post<
+      GenerateProductPhotoshootImageRequest,
+      GenerateProductPhotoshootImageResponse
+    >("product-photoshoot/generate-image", data);
+  }
+
+  async suggestPrompt(
+    data: SuggestProductPhotoshootPromptRequest
+  ): Promise<SuggestProductPhotoshootPromptResponse | null> {
+    return this.post<
+      SuggestProductPhotoshootPromptRequest,
+      SuggestProductPhotoshootPromptResponse
+    >("product-photoshoot/suggest-prompt", data);
+  }
+
+  async save(
+    data: SaveProductPhotoshootResultRequest
+  ): Promise<SaveProductPhotoshootResultResponse | null> {
+    return this.post<
+      SaveProductPhotoshootResultRequest,
+      SaveProductPhotoshootResultResponse
+    >("product-photoshoot/save", data);
+  }
+
+  async list(): Promise<GetSavedProductPhotoshootResultsResponse | null> {
+    return this.get<GetSavedProductPhotoshootResultsResponse>(
+      "product-photoshoot"
+    );
+  }
+}
+
+class ProductVideoService extends BaseApiService {
+  async generateVideo(
+    data: GenerateProductVideoRequest
+  ): Promise<GenerateProductVideoResponse | null> {
+    return this.post<GenerateProductVideoRequest, GenerateProductVideoResponse>(
+      "product-video/generate",
+      data
+    );
+  }
+}
+
+class VtonService extends BaseApiService {
+  async generate(data: VtonDto): Promise<VtonResponse | null> {
+    return this.post<VtonDto, VtonResponse>("virtual-try-on", data);
   }
 }
 
 class ApiService {
-  public images: ImageService;
   public agent: AgentService;
+  public brandKits: BrandKitService;
+  public images: ImageService;
+  public productPhotoshoot: ProductPhotoshootService;
+  public productContextualization: ProductContextualizationService;
+  public productVideo: ProductVideoService;
+  public vton: VtonService;
 
   constructor() {
-    this.images = new ImageService();
     this.agent = new AgentService();
+    this.brandKits = new BrandKitService();
+    this.images = new ImageService();
+    this.productPhotoshoot = new ProductPhotoshootService();
+    this.productContextualization = new ProductContextualizationService();
+    this.vton = new VtonService();
+    this.productVideo = new ProductVideoService();
   }
 }
 

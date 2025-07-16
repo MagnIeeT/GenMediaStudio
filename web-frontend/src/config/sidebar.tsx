@@ -1,12 +1,13 @@
 import type { NavItem, ProjectItem } from "@/types/sidebar";
 import {
-  Bot,
   Frame,
+  Images,
   LayoutTemplate,
   Map,
+  Megaphone,
   PartyPopper,
   PieChart,
-  Settings2,
+  VenetianMask,
 } from "lucide-react";
 
 export const SIDEBAR_CONFIG: {
@@ -18,56 +19,35 @@ export const SIDEBAR_CONFIG: {
       title: "Brand Kit",
       url: "/brand-kit",
       icon: Frame,
-      items: [
-        {
-          title: "Color Palette",
-          url: "/color-palette",
-        },
-        {
-          title: "Logo Set",
-          url: "/logo-set",
-        },
-        {
-          title: "Fonts & Styling",
-          url: "/fonts-styling",
-        },
-      ],
     },
     {
       title: "Templates",
       url: "/templates",
       icon: LayoutTemplate,
+    },
+    {
+      title: "Models",
+      url: "/models",
+      icon: VenetianMask,
+    },
+    {
+      title: "Advertising",
+      url: "/ads",
+      icon: Megaphone,
       items: [
-        {
-          title: "Create",
-          url: "/create",
-        },
-        {
-          title: "Library",
-          url: "/library",
-        },
+        { title: "Image Ads", url: "/image-ads" },
+        { title: "Video Ads", url: "/video-ads" },
       ],
     },
     {
-      title: "Image Generation",
-      url: "/image-generation",
-      icon: Bot,
+      title: "Catalog",
+      url: "/catalog",
+      icon: Images,
       items: [
-        {
-          title: "Product Shots",
-          url: "/product-shots",
-        },
-      ],
-    },
-    {
-      title: "Settings",
-      url: "/settings",
-      icon: Settings2,
-      items: [
-        {
-          title: "General",
-          url: "/general",
-        },
+        { title: "Virtual Try-on", url: "/vton" },
+        { title: "Photoshoot", url: "/photoshoot" },
+        { title: "Contextualization", url: "/ctx" },
+        { title: "Videos", url: "/videos" },
       ],
     },
   ],

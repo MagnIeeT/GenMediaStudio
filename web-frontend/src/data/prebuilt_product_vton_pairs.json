@@ -1,0 +1,124 @@
+{
+  "vtons": [
+    {
+      "id": "vton-result-uuid-43434",
+      "name": "blue-shirt",
+      "generated_image": {
+        "gcs_uri": "gs://common-content/Virtual-try-ON/output/blue-shirt.png",
+        "signed_uri": "https://storage.googleapis.com/common-content/Virtual-try-ON/output/blue-shirt.png"
+      },
+      "person_image": {
+        "gcs_uri": "gs://common-content/Virtual-try-ON/person/blue-shirt.jpg",
+        "signed_uri": "https://storage.googleapis.com/common-content/Virtual-try-ON/person/blue-shirt.jpg"
+      },
+      "product_image": {
+        "gcs_uri": "gs://common-content/Virtual-try-ON/product/blue-shirt.jpeg",
+        "signed_uri": "https://storage.googleapis.com/common-content/Virtual-try-ON/product/blue-shirt.jpeg"
+      },
+      "original_generation_params": {
+        "sample_count": 1,
+        "base_steps": null,
+        "safety_setting": "block_medium_and_above"
+      },
+      "created_at": "2025-07-14T13:00:00Z",
+      "output_mime_type": "image/png",
+      "aspect_ratio": "3:4"
+    },
+    {
+      "id": "vton-result-uuid-96693",
+      "name": "denim-jeans",
+      "generated_image": {
+        "gcs_uri": "gs://common-content/Virtual-try-ON/output/denim-jeans.png",
+        "signed_uri": "https://storage.googleapis.com/common-content/Virtual-try-ON/output/denim-jeans.png"
+      },
+      "person_image": {
+        "gcs_uri": "gs://common-content/Virtual-try-ON/person/denim-jeans.jpg",
+        "signed_uri": "https://storage.googleapis.com/common-content/Virtual-try-ON/person/denim-jeans.jpg"
+      },
+      "product_image": {
+        "gcs_uri": "gs://common-content/Virtual-try-ON/product/denim-jeans.jpeg",
+        "signed_uri": "https://storage.googleapis.com/common-content/Virtual-try-ON/product/denim-jeans.jpeg"
+      },
+      "original_generation_params": {
+        "sample_count": 1,
+        "base_steps": null,
+        "safety_setting": "block_medium_and_above"
+      },
+      "created_at": "2025-07-14T13:00:00Z",
+      "output_mime_type": "image/png",
+      "aspect_ratio": "3:4"
+    },
+    {
+      "id": "vton-result-uuid-22285",
+      "name": "gym-shorts",
+      "generated_image": {
+        "gcs_uri": "gs://common-content/Virtual-try-ON/output/gym-shorts.png",
+        "signed_uri": "https://storage.googleapis.com/common-content/Virtual-try-ON/output/gym-shorts.png"
+      },
+      "person_image": {
+        "gcs_uri": "gs://common-content/Virtual-try-ON/person/gym-shorts.jpg",
+        "signed_uri": "https://storage.googleapis.com/common-content/Virtual-try-ON/person/gym-shorts.jpg"
+      },
+      "product_image": {
+        "gcs_uri": "gs://common-content/Virtual-try-ON/product/gym-shorts.jpeg",
+        "signed_uri": "https://storage.googleapis.com/common-content/Virtual-try-ON/product/gym-shorts.jpeg"
+      },
+      "original_generation_params": {
+        "sample_count": 1,
+        "base_steps": null,
+        "safety_setting": "block_medium_and_above"
+      },
+      "created_at": "2025-07-14T13:00:00Z",
+      "output_mime_type": "image/png",
+      "aspect_ratio": "3:4"
+    },
+    {
+      "id": "vton-result-uuid-29475",
+      "name": "gym-top",
+      "generated_image": {
+        "gcs_uri": "gs://common-content/Virtual-try-ON/output/gym-top.png",
+        "signed_uri": "https://storage.googleapis.com/common-content/Virtual-try-ON/output/gym-top.png"
+      },
+      "person_image": {
+        "gcs_uri": "gs://common-content/Virtual-try-ON/person/gym-top.jpg",
+        "signed_uri": "https://storage.googleapis.com/common-content/Virtual-try-ON/person/gym-top.jpg"
+      },
+      "product_image": {
+        "gcs_uri": "gs://common-content/Virtual-try-ON/product/gym-top.jpeg",
+        "signed_uri": "https://storage.googleapis.com/common-content/Virtual-try-ON/product/gym-top.jpeg"
+      },
+      "original_generation_params": {
+        "sample_count": 1,
+        "base_steps": null,
+        "safety_setting": "block_medium_and_above"
+      },
+      "created_at": "2025-07-14T13:00:00Z",
+      "output_mime_type": "image/png",
+      "aspect_ratio": "3:4"
+    },
+    {
+      "id": "vton-result-uuid-34742",
+      "name": "pink-top",
+      "generated_image": {
+        "gcs_uri": "gs://common-content/Virtual-try-ON/output/pink-top.png",
+        "signed_uri": "https://storage.googleapis.com/common-content/Virtual-try-ON/output/pink-top.png"
+      },
+      "person_image": {
+        "gcs_uri": "gs://common-content/Virtual-try-ON/person/pink-top.jpg",
+        "signed_uri": "https://storage.googleapis.com/common-content/Virtual-try-ON/person/pink-top.jpg"
+      },
+      "product_image": {
+        "gcs_uri": "gs://common-content/Virtual-try-ON/product/pink-top.jpeg",
+        "signed_uri": "https://storage.googleapis.com/common-content/Virtual-try-ON/product/pink-top.jpeg"
+      },
+      "original_generation_params": {
+        "sample_count": 1,
+        "base_steps": null,
+        "safety_setting": "block_medium_and_above"
+      },
+      "created_at": "2025-07-14T13:00:00Z",
+      "output_mime_type": "image/png",
+      "aspect_ratio": "3:4"
+    }
+  ]
+}

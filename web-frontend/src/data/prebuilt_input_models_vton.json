@@ -1,0 +1,521 @@
+{
+  "models": [
+    {
+      "id": "prebuilt-uuid-22080",
+      "name": "Asha",
+      "prompt": "",
+      "image": {
+        "gcs_uri": "gs://common-content/models/female/1X1/1.jpg",
+        "signed_uri": "https://storage.googleapis.com/common-content/models/female/1X1/1.jpg"
+      },
+      "aspect_ratio": "1:1",
+      "created_at": "2025-07-14T10:30:00Z"
+    },
+    {
+      "id": "prebuilt-uuid-80710",
+      "name": "Simran",
+      "prompt": "",
+      "image": {
+        "gcs_uri": "gs://common-content/models/female/1X1/2.jpg",
+        "signed_uri": "https://storage.googleapis.com/common-content/models/female/1X1/2.jpg"
+      },
+      "aspect_ratio": "1:1",
+      "created_at": "2025-07-14T10:30:00Z"
+    },
+    {
+      "id": "prebuilt-uuid-62763",
+      "name": "Claire",
+      "prompt": "",
+      "image": {
+        "gcs_uri": "gs://common-content/models/female/1X1/3.jpg",
+        "signed_uri": "https://storage.googleapis.com/common-content/models/female/1X1/3.jpg"
+      },
+      "aspect_ratio": "1:1",
+      "created_at": "2025-07-14T10:30:00Z"
+    },
+    {
+      "id": "prebuilt-uuid-02541",
+      "name": "Elena",
+      "prompt": "",
+      "image": {
+        "gcs_uri": "gs://common-content/models/female/1X1/4.jpg",
+        "signed_uri": "https://storage.googleapis.com/common-content/models/female/1X1/4.jpg"
+      },
+      "aspect_ratio": "1:1",
+      "created_at": "2025-07-14T10:30:00Z"
+    },
+    {
+      "id": "prebuilt-uuid-97141",
+      "name": "Grace",
+      "prompt": "",
+      "image": {
+        "gcs_uri": "gs://common-content/models/female/3X4/1.jpg",
+        "signed_uri": "https://storage.googleapis.com/common-content/models/female/3X4/1.jpg"
+      },
+      "aspect_ratio": "3:4",
+      "created_at": "2025-07-14T10:30:00Z"
+    },
+    {
+      "id": "prebuilt-uuid-93944",
+      "name": "Rashmi",
+      "prompt": "",
+      "image": {
+        "gcs_uri": "gs://common-content/models/female/3X4/2.jpg",
+        "signed_uri": "https://storage.googleapis.com/common-content/models/female/3X4/2.jpg"
+      },
+      "aspect_ratio": "3:4",
+      "created_at": "2025-07-14T10:30:00Z"
+    },
+    {
+      "id": "prebuilt-uuid-43354",
+      "name": "Mahima",
+      "prompt": "",
+      "image": {
+        "gcs_uri": "gs://common-content/models/female/3X4/3.jpg",
+        "signed_uri": "https://storage.googleapis.com/common-content/models/female/3X4/3.jpg"
+      },
+      "aspect_ratio": "3:4",
+      "created_at": "2025-07-14T10:30:00Z"
+    },
+    {
+      "id": "prebuilt-uuid-16514",
+      "name": "Abigail",
+      "prompt": "",
+      "image": {
+        "gcs_uri": "gs://common-content/models/female/3X4/4.jpg",
+        "signed_uri": "https://storage.googleapis.com/common-content/models/female/3X4/4.jpg"
+      },
+      "aspect_ratio": "3:4",
+      "created_at": "2025-07-14T10:30:00Z"
+    },
+    {
+      "id": "prebuilt-uuid-73702",
+      "name": "Violet",
+      "prompt": "",
+      "image": {
+        "gcs_uri": "gs://common-content/models/female/3X4/5.jpg",
+        "signed_uri": "https://storage.googleapis.com/common-content/models/female/3X4/5.jpg"
+      },
+      "aspect_ratio": "3:4",
+      "created_at": "2025-07-14T10:30:00Z"
+    },
+    {
+      "id": "prebuilt-uuid-84102",
+      "name": "Melissa",
+      "prompt": "",
+      "image": {
+        "gcs_uri": "gs://common-content/models/female/3X4/6.jpg",
+        "signed_uri": "https://storage.googleapis.com/common-content/models/female/3X4/6.jpg"
+      },
+      "aspect_ratio": "3:4",
+      "created_at": "2025-07-14T10:30:00Z"
+    },
+    {
+      "id": "prebuilt-uuid-03949",
+      "name": "Nicole",
+      "prompt": "",
+      "image": {
+        "gcs_uri": "gs://common-content/models/female/3X4/7.jpg",
+        "signed_uri": "https://storage.googleapis.com/common-content/models/female/3X4/7.jpg"
+      },
+      "aspect_ratio": "3:4",
+      "created_at": "2025-07-14T10:30:00Z"
+    },
+    {
+      "id": "prebuilt-uuid-64996",
+      "name": "Camila",
+      "prompt": "",
+      "image": {
+        "gcs_uri": "gs://common-content/models/female/3X4/8.jpg",
+        "signed_uri": "https://storage.googleapis.com/common-content/models/female/3X4/8.jpg"
+      },
+      "aspect_ratio": "3:4",
+      "created_at": "2025-07-14T10:30:00Z"
+    },
+    {
+      "id": "prebuilt-uuid-53543",
+      "name": "Audrey",
+      "prompt": "",
+      "image": {
+        "gcs_uri": "gs://common-content/models/female/3X4/9.jpg",
+        "signed_uri": "https://storage.googleapis.com/common-content/models/female/3X4/9.jpg"
+      },
+      "aspect_ratio": "3:4",
+      "created_at": "2025-07-14T10:30:00Z"
+    },
+    {
+      "id": "prebuilt-uuid-76324",
+      "name": "Eva",
+      "prompt": "",
+      "image": {
+        "gcs_uri": "gs://common-content/models/female/9X16/1.jpg",
+        "signed_uri": "https://storage.googleapis.com/common-content/models/female/9X16/1.jpg"
+      },
+      "aspect_ratio": "9:16",
+      "created_at": "2025-07-14T10:30:00Z"
+    },
+    {
+      "id": "prebuilt-uuid-04815",
+      "name": "Anamika",
+      "prompt": "",
+      "image": {
+        "gcs_uri": "gs://common-content/models/female/9X16/10.jpg",
+        "signed_uri": "https://storage.googleapis.com/common-content/models/female/9X16/10.jpg"
+      },
+      "aspect_ratio": "9:16",
+      "created_at": "2025-07-14T10:30:00Z"
+    },
+    {
+      "id": "prebuilt-uuid-34310",
+      "name": "Mehak",
+      "prompt": "",
+      "image": {
+        "gcs_uri": "gs://common-content/models/female/9X16/11.jpg",
+        "signed_uri": "https://storage.googleapis.com/common-content/models/female/9X16/11.jpg"
+      },
+      "aspect_ratio": "9:16",
+      "created_at": "2025-07-14T10:30:00Z"
+    },
+    {
+      "id": "prebuilt-uuid-84499",
+      "name": "Kimberly",
+      "prompt": "",
+      "image": {
+        "gcs_uri": "gs://common-content/models/female/9X16/2.jpg",
+        "signed_uri": "https://storage.googleapis.com/common-content/models/female/9X16/2.jpg"
+      },
+      "aspect_ratio": "9:16",
+      "created_at": "2025-07-14T10:30:00Z"
+    },
+    {
+      "id": "prebuilt-uuid-91429",
+      "name": "Stella",
+      "prompt": "",
+      "image": {
+        "gcs_uri": "gs://common-content/models/female/9X16/3.jpg",
+        "signed_uri": "https://storage.googleapis.com/common-content/models/female/9X16/3.jpg"
+      },
+      "aspect_ratio": "9:16",
+      "created_at": "2025-07-14T10:30:00Z"
+    },
+    {
+      "id": "prebuilt-uuid-02056",
+      "name": "Amanda",
+      "prompt": "",
+      "image": {
+        "gcs_uri": "gs://common-content/models/female/9X16/4.jpg",
+        "signed_uri": "https://storage.googleapis.com/common-content/models/female/9X16/4.jpg"
+      },
+      "aspect_ratio": "9:16",
+      "created_at": "2025-07-14T10:30:00Z"
+    },
+    {
+      "id": "prebuilt-uuid-47531",
+      "name": "Brittany",
+      "prompt": "",
+      "image": {
+        "gcs_uri": "gs://common-content/models/female/9X16/5.jpg",
+        "signed_uri": "https://storage.googleapis.com/common-content/models/female/9X16/5.jpg"
+      },
+      "aspect_ratio": "9:16",
+      "created_at": "2025-07-14T10:30:00Z"
+    },
+    {
+      "id": "prebuilt-uuid-19083",
+      "name": "Naomi",
+      "prompt": "",
+      "image": {
+        "gcs_uri": "gs://common-content/models/female/9X16/6.jpg",
+        "signed_uri": "https://storage.googleapis.com/common-content/models/female/9X16/6.jpg"
+      },
+      "aspect_ratio": "9:16",
+      "created_at": "2025-07-14T10:30:00Z"
+    },
+    {
+      "id": "prebuilt-uuid-34180",
+      "name": "Laura",
+      "prompt": "",
+      "image": {
+        "gcs_uri": "gs://common-content/models/female/9X16/7.jpg",
+        "signed_uri": "https://storage.googleapis.com/common-content/models/female/9X16/7.jpg"
+      },
+      "aspect_ratio": "9:16",
+      "created_at": "2025-07-14T10:30:00Z"
+    },
+    {
+      "id": "prebuilt-uuid-47740",
+      "name": "Amelia",
+      "prompt": "",
+      "image": {
+        "gcs_uri": "gs://common-content/models/female/9X16/8.jpg",
+        "signed_uri": "https://storage.googleapis.com/common-content/models/female/9X16/8.jpg"
+      },
+      "aspect_ratio": "9:16",
+      "created_at": "2025-07-14T10:30:00Z"
+    },
+    {
+      "id": "prebuilt-uuid-15043",
+      "name": "Daisy",
+      "prompt": "",
+      "image": {
+        "gcs_uri": "gs://common-content/models/female/9X16/9.jpg",
+        "signed_uri": "https://storage.googleapis.com/common-content/models/female/9X16/9.jpg"
+      },
+      "aspect_ratio": "9:16",
+      "created_at": "2025-07-14T10:30:00Z"
+    },
+    {
+      "id": "prebuilt-uuid-20663",
+      "name": "Sebastian",
+      "prompt": "",
+      "image": {
+        "gcs_uri": "gs://common-content/models/male/1X1/1.jpg",
+        "signed_uri": "https://storage.googleapis.com/common-content/models/male/1X1/1.jpg"
+      },
+      "aspect_ratio": "1:1",
+      "created_at": "2025-07-14T10:30:00Z"
+    },
+    {
+      "id": "prebuilt-uuid-25070",
+      "name": "Christopher",
+      "prompt": "",
+      "image": {
+        "gcs_uri": "gs://common-content/models/male/1X1/2.jpg",
+        "signed_uri": "https://storage.googleapis.com/common-content/models/male/1X1/2.jpg"
+      },
+      "aspect_ratio": "1:1",
+      "created_at": "2025-07-14T10:30:00Z"
+    },
+    {
+      "id": "prebuilt-uuid-85135",
+      "name": "Ezra",
+      "prompt": "",
+      "image": {
+        "gcs_uri": "gs://common-content/models/male/1X1/3.jpg.jpg",
+        "signed_uri": "https://storage.googleapis.com/common-content/models/male/1X1/3.jpg.jpg"
+      },
+      "aspect_ratio": "1:1",
+      "created_at": "2025-07-14T10:30:00Z"
+    },
+    {
+      "id": "prebuilt-uuid-92244",
+      "name": "Grayson",
+      "prompt": "",
+      "image": {
+        "gcs_uri": "gs://common-content/models/male/1X1/4.jpg",
+        "signed_uri": "https://storage.googleapis.com/common-content/models/male/1X1/4.jpg"
+      },
+      "aspect_ratio": "1:1",
+      "created_at": "2025-07-14T10:30:00Z"
+    },
+    {
+      "id": "prebuilt-uuid-51277",
+      "name": "Pushpak",
+      "prompt": "",
+      "image": {
+        "gcs_uri": "gs://common-content/models/male/1X1/5.jpg",
+        "signed_uri": "https://storage.googleapis.com/common-content/models/male/1X1/5.jpg"
+      },
+      "aspect_ratio": "1:1",
+      "created_at": "2025-07-14T10:30:00Z"
+    },
+    {
+      "id": "prebuilt-uuid-96510",
+      "name": "Ajay",
+      "prompt": "",
+      "image": {
+        "gcs_uri": "gs://common-content/models/male/1X1/6.jpg",
+        "signed_uri": "https://storage.googleapis.com/common-content/models/male/1X1/6.jpg"
+      },
+      "aspect_ratio": "1:1",
+      "created_at": "2025-07-14T10:30:00Z"
+    },
+    {
+      "id": "prebuilt-uuid-85017",
+      "name": "Purav",
+      "prompt": "",
+      "image": {
+        "gcs_uri": "gs://common-content/models/male/1X1/7.jpg",
+        "signed_uri": "https://storage.googleapis.com/common-content/models/male/1X1/7.jpg"
+      },
+      "aspect_ratio": "1:1",
+      "created_at": "2025-07-14T10:30:00Z"
+    },
+    {
+      "id": "prebuilt-uuid-66266",
+      "name": "Neeraj",
+      "prompt": "",
+      "image": {
+        "gcs_uri": "gs://common-content/models/male/1X1/8.jpg",
+        "signed_uri": "https://storage.googleapis.com/common-content/models/male/1X1/8.jpg"
+      },
+      "aspect_ratio": "1:1",
+      "created_at": "2025-07-14T10:30:00Z"
+    },
+    {
+      "id": "prebuilt-uuid-52349",
+      "name": "Nathan",
+      "prompt": "",
+      "image": {
+        "gcs_uri": "gs://common-content/models/male/3X4/1.jpg",
+        "signed_uri": "https://storage.googleapis.com/common-content/models/male/3X4/1.jpg"
+      },
+      "aspect_ratio": "3:4",
+      "created_at": "2025-07-14T10:30:00Z"
+    },
+    {
+      "id": "prebuilt-uuid-10120",
+      "name": "Alexander",
+      "prompt": "",
+      "image": {
+        "gcs_uri": "gs://common-content/models/male/3X4/10.jpg",
+        "signed_uri": "https://storage.googleapis.com/common-content/models/male/3X4/10.jpg"
+      },
+      "aspect_ratio": "3:4",
+      "created_at": "2025-07-14T10:30:00Z"
+    },
+    {
+      "id": "prebuilt-uuid-34407",
+      "name": "Caleb",
+      "prompt": "",
+      "image": {
+        "gcs_uri": "gs://common-content/models/male/3X4/2.jpg",
+        "signed_uri": "https://storage.googleapis.com/common-content/models/male/3X4/2.jpg"
+      },
+      "aspect_ratio": "3:4",
+      "created_at": "2025-07-14T10:30:00Z"
+    },
+    {
+      "id": "prebuilt-uuid-32196",
+      "name": "Ethan",
+      "prompt": "",
+      "image": {
+        "gcs_uri": "gs://common-content/models/male/3X4/3.jpg",
+        "signed_uri": "https://storage.googleapis.com/common-content/models/male/3X4/3.jpg"
+      },
+      "aspect_ratio": "3:4",
+      "created_at": "2025-07-14T10:30:00Z"
+    },
+    {
+      "id": "prebuilt-uuid-17983",
+      "name": "George",
+      "prompt": "",
+      "image": {
+        "gcs_uri": "gs://common-content/models/male/3X4/4.jpg",
+        "signed_uri": "https://storage.googleapis.com/common-content/models/male/3X4/4.jpg"
+      },
+      "aspect_ratio": "3:4",
+      "created_at": "2025-07-14T10:30:00Z"
+    },
+    {
+      "id": "prebuilt-uuid-84320",
+      "name": "Milan",
+      "prompt": "",
+      "image": {
+        "gcs_uri": "gs://common-content/models/male/3X4/5.jpg",
+        "signed_uri": "https://storage.googleapis.com/common-content/models/male/3X4/5.jpg"
+      },
+      "aspect_ratio": "3:4",
+      "created_at": "2025-07-14T10:30:00Z"
+    },
+    {
+      "id": "prebuilt-uuid-70657",
+      "name": "Rajesh",
+      "prompt": "",
+      "image": {
+        "gcs_uri": "gs://common-content/models/male/3X4/6.jpg",
+        "signed_uri": "https://storage.googleapis.com/common-content/models/male/3X4/6.jpg"
+      },
+      "aspect_ratio": "3:4",
+      "created_at": "2025-07-14T10:30:00Z"
+    },
+    {
+      "id": "prebuilt-uuid-72133",
+      "name": "Julian",
+      "prompt": "",
+      "image": {
+        "gcs_uri": "gs://common-content/models/male/3X4/7.jpg",
+        "signed_uri": "https://storage.googleapis.com/common-content/models/male/3X4/7.jpg"
+      },
+      "aspect_ratio": "3:4",
+      "created_at": "2025-07-14T10:30:00Z"
+    },
+    {
+      "id": "prebuilt-uuid-25568",
+      "name": "Leo",
+      "prompt": "",
+      "image": {
+        "gcs_uri": "gs://common-content/models/male/3X4/8.jpg",
+        "signed_uri": "https://storage.googleapis.com/common-content/models/male/3X4/8.jpg"
+      },
+      "aspect_ratio": "3:4",
+      "created_at": "2025-07-14T10:30:00Z"
+    },
+    {
+      "id": "prebuilt-uuid-68484",
+      "name": "David",
+      "prompt": "",
+      "image": {
+        "gcs_uri": "gs://common-content/models/male/3X4/9.jpg",
+        "signed_uri": "https://storage.googleapis.com/common-content/models/male/3X4/9.jpg"
+      },
+      "aspect_ratio": "3:4",
+      "created_at": "2025-07-14T10:30:00Z"
+    },
+    {
+      "id": "prebuilt-uuid-93013",
+      "name": "Mateo",
+      "prompt": "",
+      "image": {
+        "gcs_uri": "gs://common-content/models/male/9X16/1.jpg",
+        "signed_uri": "https://storage.googleapis.com/common-content/models/male/9X16/1.jpg"
+      },
+      "aspect_ratio": "9:16",
+      "created_at": "2025-07-14T10:30:00Z"
+    },
+    {
+      "id": "prebuilt-uuid-02611",
+      "name": "Rishav",
+      "prompt": "",
+      "image": {
+        "gcs_uri": "gs://common-content/models/male/9X16/2.jpg",
+        "signed_uri": "https://storage.googleapis.com/common-content/models/male/9X16/2.jpg"
+      },
+      "aspect_ratio": "9:16",
+      "created_at": "2025-07-14T10:30:00Z"
+    },
+    {
+      "id": "prebuilt-uuid-50189",
+      "name": "Kabir",
+      "prompt": "",
+      "image": {
+        "gcs_uri": "gs://common-content/models/male/9X16/3.jpg",
+        "signed_uri": "https://storage.googleapis.com/common-content/models/male/9X16/3.jpg"
+      },
+      "aspect_ratio": "9:16",
+      "created_at": "2025-07-14T10:30:00Z"
+    },
+    {
+      "id": "prebuilt-uuid-49503",
+      "name": "Arjun",
+      "prompt": "",
+      "image": {
+        "gcs_uri": "gs://common-content/models/male/9X16/4.jpg",
+        "signed_uri": "https://storage.googleapis.com/common-content/models/male/9X16/4.jpg"
+      },
+      "aspect_ratio": "9:16",
+      "created_at": "2025-07-14T10:30:00Z"
+    },
+    {
+      "id": "prebuilt-uuid-66606",
+      "name": "Rohan",
+      "prompt": "",
+      "image": {
+        "gcs_uri": "gs://common-content/models/male/9X16/5.jpg",
+        "signed_uri": "https://storage.googleapis.com/common-content/models/male/9X16/5.jpg"
+      },
+      "aspect_ratio": "9:16",
+      "created_at": "2025-07-14T10:30:00Z"
+    }
+  ]
+}

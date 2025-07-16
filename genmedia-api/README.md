@@ -85,6 +85,346 @@ This endpoint generates an image based on a text prompt using the Imagen models.
 
 ---
 
+### Virtual Try-On (VTON)
+
+This endpoint performs a virtual try-on by applying a product image to a person's image.
+
+- **URL**: `/virtual-try-on`
+- **Method**: `POST`
+- **Headers**: `Content-Type: application/json`
+- **Body**:
+  ```json
+  {
+    "person_image": {
+      "base64": "<base64_encoded_person_image_string>",
+      "mime_type": "image/jpeg"
+    },
+    "product_image": {
+      "gcs_uri": "gs://your-bucket/path/to/product_image.png",
+      "mime_type": "image/png"
+    },
+    "sample_count": 1,
+    "base_steps": 32,
+    "seed": null,
+    "safety_setting": "block_medium_and_above",
+    "person_generation": "allow_adult",
+    "add_watermark": true
+  }
+  ```
+  - `person_image` (object, required): Image of the person/model.
+    - `base64` (string, optional): Base64 encoded string of the person's image.
+    - `gcs_uri` (string, optional): GCS URI of an existing person's image (e.g., `gs://bucket/person.jpg`).
+    - `mime_type` (string, required if `base64` is provided, otherwise optional, defaults to `image/png`): MIME type of the person's image (e.g., `image/png`, `image/jpeg`, `image/webp`).
+    - *Note: Either `base64` or `gcs_uri` must be provided for `person_image`.*
+  - `product_image` (object, required): Image of the product.
+    - `base64` (string, optional): Base64 encoded string of the product's image.
+    - `gcs_uri` (string, optional): GCS URI of an existing product's image (e.g., `gs://bucket/product.webp`).
+    - `mime_type` (string, required if `base64` is provided, otherwise optional, defaults to `image/png`): MIME type of the product's image.
+    - *Note: Either `base64` or `gcs_uri` must be provided for `product_image`.*
+  - `sample_count` (integer, optional): Number of VTON images to generate. Defaults to 1. Range: 1-4.
+  - `base_steps` (integer, optional): Controls image generation quality vs. latency. Higher steps trade off quality with latency. Default is 32. Must be greater than 0.
+  - `seed` (integer, optional): Random seed for image generation. Not available when `add_watermark` is set to `true`.
+  - `safety_setting` (string, optional): Safety filter level. Supported values are `block_low_and_above`, `block_medium_and_above`, `block_only_high`, `block_none`. Defaults to `block_medium_and_above`.
+  - `person_generation` (string, optional): Specifies how to handle person generation. Supported values are `dont_allow`, `allow_adult`, `allow_all`. Defaults to `allow_adult`.
+  - `add_watermark` (boolean, optional): Whether to add a Google watermark to the generated image. Defaults to `true`.
+
+- **Success Response (200 OK)**:
+  ```json
+  {
+    "original_person_image": {
+      "gcs_uri": "gs://your-bucket/vton-inputs/uploaded_person_image.jpg",
+      "signed_url": "https://storage.googleapis.com/..."
+    },
+    "original_product_image": {
+      "gcs_uri": "gs://your-bucket/path/to/product_image.png",
+      "signed_url": "https://storage.googleapis.com/..."
+    },
+    "generated_images": [
+      {
+        "gcs_uri": "gs://your-bucket/vton-generated-images/generated_vton_image_1.png",
+        "signed_url": "https://storage.googleapis.com/..."
+      }
+      // ... more images if sample_count > 1
+    ]
+  }
+  ```
+  - `original_person_image` (object, optional): Details of the person image if it was uploaded via base64 during the request. Includes `gcs_uri` and `signed_url`.
+  - `original_product_image` (object, optional): Details of the product image if it was uploaded via base64 during the request. Includes `gcs_uri` and `signed_url`.
+  - `generated_images` (list of objects): Each object contains the `gcs_uri` and a temporary `signed_url` for a generated VTON image.
+
+---
+
+### Brand Kit APIs
+
+The Brand Kit APIs allow you to manage brand kits, which include colors, logos, and fonts, scoped to a specific team.
+
+#### Create a Brand Kit
+
+- **URL**: `/brand-kits/team/{team_id}`
+- **Method**: `POST`
+- **Body**:
+  ```json
+  {
+    "name": "Brand Kit 1",
+    "colors": {
+      "primary_color": "#dce0d9",
+      "secondary_color": "#fbf6ef",
+      "accent_color": "#ead7c3"
+    },
+    "logo_set": {
+      "primary_logo": "https://example.com/logo.png",
+      "secondary_logo": "https://example.com/logo_secondary.png"
+    },
+    "font_family": "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap",
+    "web_source": "https://www.giva.com"
+  }
+  ```
+
+#### Get a Brand Kit
+
+- **URL**: `/brand-kits/{brand_kit_id}/team/{team_id}`
+- **Method**: `GET`
+
+#### Get All Brand Kits for a Team
+
+- **URL**: `/brand-kits/team/{team_id}`
+- **Method**: `GET`
+
+#### Update a Brand Kit
+
+- **URL**: `/brand-kits/{brand_kit_id}/team/{team_id}`
+- **Method**: `PUT`
+- **Body**: (Same as the create request)
+
+#### Delete a Brand Kit
+
+- **URL**: `/brand-kits/{brand_kit_id}/team/{team_id}`
+- **Method**: `DELETE`
+
+---
+
+### Virtual Try-On (VTON)
+
+These endpoints allow for the generation and persistence of Virtual Try-On images.
+
+#### Generate a VTON Image
+- **URL**: `/virtual-try-on`
+- **Method**: `POST`
+- **Body**: See the original documentation.
+
+#### Save a VTON Result
+- **URL**: `/virtual-try-on/save/team/{team_id}`
+- **Method**: `POST`
+- **Body**:
+  ```json
+  {
+    "name": "My Custom VTON Look",
+    "generated_image_uri": "gs://...",
+    "person_image_uri": "gs://...",
+    "product_image_uri": "gs://...",
+    "original_generation_params": {}
+  }
+  ```
+
+#### Get All Saved VTON Results
+- **URL**: `/virtual-try-on/team/{team_id}`
+- **Method**: `GET`
+
+---
+
+### Product Photoshoot
+
+These endpoints allow for the generation and persistence of product photoshoot images.
+
+#### Suggest a Product Photoshoot Prompt
+- **URL**: `/product-photoshoot/suggest-prompt`
+- **Method**: `POST`
+- **Body**: See the original documentation.
+
+#### Generate a Product Photoshoot Image
+- **URL**: `/product-photoshoot/generate-image`
+- **Method**: `POST`
+- **Body**: See the original documentation.
+
+#### Save a Product Photoshoot Result
+- **URL**: `/product-photoshoot/save/team/{team_id}`
+- **Method**: `POST`
+- **Body**:
+  ```json
+  {
+    "name": "Luxury Watch on Marble",
+    "generated_image_uri": "gs://...",
+    "input_product_image_uri": "gs://...",
+    "prompt_used": "A sleek black marble surface...",
+    "aspect_ratio": "1:1",
+    "output_mime_type": "image/png"
+  }
+  ```
+
+#### Get All Saved Product Photoshoots
+- **URL**: `/product-photoshoot/team/{team_id}`
+- **Method**: `GET`
+
+---
+
+### Product Recontextualization
+
+These endpoints allow for the generation and persistence of product recontextualization images.
+
+#### Generate a Product Recontextualization Image
+- **URL**: `/product-recontext`
+- **Method**: `POST`
+- **Body**: See the original documentation.
+
+#### Save a Product Recontextualization Result
+- **URL**: `/product-recontext/save/team/{team_id}`
+- **Method**: `POST`
+- **Body**:
+  ```json
+  {
+    "name": "Coffee Mug in Cafe",
+    "generated_image_uri": "gs://...",
+    "input_product_images_uris": ["gs://..."],
+    "prompt": "A cozy cafe setting...",
+    "product_description": "A sleek, silver smart coffee mug.",
+    "enhance_prompt": true,
+    "base_steps": 32,
+    "sample_count": 1,
+    "seed": 12345,
+    "safety_setting": "block_medium_and_above",
+    "person_generation": "allow_adult",
+    "add_watermark": true
+  }
+  ```
+
+#### Get All Saved Product Recontextualization Results
+- **URL**: `/product-recontext/team/{team_id}`
+- **Method**: `GET`
+
+
+---
+
+### Video Generation
+
+This set of endpoints allows you to create video generations using Google's Veo models, check the status of a generation job, and list all jobs for a specific team. All video generation jobs are scoped to a `team_id`.
+
+#### 1. Create a Video Generation Job
+
+Starts an asynchronous job to generate a video for a given team. This can be a text-to-video or an image-to-video job.
+
+- **URL**: `/video-generation/team/{team_id}`
+- **Method**: `POST`
+- **Body**:
+  ```json
+  {
+    "prompt": "A cinematic shot of a robot DJing in a futuristic city.",
+    "model": "veo-3.0-generate-preview",
+    "aspect_ratio": "16:9",
+    "duration_seconds": 8,
+    "person_generation": "allow_all",
+    "generate_audio": true,
+    "input_image_base64": null,
+    "input_image_mime_type": null
+  }
+  ```
+  - `prompt` (string, required): A description of the video to generate.
+  - `model` (string, optional): The model to use. Defaults to `veo-3.0-generate-preview`.
+      - `veo-3.0-generate-preview`: Standard model with audio generation support.
+      - `veo-2.0-generate-001`: Alternative model that does **not** support audio generation.
+  - `aspect_ratio` (string, optional): The aspect ratio for the output video. Defaults to `16:9`.
+  - `duration_seconds` (integer, optional): The desired duration of the video in seconds. Defaults to 8.
+  - `person_generation` (string, optional): Controls how people are generated. Defaults to `allow_all`.
+  - `generate_audio` (boolean, optional): Whether to generate audio for the video. Defaults to `true`. This is automatically set to `false` if using the `veo-2.0-generate-001` model or performing an image-to-video generation.
+  - `input_image_base64` (string, optional): A base64-encoded string of the input image for image-to-video generation. If provided, the `veo-2.0-generate-001` model is used automatically.
+  - `input_image_mime_type` (string, optional): The MIME type of the base64 image (e.g., `image/png`, `image/jpeg`). **Required** if `input_image_base64` is provided.
+
+- **Success Response (200 OK)**:
+  The response will contain the job object with a status of `processing`.
+  ```json
+  {
+    "id": "a1b2c3d4-e5f6-7890-1234-567890abcdef",
+    "prompt": "A cinematic shot of a robot DJing...",
+    "operation_id": "projects/.../locations/global/operations/123456789",
+    "output_gcs_bucket": "gs://your-bucket/video-generation",
+    "output_uri": null,
+    "status": "processing",
+    "created_at": "2025-07-15T12:00:00.000Z",
+    "updated_at": "2025-07-15T12:00:00.000Z",
+    "signed_url": null
+  }
+  ```
+
+- **cURL Examples**:
+  It is recommended to save the JSON body to a file (e.g., `payload.json`) and use `-d @payload.json`.
+
+  **Text-to-Video (Veo 2):**
+  ```bash
+  # payload_veo2.json
+  # {
+  #   "prompt": "A futuristic cityscape with flying cars and neon signs, cyberpunk style",
+  #   "model": "veo-2.0-generate-001"
+  # }
+
+  curl -X POST "http://127.0.0.1:5001/video-generation/team/{TEAM_ID}" \
+  -H "Content-Type: application/json" \
+  -d @payload_veo2.json
+  ```
+
+  **Image-to-Video:**
+  ```bash
+  # payload_img2vid.json
+  # {
+  #   "prompt": "Make this static image of a car drive through a rainy city street at night",
+  #   "input_image_base64": "iVBORw0KGgoAAA...",
+  #   "input_image_mime_type": "image/png"
+  # }
+
+  curl -X POST "http://127.0.0.1:5001/video-generation/team/{TEAM_ID}" \
+  -H "Content-Type: application/json" \
+  -d @payload_img2vid.json
+  ```
+
+#### 2. Get Job Status
+
+Retrieves the status of a specific video generation job for a team. If the job is still processing, its status will be checked and updated. Once the job is complete, the response will include the GCS URI of the output video and a temporary signed URL for direct access.
+
+- **URL**: `/video-generation/{job_id}/team/{team_id}`
+- **Method**: `GET`
+- **Success Response (200 OK - Completed)**:
+  ```json
+  {
+    "id": "a1b2c3d4-e5f6-7890-1234-567890abcdef",
+    "prompt": "A cinematic shot of a robot DJing...",
+    "operation_id": "projects/.../locations/global/operations/123456789",
+    "output_gcs_bucket": "gs://your-bucket/video-generation",
+    "output_uri": "gs://your-bucket/video-generation/output-video.mp4",
+    "status": "completed",
+    "created_at": "2025-07-15T12:00:00.000Z",
+    "updated_at": "2025-07-15T12:05:00.000Z",
+    "signed_url": "https://storage.googleapis.com/..."
+  }
+  ```
+
+- **cURL Command**:
+  ```bash
+  # Replace {JOB_ID} and {TEAM_ID} with actual IDs
+  curl -X GET "http://127.0.0.1:5001/video-generation/{JOB_ID}/team/{TEAM_ID}"
+  ```
+
+#### 3. List All Video Jobs for a Team
+
+Retrieves a list of all video generation jobs for a specific team. This endpoint automatically checks and updates the status of any jobs that are currently `processing`.
+
+- **URL**: `/video-generation/team/{team_id}`
+- **Method**: `GET`
+- **cURL Command**:
+  ```bash
+  # Replace {TEAM_ID} with a valid team identifier
+  curl -X GET "http://127.0.0.1:5001/video-generation/team/{TEAM_ID}"
+  ```
+
+---
+
 ## MCP Integration
 
 To connect to the MCP server, you can configure your MCP client with the following settings. Please ensure that the paths are correct for your environment and that you are using the Python executable from your virtual environment.

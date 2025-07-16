@@ -1,4 +1,3 @@
-
 import json
 import os
 from app import create_app
@@ -6,7 +5,7 @@ from dotenv import load_dotenv
 
 # Load environment variables from .env file
 # This is important if app creation or model definition depends on them.
-dotenv_path = os.path.join(os.path.dirname(__file__), '.env')
+dotenv_path = os.path.join(os.path.dirname(__file__), ".env")
 load_dotenv(dotenv_path=dotenv_path)
 
 # Set default environment variables if they are not loaded,
@@ -25,10 +24,10 @@ app = create_app()
 openapi_schema = app.openapi()
 
 # Define the output path for the swagger file
-output_path = os.path.join(os.path.dirname(__file__), 'swagger.json')
+output_path = os.path.join(os.path.dirname(__file__), "swagger.json")
 
 # Write the schema to the swagger.json file
-with open(output_path, 'w') as f:
+with open(output_path, "w") as f:
     json.dump(openapi_schema, f, indent=2)
 
 print(f"Swagger documentation has been generated at: {output_path}")

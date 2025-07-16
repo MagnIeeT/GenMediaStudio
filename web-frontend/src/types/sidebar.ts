@@ -17,3 +17,11 @@ export type ProjectItem = {
   url: string;
   icon: LucideIcon;
 };
+
+export type Team = {
+  created_at: string;
+  id: string;
+  logo: string | null;
+  members_count: number;
+  name: string;
+};

@@ -28,3 +28,7 @@ test-results/
 
 .gemini/logs.json
 .gemini/checkpoint*.json
+
+.env.local
+.env
+terraform-export/

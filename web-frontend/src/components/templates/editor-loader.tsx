@@ -1,0 +1,11 @@
+"use client";
+
+import dynamic from "next/dynamic";
+
+const Editor = dynamic(() => import("@/components/templates/editor"), {
+  ssr: false,
+});
+
+export default function EditorLoader() {
+  return <Editor />;
+}

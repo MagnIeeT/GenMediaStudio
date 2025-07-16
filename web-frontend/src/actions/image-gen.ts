@@ -9,7 +9,7 @@ import {
 
 export async function generateImageAction(
   dto: GenerateImageDto
-): Promise<GenerateImageResponse> {
+): Promise<GenerateImageResponse | null> {
   const validated = generateImageSchema.safeParse(dto);
   if (!validated.success) {
     throw new Error("Invalid input");

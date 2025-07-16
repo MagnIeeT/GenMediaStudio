@@ -77,7 +77,7 @@ export default function ImageGenForm() {
 
   async function onSubmit(data: GenerateImageDto) {
     const resp = await generateImageAction(data);
-    if (resp.generated_images && resp.generated_images.length > 0) {
+    if (resp?.generated_images && resp.generated_images.length > 0) {
       setGeneratedImages(resp.generated_images.map((img) => img.signed_url));
     }
     form.reset();

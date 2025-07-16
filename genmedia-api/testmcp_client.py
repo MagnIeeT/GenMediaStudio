@@ -87,6 +87,15 @@ async def main():
             photoshoot_result = json.loads(photoshoot_str[0].text)
             print(f"Result: {json.dumps(photoshoot_result, indent=2)}")
 
+            # --- Test 7: Extract Brand Info from a URL ---
+            print("\n--- Test 7: Calling 'extract_brand_info_from_url' ---")
+            brand_info_str = await client.call_tool(
+                "extract_brand_info_from_url", {"url": "https://www.google.com"}
+            )
+            brand_info_result = json.loads(brand_info_str[0].text)
+            print(f"Result: {json.dumps(brand_info_result, indent=2)}")
+            assert "colors" in brand_info_result
+
             print("\n--- All tests completed successfully! ---")
 
     except httpx.ConnectError as e:

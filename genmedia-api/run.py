@@ -15,12 +15,48 @@ from app.image_generation import (
 from app.gcs_utils import generate_signed_url, upload_base64_to_gcs
 from app.utils import VertexAIError
 from app import photoshoot_service
+from app import brand_kit as brand_kit_service
 from google.cloud import storage
 
 load_dotenv()
 
 app = create_app()
 mcp: FastMCP = FastMCP(name="GenMediaAPI")
+
+
+async def extract_brand_info_tool(
+    url: str,
+    gemini_model: str = "gemini-2.5-flash",
+    gemini_prompt: Optional[str] = None,
+):
+    """
+    Analyzes a website URL to extract brand information like colors and fonts.
+
+    Args:
+        url: The full URL of the website to analyze (e.g., "https://www.example.com").
+        gemini_model: The Gemini model to use for the analysis.
+        gemini_prompt: An optional custom prompt to guide the extraction process.
+
+    Returns:
+        A dictionary containing the extracted brand information (colors, fonts).
+    """
+    gcp_project_id = os.getenv("GCP_PROJECT_ID")
+    gcp_location = os.getenv("GCP_LOCATION")
+
+    if not all([gcp_project_id, gcp_location]):
+        raise ValueError("GCP_PROJECT_ID and GCP_LOCATION must be set.")
+
+    # Use the default prompt from the service if none is provided
+    prompt_to_use = gemini_prompt or brand_kit_service.DEFAULT_BRAND_EXTRACT_PROMPT
+
+    extracted_info = await brand_kit_service.extract_brand_info_from_url(
+        url=url,
+        gemini_model_name=gemini_model,
+        project_id=gcp_project_id,
+        location=gcp_location,
+        system_prompt=prompt_to_use,
+    )
+    return extracted_info.model_dump()
 
 
 def generate_image_tool(
@@ -414,6 +450,8 @@ mcp.tool(
 mcp.tool(
     generate_product_photoshoot_image_tool, name="generate_product_photoshoot_image"
 )
+mcp.tool(extract_brand_info_tool, name="extract_brand_info_from_url")
+
 
 mcp_app = mcp.http_app(path="/mcp", stateless_http=True)
 app.mount("/mcp-server", mcp_app)

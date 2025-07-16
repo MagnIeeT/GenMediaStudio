@@ -211,13 +211,13 @@ The Brand Kit APIs allow you to manage brand kits, which include colors, logos, 
 
 ### Virtual Try-On (VTON)
 
-These endpoints allow for the generation and persistence of Virtual Try-On images.
+These endpoints allow for the generation and persistence of Virtual Try-On images and custom VTO models.
 
 #### Generate a VTON Image
 
 - **URL**: `/virtual-try-on`
 - **Method**: `POST`
-- **Body**: See the original documentation.
+- **Body**: See the detailed body parameters in the section above.
 
 #### Save a VTON Result
 
@@ -238,6 +238,84 @@ These endpoints allow for the generation and persistence of Virtual Try-On image
 
 - **URL**: `/virtual-try-on/team/{team_id}`
 - **Method**: `GET`
+
+### VTO Models
+
+These endpoints allow for saving and retrieving custom-generated VTO (Virtual Try-On) model images.
+
+#### Save a VTO Model Image
+
+Persists a selected VTO model image with associated metadata.
+
+-   **URL**: `/models/save/team/{team_id}`
+-   **Method**: `POST`
+-   **Headers**: `Content-Type: application/json`
+-   **Body**:
+    ```json
+    {
+      "name": "VTO Tall Blonde Model",
+      "prompt": "A tall woman with blonde hair, standing straight on a neutral grey background, looking forward",
+      "image": {
+        "gcs_uri": "gs://your-bucket/model-images/generated/vto_model_12345.png"
+      },
+      "aspect_ratio": "9:16"
+    }
+    ```
+-   **Success Response (200 OK)**:
+    ```json
+    {
+      "success": true,
+      "payload": {
+        "id": "..."
+      }
+    }
+    ```
+-   **cURL Example**:
+    ```bash
+    # Replace {TEAM_ID} with a valid team identifier
+    # Save the JSON body to a file (e.g., save_model.json)
+    # {
+    #   "name": "VTO Tall Blonde Model",
+    #   "prompt": "A tall woman with blonde hair, standing straight on a neutral grey background, looking forward",
+    #   "image": {
+    #     "gcs_uri": "gs://your-bucket/model-images/generated/vto_model_12345.png"
+    #   },
+    #   "aspect_ratio": "9:16"
+    # }
+    curl -X POST "http://127.0.0.1:5001/models/save/team/{TEAM_ID}" \
+    -H "Content-Type: application/json" \
+    -d @save_model.json
+    ```
+
+#### Get All Saved VTO Models
+
+Retrieves a list of all VTO models previously saved by the user for a specific team.
+
+-   **URL**: `/models/team/{team_id}`
+-   **Method**: `GET`
+-   **Success Response (200 OK)**:
+    ```json
+    {
+      "models": [
+        {
+          "id": "model-uuid-12345",
+          "name": "VTO Tall Blonde Model",
+          "prompt": "A tall woman with blonde hair...",
+          "image": {
+            "gcs_uri": "gs://your-bucket/model-images/generated/vto_model_12345.png",
+            "signed_url": "https://storage.googleapis.com/..."
+          },
+          "aspect_ratio": "9:16",
+          "created_at": "2023-10-26T10:30:00Z"
+        }
+      ]
+    }
+    ```
+-   **cURL Example**:
+    ```bash
+    # Replace {TEAM_ID} with a valid team identifier
+    curl -X GET "http://127.0.0.1:5001/models/team/{TEAM_ID}"
+    ```
 
 ---
 

@@ -29,6 +29,10 @@ import {
   VideoJob,
 } from "@/types/product-video";
 import {
+  SceneGenerationRequest,
+  SceneGenerationResponse,
+} from "@/types/video-ads";
+import {
   GenerateVtonRequest,
   GenerateVtonResponse,
   SaveVtonRequest,
@@ -310,6 +314,17 @@ class ModelService extends BaseApiService {
   }
 }
 
+class VideoAdsService extends BaseApiService {
+  async generate(
+    data: SceneGenerationRequest
+  ): Promise<SceneGenerationResponse | null> {
+    return this.post<SceneGenerationRequest, SceneGenerationResponse>(
+      "scene-generation",
+      data
+    );
+  }
+}
+
 class ApiService {
   public agent: AgentService;
   public brandKits: BrandKitService;
@@ -318,6 +333,7 @@ class ApiService {
   public productPhotoshoot: ProductPhotoshootService;
   public productContextualization: ProductContextualizationService;
   public productVideo: ProductVideoService;
+  public videoAds: VideoAdsService;
   public vton: VtonService;
 
   constructor() {
@@ -325,10 +341,11 @@ class ApiService {
     this.brandKits = new BrandKitService();
     this.images = new ImageService();
     this.models = new ModelService();
-    this.productPhotoshoot = new ProductPhotoshootService();
     this.productContextualization = new ProductContextualizationService();
-    this.vton = new VtonService();
+    this.productPhotoshoot = new ProductPhotoshootService();
     this.productVideo = new ProductVideoService();
+    this.videoAds = new VideoAdsService();
+    this.vton = new VtonService();
   }
 }
 

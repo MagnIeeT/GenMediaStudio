@@ -306,27 +306,37 @@ These endpoints allow for the generation and persistence of product recontextual
 
 ### Video Generation
 
-This set of endpoints allows you to create text-to-video generations using the Veo model, check the status of a generation job, and list all jobs for a specific team. All video generation jobs are scoped to a `team_id`.
+This set of endpoints allows you to create video generations using Google's Veo models, check the status of a generation job, and list all jobs for a specific team. All video generation jobs are scoped to a `team_id`.
 
 #### 1. Create a Video Generation Job
 
-Starts an asynchronous job to generate a video from a text prompt for a given team.
+Starts an asynchronous job to generate a video for a given team. This can be a text-to-video or an image-to-video job.
 
 - **URL**: `/video-generation/team/{team_id}`
 - **Method**: `POST`
 - **Body**:
   ```json
   {
-    "prompt": "A cinematic shot of a robot DJing in a futuristic city, neon lights reflecting on its metallic surface.",
+    "prompt": "A cinematic shot of a robot DJing in a futuristic city.",
+    "model": "veo-3.0-generate-preview",
     "aspect_ratio": "16:9",
+    "duration_seconds": 8,
     "person_generation": "allow_all",
-    "generate_audio": true
+    "generate_audio": true,
+    "input_image_base64": null,
+    "input_image_mime_type": null
   }
   ```
   - `prompt` (string, required): A description of the video to generate.
+  - `model` (string, optional): The model to use. Defaults to `veo-3.0-generate-preview`.
+      - `veo-3.0-generate-preview`: Standard model with audio generation support.
+      - `veo-2.0-generate-001`: Alternative model that does **not** support audio generation.
   - `aspect_ratio` (string, optional): The aspect ratio for the output video. Defaults to `16:9`.
+  - `duration_seconds` (integer, optional): The desired duration of the video in seconds. Defaults to 8.
   - `person_generation` (string, optional): Controls how people are generated. Defaults to `allow_all`.
-  - `generate_audio` (boolean, optional): Whether to generate audio for the video. Defaults to `true`.
+  - `generate_audio` (boolean, optional): Whether to generate audio for the video. Defaults to `true`. This is automatically set to `false` if using the `veo-2.0-generate-001` model or performing an image-to-video generation.
+  - `input_image_base64` (string, optional): A base64-encoded string of the input image for image-to-video generation. If provided, the `veo-2.0-generate-001` model is used automatically.
+  - `input_image_mime_type` (string, optional): The MIME type of the base64 image (e.g., `image/png`, `image/jpeg`). **Required** if `input_image_base64` is provided.
 
 - **Success Response (200 OK)**:
   The response will contain the job object with a status of `processing`.
@@ -344,15 +354,34 @@ Starts an asynchronous job to generate a video from a text prompt for a given te
   }
   ```
 
-- **cURL Command**:
+- **cURL Examples**:
+  It is recommended to save the JSON body to a file (e.g., `payload.json`) and use `-d @payload.json`.
+
+  **Text-to-Video (Veo 2):**
   ```bash
-  # Replace {TEAM_ID} with a valid team identifier
+  # payload_veo2.json
+  # {
+  #   "prompt": "A futuristic cityscape with flying cars and neon signs, cyberpunk style",
+  #   "model": "veo-2.0-generate-001"
+  # }
+
   curl -X POST "http://127.0.0.1:5001/video-generation/team/{TEAM_ID}" \
   -H "Content-Type: application/json" \
-  -d '{
-    "prompt": "A cinematic shot of a robot DJing in a futuristic city, neon lights reflecting on its metallic surface.",
-    "aspect_ratio": "16:9"
-  }'
+  -d @payload_veo2.json
+  ```
+
+  **Image-to-Video:**
+  ```bash
+  # payload_img2vid.json
+  # {
+  #   "prompt": "Make this static image of a car drive through a rainy city street at night",
+  #   "input_image_base64": "iVBORw0KGgoAAA...",
+  #   "input_image_mime_type": "image/png"
+  # }
+
+  curl -X POST "http://127.0.0.1:5001/video-generation/team/{TEAM_ID}" \
+  -H "Content-Type: application/json" \
+  -d @payload_img2vid.json
   ```
 
 #### 2. Get Job Status

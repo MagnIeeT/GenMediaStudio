@@ -1,0 +1,20 @@
+"use server";
+
+import ApiService from "@/lib/api";
+import { auth } from "@/lib/auth";
+import { SaveModelRequest, saveModelSchema } from "@/types/model";
+
+export async function saveModelAction(dto: SaveModelRequest) {
+  const validated = saveModelSchema.safeParse(dto);
+  if (!validated.success) {
+    throw new Error("Invalid input");
+  }
+
+  const session = await auth();
+  if (!session?.metadata?.activeTeamId) {
+    throw new Error("No active team found");
+  }
+
+  const api = new ApiService();
+  return api.models.save(session.metadata.activeTeamId, validated.data);
+}

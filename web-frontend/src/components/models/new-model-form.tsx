@@ -1,6 +1,7 @@
 "use client";
 
 import { generateImageAction } from "@/actions/image-gen";
+import { saveModelAction } from "@/actions/model";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -17,6 +18,7 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
 import {
   Select,
   SelectContent,
@@ -26,17 +28,18 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import { GenerateImageDto } from "@/types/image-gen";
+import { GenerateImageDto, GenerateImageResponse } from "@/types/image-gen";
 import { zodResolver } from "@hookform/resolvers/zod";
 import Image from "next/image";
-import Link from "next/link";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
+import { toast } from "sonner";
 import { z } from "zod";
 import FeelingLuckyBtn from "./feeling-lucky-btn";
 
 const modelGenerationSchema = z.object({
   model: z.enum(["imagen4", "imagen4-ultra", "imagen-fast"]),
+  name: z.string().min(3),
   prompt: z.string().min(3),
   gender: z.string(),
   ethnicity: z.string(),
@@ -56,10 +59,14 @@ const MODELS: Record<GenerateImageDto["model"], string> = {
 };
 
 export default function ImageGenForm() {
-  const [generatedImages, setGeneratedImages] = useState<string[]>([]);
+  const [generatedImages, setGeneratedImages] =
+    useState<GenerateImageResponse | null>(null);
+  const [selectedImage, setSelectedImage] = useState<string | null>(null);
+  const [isSaving, setIsSaving] = useState(false);
   const form = useForm<ModelGenerationDto>({
     resolver: zodResolver(modelGenerationSchema),
     defaultValues: {
+      name: "",
       prompt: "",
       model: "imagen-fast",
       gender: "woman",
@@ -73,46 +80,91 @@ export default function ImageGenForm() {
   });
 
   async function onSubmit(data: ModelGenerationDto) {
-    const prompt =
+    const newPrompt =
       `${data.gender}, ${data.ethnicity}, age ${data.age}, ${data.hair_color} ${data.hair_style} hair, ${data.eye_color} eyes, ${data.face_shape} face shape, ${data.prompt}`.trim();
     const resp = await generateImageAction({
-      prompt,
+      prompt: newPrompt,
       model: data.model,
       person_generation: "allow_adult",
       safety_filter_level: "block_medium_and_above",
+      number_of_images: 2,
     });
     if (resp?.generated_images && resp.generated_images.length > 0) {
-      setGeneratedImages(resp.generated_images.map((img) => img.signed_url));
+      setGeneratedImages(resp);
     }
-    form.reset();
+  }
+
+  async function handleSave() {
+    if (!selectedImage) return;
+
+    const image = generatedImages?.generated_images?.find(
+      (img) => img.signed_url === selectedImage
+    );
+    if (!image) return;
+
+    setIsSaving(true);
+    try {
+      await saveModelAction({
+        name: form.getValues("name"),
+        prompt: form.getValues("prompt"),
+        image: {
+          gcs_uri: image.gcs_uri,
+          signed_uri: image.signed_url,
+        },
+        aspect_ratio: "1:1",
+      });
+      setGeneratedImages(null);
+      setSelectedImage(null);
+      form.reset();
+    } catch (error) {
+      console.error(error);
+      toast("Oops! Something went wrong.");
+    } finally {
+      setIsSaving(false);
+    }
   }
 
   return (
     <div className="flex flex-col gap-12">
       <Dialog
-        open={generatedImages.length > 0}
-        onOpenChange={() => setGeneratedImages([])}
+        open={generatedImages !== null}
+        onOpenChange={() => setGeneratedImages(null)}
       >
         <DialogContent className="sm:max-w-2xl">
           <DialogHeader>
             <DialogTitle>Generated Images</DialogTitle>
           </DialogHeader>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {generatedImages.map((image, idx) => (
+            {generatedImages?.generated_images?.map((image, idx) => (
               <Image
                 key={idx}
-                src={image}
+                src={image.signed_url}
                 alt={`Generated image ${idx + 1}`}
                 draggable={false}
                 width={512}
                 height={512}
+                className={`cursor-pointer ${
+                  selectedImage === image.signed_url
+                    ? "border-4 border-blue-500"
+                    : ""
+                }`}
+                onClick={() => setSelectedImage(image.signed_url)}
               />
             ))}
           </div>
           <DialogFooter>
-            <Link href="/image-gen">
-              <Button variant="destructive">Close</Button>
-            </Link>
+            <Button
+              variant="destructive"
+              onClick={() => {
+                setGeneratedImages(null);
+                setSelectedImage(null);
+              }}
+            >
+              Close
+            </Button>
+            <Button disabled={!selectedImage || isSaving} onClick={handleSave}>
+              {isSaving ? "Saving..." : "Save"}
+            </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -123,6 +175,22 @@ export default function ImageGenForm() {
           onSubmit={form.handleSubmit(onSubmit)}
         >
           <div className="flex flex-col gap-8 flex-1">
+            <FormField
+              control={form.control}
+              name="name"
+              render={({ field, fieldState }) => (
+                <FormItem>
+                  <FormLabel>Name</FormLabel>
+                  <FormControl>
+                    <Input
+                      placeholder="e.g. 'Summer Campaign Model'"
+                      {...field}
+                    />
+                  </FormControl>
+                  <FormMessage>{fieldState.error?.message ?? ""}</FormMessage>
+                </FormItem>
+              )}
+            />
             <FormField
               control={form.control}
               name="prompt"

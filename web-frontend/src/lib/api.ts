@@ -2,6 +2,11 @@ import { InteractRequest } from "@/types/api";
 import { BrandKit } from "@/types/brand-kit";
 import { GenerateImageDto, GenerateImageResponse } from "@/types/image-gen";
 import {
+  GetSavedModelsResponse,
+  SaveModelRequest,
+  SavedModel,
+} from "@/types/model";
+import {
   GenerateProductContextualizationImageRequest,
   GenerateProductContextualizationImageResponse,
   GetProductContextualizationsResponse,
@@ -221,10 +226,27 @@ class VtonService extends BaseApiService {
   }
 }
 
+class ModelService extends BaseApiService {
+  async save(
+    teamId: string,
+    data: SaveModelRequest
+  ): Promise<SavedModel | null> {
+    return this.post<SaveModelRequest, SavedModel>(
+      `models/save/team/${teamId}`,
+      data
+    );
+  }
+
+  async list(teamId: string): Promise<GetSavedModelsResponse | null> {
+    return this.get<GetSavedModelsResponse>(`models/team/${teamId}`);
+  }
+}
+
 class ApiService {
   public agent: AgentService;
   public brandKits: BrandKitService;
   public images: ImageService;
+  public models: ModelService;
   public productPhotoshoot: ProductPhotoshootService;
   public productContextualization: ProductContextualizationService;
   public productVideo: ProductVideoService;
@@ -234,6 +256,7 @@ class ApiService {
     this.agent = new AgentService();
     this.brandKits = new BrandKitService();
     this.images = new ImageService();
+    this.models = new ModelService();
     this.productPhotoshoot = new ProductPhotoshootService();
     this.productContextualization = new ProductContextualizationService();
     this.vton = new VtonService();

@@ -23,7 +23,6 @@ import { Team } from "@/types/sidebar";
 
 export function TeamsTable() {
   const { data: teams } = trpc.team.list.useQuery<Team[]>();
-  console.log({ teams });
 
   return (
     <Table>

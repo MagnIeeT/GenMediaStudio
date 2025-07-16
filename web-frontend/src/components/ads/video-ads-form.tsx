@@ -3,13 +3,6 @@
 import { generateScenesAction } from "@/actions/video-ads";
 import { Button } from "@/components/ui/button";
 import {
-  Dialog,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
-import {
   Form,
   FormControl,
   FormField,
@@ -26,11 +19,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import { Scene } from "@/types/video-ads";
+import { useVideoAdsStore } from "@/store/video-ads";
 import { zodResolver } from "@hookform/resolvers/zod";
-import Image from "next/image";
-import Link from "next/link";
-import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import FeelingLuckyBtn from "./feeling-lucky-btn";
@@ -53,56 +43,23 @@ const formSchema = z.object({
 export type FormSchema = z.infer<typeof formSchema>;
 
 export default function VideoAdsForm() {
-  const [scenes, setScenes] = useState<Scene[]>([]);
+  const { formData, setFormData, setScenes, setActiveTab } = useVideoAdsStore();
   const form = useForm<FormSchema>({
     resolver: zodResolver(formSchema),
-    defaultValues: {
-      ad_description: "",
-      number_of_scenes: 4,
-      theme: "Cinematic",
-    },
+    defaultValues: formData,
   });
 
   async function onSubmit(data: FormSchema) {
+    setFormData(data);
     const result = await generateScenesAction(data);
     if (result) {
       setScenes(result.scenes);
+      setActiveTab("edit");
     }
   }
 
   return (
     <div className="flex flex-col gap-12">
-      <Dialog open={scenes.length > 0} onOpenChange={() => setScenes([])}>
-        <DialogContent className="sm:max-w-2xl">
-          <DialogHeader>
-            <DialogTitle>Generated Scenes</DialogTitle>
-          </DialogHeader>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {scenes.map((scene, idx) => (
-              <div key={idx} className="flex flex-col gap-2">
-                <h3 className="font-semibold">Scene {idx + 1}</h3>
-                {scene.generated_image && (
-                  <Image
-                    src={scene.generated_image.signed_url}
-                    alt={`Generated image ${idx + 1}`}
-                    draggable={false}
-                    width={512}
-                    height={512}
-                  />
-                )}
-                <p className="text-sm text-muted-foreground">
-                  {scene.audio_narration}
-                </p>
-              </div>
-            ))}
-          </div>
-          <DialogFooter>
-            <Link href="/image-gen">
-              <Button variant="destructive">Close</Button>
-            </Link>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
       <Form {...form}>
         <form
           className="flex flex-col gap-8"
@@ -121,6 +78,7 @@ export default function VideoAdsForm() {
                   </div>
                   <FormControl>
                     <Textarea
+                      disabled={form.formState.isSubmitting}
                       placeholder="A dog wearing a party hat"
                       {...field}
                     />
@@ -136,7 +94,13 @@ export default function VideoAdsForm() {
                 <FormItem>
                   <FormLabel>Number of Scenes</FormLabel>
                   <FormControl>
-                    <Input type="number" min={2} max={8} {...field} />
+                    <Input
+                      disabled={form.formState.isSubmitting}
+                      type="number"
+                      min={2}
+                      max={8}
+                      {...field}
+                    />
                   </FormControl>
                   <FormMessage>{fieldState.error?.message ?? ""}</FormMessage>
                 </FormItem>
@@ -149,6 +113,7 @@ export default function VideoAdsForm() {
                 <FormItem>
                   <FormLabel>Theme</FormLabel>
                   <Select
+                    disabled={form.formState.isSubmitting}
                     onValueChange={field.onChange}
                     defaultValue={field.value}
                   >

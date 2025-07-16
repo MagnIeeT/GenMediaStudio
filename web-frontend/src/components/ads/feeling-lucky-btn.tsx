@@ -31,7 +31,13 @@ export default function FeelingLuckyBtn({
   }
 
   return (
-    <Button onClick={suggestPrompt} size="sm" type="button" variant="ghost">
+    <Button
+      disabled={form.formState.isSubmitting}
+      onClick={suggestPrompt}
+      size="sm"
+      type="button"
+      variant="ghost"
+    >
       <Sparkles className="mr-1 size-4 text-blue-500" />
       <span>I&apos;m feeling lucky</span>
     </Button>

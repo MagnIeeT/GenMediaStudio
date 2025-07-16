@@ -11,12 +11,13 @@ import {
 import { trpc } from "@/trpc/client";
 import { BrandKit } from "@/types/brand-kit";
 import Link from "next/link";
+import { toast } from "sonner";
 
 export default function BrandKitItem({ brand_kit }: { brand_kit: BrandKit }) {
   const { mutate: deleteBrandkit, isPending: isDeleting } =
     trpc.brandKit.deleteBrandKit.useMutation({
       onSuccess(data, { id }) {
-        console.log(`Brand kit ${id} deleted successfully.`);
+        toast.success(`Brand kit ${id} deleted successfully.`);
       },
     });
   async function handleDelete() {

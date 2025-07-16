@@ -29,6 +29,11 @@ import {
   VideoJob,
 } from "@/types/product-video";
 import {
+  AdVideoGenerationRequest,
+  AdVideoGenerationResponse,
+  AdVideoStatusResponse,
+  FinalizeAdVideoRequest,
+  FinalizeAdVideoResponse,
   SceneGenerationRequest,
   SceneGenerationResponse,
 } from "@/types/video-ads";
@@ -321,6 +326,44 @@ class VideoAdsService extends BaseApiService {
     return this.post<SceneGenerationRequest, SceneGenerationResponse>(
       "scene-generation",
       data
+    );
+  }
+
+  async generateVideo(
+    teamId: string,
+    data: AdVideoGenerationRequest
+  ): Promise<AdVideoGenerationResponse | null> {
+    return this.post<AdVideoGenerationRequest, AdVideoGenerationResponse>(
+      `ad-video-generation/team/${teamId}`,
+      data
+    );
+  }
+
+  async getStatus(
+    teamId: string,
+    adId: string
+  ): Promise<AdVideoStatusResponse[]> {
+    return this.get<AdVideoStatusResponse[]>(
+      `ad-video-generation/status/team/${teamId}/ad/${adId}`
+    );
+  }
+
+  async finalize(
+    teamId: string,
+    data: FinalizeAdVideoRequest
+  ): Promise<FinalizeAdVideoResponse> {
+    return this.post<FinalizeAdVideoRequest, FinalizeAdVideoResponse>(
+      `media-merge/stitch/team/${teamId}`,
+      data
+    );
+  }
+
+  async getFinalVideo(
+    teamId: string,
+    jobId: string
+  ): Promise<FinalizeAdVideoResponse> {
+    return this.get<FinalizeAdVideoResponse>(
+      `media-merge/stitch/${jobId}/team/${teamId}`
     );
   }
 }

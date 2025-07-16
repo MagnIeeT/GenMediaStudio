@@ -200,4 +200,4 @@ test-results/
 **/.gemini/logs.json
 
 # macOS
-.DS_Store
+.DS_Storetest-results.json

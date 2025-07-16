@@ -494,7 +494,9 @@ This will automatically expose all the API endpoints as tools to a client like G
 
 ### Testing the MCP Server
 
-A test client for the MCP server is available in `testmcp_client.py`. To use it, first start the API server:
+A comprehensive test client for the MCP server is available in `testmcp_client.py`. It's designed to verify the end-to-end functionality of all major tools in a logical sequence.
+
+To use it, first ensure the API server is running:
 
 ```bash
 python run.py
@@ -503,10 +505,19 @@ python run.py
 Then, in a separate terminal, run the test client:
 
 ```bash
+# Make sure your virtual environment is activated
 python testmcp_client.py
 ```
 
-This will connect to the MCP server at `http://127.0.0.1:5001/mcp-server/mcp`, list the available tools, and call the `generate_image` tool with a sample prompt.
+The script will:
+1.  Connect to the MCP server and list the available tools.
+2.  Call `generate_image` to create a "person" and a "product" image.
+3.  Call `get_image_url` to fetch a fresh URL for one of the images.
+4.  Call `virtual_try_on` using the two generated images.
+5.  Call `suggest_product_photoshoot_prompt` on the product image.
+6.  Call `generate_product_photoshoot_image` using the resulting suggestion.
+
+This provides a thorough test of the main generative workflows.
 
 ---
 

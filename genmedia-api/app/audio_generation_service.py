@@ -1,22 +1,23 @@
 import os
-import uuid
 import google.auth
 import google.auth.transport.requests
 import requests
-from pydantic import BaseModel, Field
+from pydantic import BaseModel
 from typing import List, Optional
-from .gcs_utils import upload_base64_to_gcs
 from .utils import VertexAIError
 
 LYRIA_MODEL_ID = "lyria-002"
+
 
 class LyriaInstance(BaseModel):
     prompt: str
     negative_prompt: Optional[str] = None
     seed: Optional[int] = None
 
+
 class LyriaParameters(BaseModel):
     sample_count: Optional[int] = None
+
 
 class LyriaApiRequest(BaseModel):
     instances: List[LyriaInstance]
@@ -29,6 +30,7 @@ class LyriaPrediction(BaseModel):
 
 class LyriaApiResponse(BaseModel):
     predictions: List[LyriaPrediction]
+
 
 def generate_audio_lyria(
     prompt: str,
@@ -61,10 +63,9 @@ def generate_audio_lyria(
 
     instance = LyriaInstance(prompt=prompt, negative_prompt=negative_prompt, seed=seed)
     parameters = LyriaParameters(sample_count=sample_count) if sample_count else None
-    
+
     api_request_payload = LyriaApiRequest(
-        instances=[instance],
-        parameters=parameters
+        instances=[instance], parameters=parameters
     ).model_dump_json(exclude_none=True)
 
     headers = {

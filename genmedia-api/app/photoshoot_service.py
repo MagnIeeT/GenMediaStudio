@@ -166,6 +166,7 @@ def get_all_saved_photoshoots(
         photoshoot_jobs.append(_create_photoshoot_job_response(doc.to_dict()))
     return AllPhotoshootsResponse(product_photoshoots=photoshoot_jobs)
 
+
 def generate_product_background_prompt(
     image_bytes: bytes,
     mime_type: str,

@@ -1,5 +1,4 @@
 import pytest
-from unittest.mock import patch
 from fastapi.testclient import TestClient
 from app import create_app
 
@@ -16,6 +15,3 @@ def client():
 
 
 # --- Test Photoshoot Endpoints ---
-
-
-

@@ -1,45 +1,28 @@
 from dotenv import load_dotenv
 from typing import Optional
 import os
+import uuid
 import uvicorn
 from app import create_app
 from fastmcp import FastMCP
-from app.audio_generation import generate_audio_tts, DEFAULT_TTS_VOICE # Import new function and default
+from app.audio_generation import generate_audio_tts, DEFAULT_TTS_VOICE
 import base64
 from app.image_generation import (
     generate_image_imagen,
     generate_virtual_try_on_image,
     VtonParameters,
 )
-from app.gcs_utils import generate_signed_url
-from app.utils import VertexAIError  # For error handling
+from app.gcs_utils import generate_signed_url, upload_base64_to_gcs
+from app.utils import VertexAIError
+from app import photoshoot_service
+from google.cloud import storage
 
-# Load environment variables from .env file
 load_dotenv()
 
-# --- Debugging Step ---
-# Print the environment variables to verify they are loaded.
-print("--- Loading environment variables ---")
-project_id = os.getenv("GCP_PROJECT_ID")
-location = os.getenv("GCP_LOCATION")
-bucket_name = os.getenv("GCS_BUCKET_NAME")
-gemini_api_key = os.getenv("GEMINI_API_KEY")
-
-print(f"PROJECT_ID: {project_id}")
-print(f"LOCATION: {location}")
-print(f"GCS_BUCKET_NAME: {bucket_name}")
-print(f"GEMINI_API_KEY: {'Exists' if gemini_api_key else 'NOT SET'}")
-print("------------------------------------")
-# --- End Debugging Step ---
-
-# 1. Create the main FastAPI app
 app = create_app()
-
-# 2. Create the FastMCP server
 mcp: FastMCP = FastMCP(name="GenMediaAPI")
 
 
-# --- Tool Wrappers ---
 def generate_image_tool(
     prompt: str,
     model: str = "imagen4",
@@ -130,6 +113,7 @@ def get_image_tool(filename: str):
         return {"signed_url": signed_url}
     return {"error": "Image not found or failed to generate signed URL"}
 
+
 def generate_audio_tool(text: str, style: str, voice_name: str = DEFAULT_TTS_VOICE):
     """
     Generates audio from text with a specified style and voice.
@@ -146,7 +130,7 @@ def generate_audio_tool(text: str, style: str, voice_name: str = DEFAULT_TTS_VOI
     bucket_name = os.getenv("GCS_BUCKET_NAME")
     if not bucket_name:
         raise ValueError("GCS_BUCKET_NAME environment variable not set")
-    
+
     if not os.getenv("GEMINI_API_KEY"):
         raise ValueError("GEMINI_API_KEY environment variable not set for TTS tool.")
 
@@ -154,17 +138,18 @@ def generate_audio_tool(text: str, style: str, voice_name: str = DEFAULT_TTS_VOI
         text_to_speak=text,
         style=style,
         bucket_name=bucket_name,
-        voice_name=voice_name
+        voice_name=voice_name,
     )
-    
+
     blob_name = f"generated-audio/{audio_filename}"
     signed_url = generate_signed_url(bucket_name, blob_name)
-    
+
     return {
         "audio_url": f"/audio/{audio_filename}",
         "gcs_uri": gcs_uri,
-        "signed_url": signed_url
+        "signed_url": signed_url,
     }
+
 
 def get_audio_tool(filename: str):
     """
@@ -180,18 +165,19 @@ def get_audio_tool(filename: str):
     bucket_name = os.getenv("GCS_BUCKET_NAME")
     if not bucket_name:
         raise ValueError("GCS_BUCKET_NAME environment variable not set")
-    
+
     blob_name = f"generated-audio/{filename}"
     signed_url = generate_signed_url(bucket_name, blob_name)
     if signed_url:
         return {"signed_url": signed_url}
     return {"error": "Audio file not found or failed to generate signed URL"}
 
+
 async def virtual_try_on_tool(
-    person_image_gcs_uri: str,
-    person_image_mime_type: str,  # e.g., "image/jpeg" or "image/png"
-    product_image_gcs_uri: str,
-    product_image_mime_type: str,  # e.g., "image/jpeg" or "image/png"
+    person_image: str,
+    product_image: str,
+    person_image_mime_type: Optional[str] = "image/png",
+    product_image_mime_type: Optional[str] = "image/png",
     sample_count: int = 1,
     base_steps: int = 32,
     seed: Optional[int] = None,
@@ -200,13 +186,16 @@ async def virtual_try_on_tool(
     add_watermark: bool = True,
 ):
     """
-    Performs Virtual Try-On given a person image and a product image (both as GCS URIs).
+    Performs Virtual Try-On given a person image and a product image.
+
+    This tool is more flexible and can accept images as either a GCS URI (gs://...)
+    or a base64 encoded string.
 
     Args:
-        person_image_gcs_uri: GCS URI of the person's image.
-        person_image_mime_type: MIME type of the person's image (e.g., "image/png", "image/jpeg").
-        product_image_gcs_uri: GCS URI of the product's image.
-        product_image_mime_type: MIME type of the product's image (e.g., "image/png", "image/jpeg").
+        person_image: GCS URI or base64 encoded string of the person's image.
+        product_image: GCS URI or base64 encoded string of the product's image.
+        person_image_mime_type: MIME type of the person's image (e.g., "image/png"). Required if input is base64.
+        product_image_mime_type: MIME type of the product's image (e.g., "image/png"). Required if input is base64.
         sample_count: Number of images to generate (1-4).
         base_steps: Controls image generation quality vs. latency.
         seed: Random seed for generation.
@@ -221,8 +210,31 @@ async def virtual_try_on_tool(
     """
     bucket_name = os.getenv("GCS_BUCKET_NAME")
     if not bucket_name:
-        # FastMCP tools should ideally raise exceptions that MCP can convert to errors
         raise ValueError("GCS_BUCKET_NAME environment variable not set")
+
+    if person_image.startswith("gs://"):
+        person_image_gcs_uri = person_image
+    else:
+        if not person_image_mime_type:
+            raise ValueError("person_image_mime_type is required for base64 input.")
+        _, person_image_gcs_uri = upload_base64_to_gcs(
+            bucket_name=bucket_name,
+            base64_string=person_image,
+            desired_blob_name=f"vton-inputs/{uuid.uuid4()}",
+            mime_type=person_image_mime_type,
+        )
+
+    if product_image.startswith("gs://"):
+        product_image_gcs_uri = product_image
+    else:
+        if not product_image_mime_type:
+            raise ValueError("product_image_mime_type is required for base64 input.")
+        _, product_image_gcs_uri = upload_base64_to_gcs(
+            bucket_name=bucket_name,
+            base64_string=product_image,
+            desired_blob_name=f"vton-inputs/{uuid.uuid4()}",
+            mime_type=product_image_mime_type,
+        )
 
     vton_params = VtonParameters(
         sampleCount=sample_count,
@@ -234,9 +246,6 @@ async def virtual_try_on_tool(
     )
 
     try:
-        # Since generate_virtual_try_on_image is async, we need to await it.
-        # If the tool itself cannot be async for FastMCP, we'd need to run this
-        # in an event loop. Assuming FastMCP can handle async tool functions.
         generated_gcs_uris = await generate_virtual_try_on_image(
             person_image_gcs_uri=person_image_gcs_uri,
             person_image_mime_type=person_image_mime_type,
@@ -245,14 +254,10 @@ async def virtual_try_on_tool(
             params=vton_params,
         )
     except VertexAIError as e:
-        # Log the error or handle it as needed for MCP
-        print(f"VTON Tool Error (VertexAIError): {e.details}")
         return {"error": "VTON generation failed.", "details": e.details}
-    except ValueError as e:  # Catch other validation errors
-        print(f"VTON Tool Error (ValueError): {str(e)}")
+    except ValueError as e:
         return {"error": "VTON input validation failed.", "details": str(e)}
-    except Exception as e:  # Catch any other unexpected errors
-        print(f"VTON Tool Error (Exception): {str(e)}")
+    except Exception as e:
         return {"error": "An unexpected error occurred during VTON.", "details": str(e)}
 
     results = []
@@ -263,43 +268,155 @@ async def virtual_try_on_tool(
                 signed_url = generate_signed_url(bucket_name, blob_name)
                 results.append({"gcs_uri": gcs_uri, "signed_url": signed_url})
             except Exception as e:
-                print(f"Error generating signed URL for {gcs_uri}: {str(e)}")
                 results.append(
                     {
                         "gcs_uri": gcs_uri,
-                        "signed_url": None,  # Indicate signed URL generation failure
+                        "signed_url": None,
                         "error": f"Failed to generate signed URL: {str(e)}",
                     }
                 )
 
     if not results:
-        return {
-            "error": "VTON processing returned no images or failed to get signed URLs."
-        }
+        return {"error": "VTON processing returned no images or failed to get signed URLs."}
 
     return {"generated_vton_images": results}
 
-# 3. Register tools with the MCP server
+
+def suggest_product_photoshoot_prompt_tool(
+    image: str,
+    mime_type: Optional[str] = "image/png",
+    gemini_model: str = "gemini-2.5-flash",
+    gemini_prompt: Optional[str] = None,
+):
+    """
+    Analyzes a product image and suggests a descriptive prompt for a new background.
+
+    Args:
+        image: The product image, either as a GCS URI (gs://...) or a base64 encoded string.
+        mime_type: The MIME type of the image (e.g., "image/png"). Required for base64 input.
+        gemini_model: The Gemini model to use for prompt generation.
+        gemini_prompt: An optional custom prompt to guide the Gemini model.
+
+    Returns:
+        A dictionary containing the GCS URI of the processed input image and the suggested prompt.
+    """
+    bucket_name = os.getenv("GCS_BUCKET_NAME")
+    if not bucket_name:
+        raise ValueError("GCS_BUCKET_NAME environment variable not set")
+
+    if image.startswith("gs://"):
+        input_image_gcs_uri = image
+    else:
+        if not mime_type:
+            raise ValueError("mime_type is required for base64 image input.")
+        _, input_image_gcs_uri = upload_base64_to_gcs(
+            bucket_name=bucket_name,
+            base64_string=image,
+            default_folder="photoshoot-inputs",
+            mime_type=mime_type,
+        )
+
+    if not input_image_gcs_uri:
+        raise ValueError("Could not get GCS URI for input image.")
+
+    storage_client = storage.Client()
+    image_blob_name = input_image_gcs_uri.replace(f"gs://{bucket_name}/", "")
+    img_bucket = storage_client.bucket(bucket_name)
+    blob = img_bucket.blob(image_blob_name)
+    if not blob.exists():
+        raise ValueError(f"Image not found in GCS at {input_image_gcs_uri}")
+
+    image_bytes = blob.download_as_bytes()
+    actual_mime_type = mime_type or blob.content_type
+
+    service_call_args = {
+        "image_bytes": image_bytes,
+        "mime_type": actual_mime_type,
+        "gemini_model_name": gemini_model,
+    }
+    if gemini_prompt:
+        service_call_args["gemini_prompt"] = gemini_prompt
+
+    suggested_prompt_str = photoshoot_service.generate_product_background_prompt(
+        **service_call_args
+    )
+
+    return {
+        "input_image_gcs_uri": input_image_gcs_uri,
+        "suggested_prompt": suggested_prompt_str,
+    }
+
+
+async def generate_product_photoshoot_image_tool(
+    input_image_gcs_uri: str,
+    prompt: str,
+    number_of_images: int = 1,
+    aspect_ratio: str = "1:1",
+    operation_mode: str = "background_swap",
+    output_mime_type: str = "image/png",
+):
+    """
+    Generates a new product image with a swapped background based on a prompt.
+
+    Args:
+        input_image_gcs_uri: The GCS URI of the input product image.
+        prompt: The descriptive prompt for the new background.
+        number_of_images: The number of images to generate.
+        aspect_ratio: The desired aspect ratio for the output image.
+        operation_mode: The generation mode, e.g., 'background_swap'.
+        output_mime_type: The MIME type of the generated image.
+
+    Returns:
+        A dictionary containing the list of generated images with their GCS URIs and signed URLs.
+    """
+    gcp_project_id = os.getenv("GCP_PROJECT_ID")
+    gcp_location = os.getenv("GCP_LOCATION")
+    output_bucket_name = os.getenv("GCS_BUCKET_NAME")
+
+    if not all([gcp_project_id, gcp_location, output_bucket_name]):
+        raise ValueError(
+            "GCP_PROJECT_ID, GCP_LOCATION, and GCS_BUCKET_NAME must be set."
+        )
+
+    generated_image_details_list = photoshoot_service.generate_photoshoot_image_imagen3(
+        input_image_gcs_uri=input_image_gcs_uri,
+        prompt=prompt,
+        num_images=number_of_images,
+        aspect_ratio=aspect_ratio,
+        operation_mode=operation_mode,
+        output_mime_type=output_mime_type,
+        output_bucket_name=output_bucket_name,
+        output_folder="photoshoot-generated",
+        project_id=gcp_project_id,
+        location=gcp_location,
+    )
+
+    response_images = []
+    for gcs_uri, filename in generated_image_details_list:
+        blob_name = gcs_uri.replace(f"gs://{output_bucket_name}/", "")
+        signed_url = generate_signed_url(output_bucket_name, blob_name)
+        response_images.append({"gcs_uri": gcs_uri, "signed_url": signed_url})
+
+    if not response_images:
+        raise ValueError("Image generation failed to produce any images.")
+
+    return {"generated_images": response_images}
+
+
 mcp.tool(generate_image_tool, name="generate_image")
 mcp.tool(get_image_tool, name="get_image_url")
-# mcp.tool(generate_audio_tool, name="generate_audio") # This was commented out in original
-# mcp.tool(get_audio_tool, name="get_audio_url") # This was commented out in original
-
-# Register the new VTON tool
-# If virtual_try_on_tool is async, FastMCP needs to support it.
-# If not, we might need `asyncio.run(virtual_try_on_tool(...))` if called from sync context,
-# but tool registration itself should be fine.
+mcp.tool(generate_audio_tool, name="generate_audio")
+mcp.tool(get_audio_tool, name="get_audio_url")
 mcp.tool(virtual_try_on_tool, name="virtual_try_on")
+mcp.tool(
+    suggest_product_photoshoot_prompt_tool, name="suggest_product_photoshoot_prompt"
+)
+mcp.tool(
+    generate_product_photoshoot_image_tool, name="generate_product_photoshoot_image"
+)
 
-
-# 4. Create the MCP sub-application
 mcp_app = mcp.http_app(path="/mcp", stateless_http=True)
-
-# 5. Mount the MCP server as a sub-application
 app.mount("/mcp-server", mcp_app)
-
-
-# 6. Set the lifespan context for the main app
 app.router.lifespan_context = mcp_app.lifespan
 
 if __name__ == "__main__":

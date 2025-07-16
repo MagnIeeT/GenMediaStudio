@@ -6,8 +6,6 @@ from google.cloud import firestore
 from google.api_core.exceptions import Conflict
 from fastapi import Depends
 from . import db
-from .gcs_utils import generate_signed_url
-from .utils import SignedUrlError
 
 # --- Pydantic Models ---
 
@@ -62,30 +60,34 @@ def _get_models_collection(team_id: str, db_client: firestore.Client):
     return db_client.collection("teams").document(team_id).collection("models")
 
 
-def _get_signed_url_for_uri(gcs_uri: str) -> Optional[HttpUrl]:
+def _get_public_url_for_uri(gcs_uri: str) -> Optional[HttpUrl]:
+    """Constructs a public URL for a GCS object."""
     try:
-        bucket_name = gcs_uri.split("/")[2]
-        blob_name = "/".join(gcs_uri.split("/")[3:])
-        return generate_signed_url(bucket_name, blob_name)
-    except (SignedUrlError, IndexError) as e:
-        print(f"Failed to generate signed URL for {gcs_uri}: {e}")
+        if not gcs_uri.startswith("gs://"):
+            return None
+        # Remove 'gs://' and split into bucket and blob_name
+        bucket_name, blob_name = gcs_uri[5:].split("/", 1)
+        return f"https://storage.googleapis.com/{bucket_name}/{blob_name}"
+    except (ValueError, IndexError) as e:
+        print(f"Failed to construct public URL from GCS URI '{gcs_uri}': {e}")
         return None
 
 
 def _create_model_response(model_data: dict) -> ModelResponse:
     image_data = model_data.get("image", {})
     gcs_uri = image_data.get("gcs_uri")
-    # The signed_url from the request is named signed_uri in the requirements, so I'm using that field from the request.
-    # I'll keep signed_url in the response for consistency with the rest of the app.
-    signed_url = (
-        _get_signed_url_for_uri(gcs_uri) if gcs_uri else image_data.get("signed_uri")
+    # Per requirements, returning a public URL instead of a signed URL.
+    # The GCS bucket must be publicly accessible for this to work.
+    # The attribute is kept as 'signed_url' for consistency.
+    public_url = (
+        _get_public_url_for_uri(gcs_uri) if gcs_uri else image_data.get("signed_uri")
     )
 
     return ModelResponse(
         id=model_data["id"],
         name=model_data["name"],
         prompt=model_data["prompt"],
-        image=Image(gcs_uri=gcs_uri, signed_url=signed_url),
+        image=Image(gcs_uri=gcs_uri, signed_url=public_url),
         aspect_ratio=model_data["aspect_ratio"],
         created_at=model_data["created_at"],
     )

@@ -9,18 +9,21 @@ from google import genai
 from types import SimpleNamespace
 
 from .utils import VertexAIError, SignedUrlError
-from .gcs_utils import generate_signed_url
+from .gcs_utils import generate_signed_url, upload_base64_to_gcs
 
 db = firestore.Client(project=os.environ.get("GCP_PROJECT_ID"))
 
 
 class VideoGenerationRequest(BaseModel):
     prompt: str
+    model: str = "veo-3.0-generate-preview"
     aspect_ratio: str = "16:9"
     number_of_videos: int = 1
     duration_seconds: int = 8
     person_generation: str = "allow_all"
-    generate_audio: bool = True
+    generate_audio: Optional[bool] = True
+    input_image_base64: Optional[str] = None
+    input_image_mime_type: Optional[str] = None
 
 
 class VideoGenerationJob(BaseModel):
@@ -113,31 +116,68 @@ def update_video_job(team_id: str, job_id: str, update_data: dict):
     job_ref.update(update_data)
 
 
-def generate_video_veo(
-    team_id: str, request: VideoGenerationRequest
-) -> VideoGenerationJob:
-    """Generates a video using the Veo model and creates a job record in Firestore."""
+def generate_video(team_id: str, request: VideoGenerationRequest) -> VideoGenerationJob:
+    """Generates a video using Veo models and creates a job record in Firestore."""
     project_id = os.environ.get("GCP_PROJECT_ID")
     bucket_name = os.environ.get("GCS_BUCKET_NAME")
     if not bucket_name:
         raise ValueError("GCS_BUCKET_NAME environment variable not set.")
 
     output_gcs_uri = f"gs://{bucket_name}/video-generation"
-
     client = genai.Client(vertexai=True, project=project_id, location="global")
 
+    config = {
+        "aspect_ratio": request.aspect_ratio,
+        "output_gcs_uri": output_gcs_uri,
+        "number_of_videos": request.number_of_videos,
+        "duration_seconds": request.duration_seconds,
+        "person_generation": request.person_generation,
+    }
+
+    model_id = request.model
+    generate_audio = request.generate_audio
+    image = {"gcsUri": "", "mimeType": ""}
+
+    # Image-to-video generation
+    if request.input_image_base64:
+        if not request.input_image_mime_type:
+            raise ValueError(
+                "input_image_mime_type is required when providing a base64 image."
+            )
+
+        model_id = "veo-2.0-generate-001"
+        generate_audio = False
+        try:
+            _, gcs_uri = upload_base64_to_gcs(
+                bucket_name=bucket_name,
+                base64_string=request.input_image_base64,
+                default_folder="veo2-image-input",
+                mime_type=request.input_image_mime_type,
+            )
+            image["gcsUri"] = gcs_uri
+            image["mimeType"] = request.input_image_mime_type
+        except (ValueError, IOError) as e:
+            raise VertexAIError(
+                "Failed to upload image for video generation", details=str(e)
+            )
+
+    # Ensure audio is disabled for veo2 text-to-video
+    if model_id == "veo-2.0-generate-001":
+        generate_audio = False
+
+    config["generate_audio"] = generate_audio
+
     try:
+        print("Generating video with model:", model_id)
+        print("Using config:", config)
+        print(
+            "Using image:", image if request.input_image_base64 else "No image provided"
+        )
         operation = client.models.generate_videos(
-            model="veo-3.0-generate-preview",
+            model=model_id,
             prompt=request.prompt,
-            config=dict(
-                aspect_ratio=request.aspect_ratio,
-                output_gcs_uri=output_gcs_uri,
-                number_of_videos=request.number_of_videos,
-                duration_seconds=request.duration_seconds,
-                person_generation=request.person_generation,
-                generate_audio=request.generate_audio,
-            ),
+            config=config,
+            image=image if request.input_image_base64 else None,
         )
     except Exception as e:
         raise VertexAIError(

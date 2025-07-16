@@ -40,9 +40,9 @@ from . import ad_generation_service
 from . import scene_generation_service as sgs
 from . import vton_service as vton_s
 from . import product_recontext_service as recontext_s
+from . import audio_generation_service as ags
 
 # Import Vertex AI SDK
-import vertexai
 
 from .prompts import DEFAULT_AD_PROMPT_WITH_URL, DEFAULT_AD_PROMPT_WITHOUT_URL
 
@@ -105,15 +105,18 @@ class GenerateImageRequest(BaseModel):
     output_mime_type: MimeTypeEnum = MimeTypeEnum.png
     seed: Optional[int] = None
 
+
 class GenerateAudioRequest(BaseModel):
     prompt: str
     negative_prompt: Optional[str] = None
     seed: int = 1
     sample_count: int = 1
 
+
 class AudioResponse(BaseModel):
     gcs_uri: str
     signed_url: str
+
 
 @router.get("/")
 def home():
@@ -199,6 +202,7 @@ def generate_image_route(request: GenerateImageRequest):
     else:
         raise HTTPException(status_code=500, detail="Failed to generate image")
 
+
 @router.post("/audio-generation", response_model=List[AudioResponse])
 def audio_generation_route(request: GenerateAudioRequest):
     """
@@ -228,7 +232,7 @@ def audio_generation_route(request: GenerateAudioRequest):
             blob_name = gcs_uri.replace(f"gs://{bucket_name}/", "")
             signed_url = generate_signed_url(bucket_name, blob_name)
             results.append(AudioResponse(gcs_uri=gcs_uri, signed_url=signed_url))
-        
+
         return results
 
     except ValueError as e:
@@ -316,7 +320,7 @@ async def extract_brand_kit_from_url(request: bk.BrandKitExtractRequest):
     """
     gcp_project_id = os.environ.get("GCP_PROJECT_ID")
     gcp_location = os.environ.get("GCP_LOCATION")
-    
+
     if not gcp_project_id or not gcp_location:
         raise HTTPException(
             status_code=500,
@@ -649,7 +653,9 @@ async def suggest_product_photoshoot_prompt(request: ProductPhotoshootPromptRequ
             )
 
         # Derive the blob name from the GCS URI for downloading
-        processed_image_blob_name = input_image_gcs_uri.replace(f"gs://{bucket_name}/", "")
+        processed_image_blob_name = input_image_gcs_uri.replace(
+            f"gs://{bucket_name}/", ""
+        )
 
         # Download image bytes from GCS for Gemini
         storage_client = storage.Client()
@@ -718,8 +724,10 @@ async def generate_product_photoshoot_image(request: ProductPhotoshootGenerateRe
         raise HTTPException(
             status_code=500, detail="GCP_PROJECT_ID or GCP_LOCATION not configured."
         )
-    output_bucket_name = get_photoshoot_bucket_name()
-    photoshoot_generated_folder_path = PHOTOSHOOT_GENERATED_FOLDER
+    # get_photoshoot_bucket_name is undefined so I'm using GCS_BUCKET_NAME directly for now. Pls make changes if needed.
+    # output_bucket_name = get_photoshoot_bucket_name()
+    output_bucket_name = os.environ.get("GCS_BUCKET_NAME")
+    # photoshoot_generated_folder_path = PHOTOSHOOT_GENERATED_FOLDER
 
     # Validate input_image_gcs_uri is from the correct bucket and folder
     expected_prefix = f"gs://{output_bucket_name}/{PHOTOSHOOT_INPUT_FOLDER}/"
@@ -818,14 +826,14 @@ async def scene_generation_route(request: sgs.SceneGenerationRequest):
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
     except Exception as e:
-        print(
-            f"Unexpected error in /scene-generation: {type(e).__name__} - {str(e)}"
-        )
+        print(f"Unexpected error in /scene-generation: {type(e).__name__} - {str(e)}")
         raise HTTPException(
             status_code=500, detail=f"An unexpected error occurred: {str(e)}"
         )
 
+
 # --- Ad Generation Models ---
+
 
 class AdGenerationPromptRequest(BaseModel):
     prompt: str = Field(..., description="User's initial prompt for the ad.")
@@ -856,7 +864,9 @@ class AdGenerationPromptResponse(BaseModel):
     enhanced_prompt: str = Field(
         ..., description="Enhanced prompt following brand guidelines."
     )
-    brand_kit_name: Optional[str] = Field(None, description="Name of the brand kit used.")
+    brand_kit_name: Optional[str] = Field(
+        None, description="Name of the brand kit used."
+    )
 
 
 @router.post("/ad-generation/suggest-prompt", response_model=AdGenerationPromptResponse)
@@ -922,7 +932,7 @@ def create_video_generation_route(team_id: str, request: vg.VideoGenerationReque
     Starts a new text-to-video generation job for a team for a team.
     """
     try:
-        job = vg.generate_video_veo(team_id, request)
+        job = vg.generate_video(team_id, request)
         return job
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
@@ -995,7 +1005,7 @@ class ProductImageInput(BaseModel):
 class ProductRecontextRequest(BaseModel):
     """Request model for Product Recontextualization."""
 
-    prompt: str  = Field(
+    prompt: str = Field(
         ..., description="Text description of the scene to generate with the product."
     )
     product_images: List[ProductImageInput] = Field(
@@ -1100,6 +1110,7 @@ def get_all_saved_recontext_results_route(
             detail=f"Failed to retrieve product recontextualization results: {str(e)}",
         )
 
+
 @router.post("/product-recontext", response_model=ProductRecontextResponse)
 async def product_recontext_route(request: ProductRecontextRequest):
     """
@@ -1130,7 +1141,7 @@ async def product_recontext_route(request: ProductRecontextRequest):
                     bucket_name=output_bucket_name,
                     base64_string=product_image_input.base64,
                     mime_type=mime_type,
-                    default_folder=PRODUCT_RECONTEXT_INPUT_FOLDER
+                    default_folder=PRODUCT_RECONTEXT_INPUT_FOLDER,
                 )
                 gcs_uri = uploaded_gcs_uri
                 input_blob_name = gcs_uri.replace(f"gs://{output_bucket_name}/", "")

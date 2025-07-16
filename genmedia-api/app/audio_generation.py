@@ -1,10 +1,8 @@
-import base64
 import mimetypes
 import os
 import re
 import struct
 import uuid
-from io import BytesIO
 
 from google import genai
 from google.genai import types
@@ -14,6 +12,7 @@ from .gcs_utils import upload_to_gcs
 from .utils import VertexAIError
 
 DEFAULT_TTS_VOICE = "Zephyr"
+
 
 def _save_temp_binary_file(file_name: str, data: bytes):
     """Saves binary data to a local temporary file."""
@@ -27,6 +26,7 @@ def _save_temp_binary_file(file_name: str, data: bytes):
     print(f"Temporary file saved to: {path}")
     return path
 
+
 def parse_audio_mime_type(mime_type: str) -> dict[str, int | None]:
     """
     Parses bits per sample and rate from an audio MIME type string.
@@ -38,10 +38,10 @@ def parse_audio_mime_type(mime_type: str) -> dict[str, int | None]:
         integers if found, otherwise None.
     """
     bits_per_sample = 16
-    rate = 24000 
+    rate = 24000
 
     parts = mime_type.split(";")
-    for param in parts: 
+    for param in parts:
         param = param.strip()
         if param.lower().startswith("rate="):
             try:
@@ -55,8 +55,9 @@ def parse_audio_mime_type(mime_type: str) -> dict[str, int | None]:
                 bits_per_sample = int(bits_str)
             except (ValueError, IndexError):
                 pass
-                
+
     return {"bits_per_sample": bits_per_sample, "rate": rate}
+
 
 # From AI Studio's sample code
 def convert_to_wav(audio_data: bytes, mime_type: str) -> bytes:
@@ -72,29 +73,30 @@ def convert_to_wav(audio_data: bytes, mime_type: str) -> bytes:
     bits_per_sample = parameters.get("bits_per_sample", 16)
     sample_rate = parameters.get("rate", 24000)
     num_channels = 1
-    
+
     data_size = len(audio_data)
     bytes_per_sample = bits_per_sample // 8
     block_align = num_channels * bytes_per_sample
     byte_rate = sample_rate * block_align
-    
+
     header = struct.pack(
         "<4sI4s4sIHHIIHH4sI",
-        b"RIFF",          # ChunkID
-        36 + data_size,   # ChunkSize (total file size - 8 bytes for RIFF and ChunkSize)
-        b"WAVE",          # Format
-        b"fmt ",          # Subchunk1ID (Format chunk)
-        16,               # Subchunk1Size (16 for PCM)
-        1,                # AudioFormat (1 for PCM)
-        num_channels,     # NumChannels
-        sample_rate,      # SampleRate
-        byte_rate,        # ByteRate
-        block_align,      # BlockAlign
+        b"RIFF",  # ChunkID
+        36 + data_size,  # ChunkSize (total file size - 8 bytes for RIFF and ChunkSize)
+        b"WAVE",  # Format
+        b"fmt ",  # Subchunk1ID (Format chunk)
+        16,  # Subchunk1Size (16 for PCM)
+        1,  # AudioFormat (1 for PCM)
+        num_channels,  # NumChannels
+        sample_rate,  # SampleRate
+        byte_rate,  # ByteRate
+        block_align,  # BlockAlign
         bits_per_sample,  # BitsPerSample
-        b"data",          # Subchunk2ID (Data chunk)
-        data_size         # Subchunk2Size (size of actual audio data)
+        b"data",  # Subchunk2ID (Data chunk)
+        data_size,  # Subchunk2Size (size of actual audio data)
     )
     return header + audio_data
+
 
 def generate_audio_tts(
     text_to_speak: str,
@@ -113,21 +115,21 @@ def generate_audio_tts(
 
     try:
         client = genai.Client(api_key=api_key)
-        
-        tts_model = "gemini-2.5-flash-preview-tts" 
+
+        tts_model = "gemini-2.5-flash-preview-tts"
         contents = [
             types.Content(
                 role="user",
                 parts=[types.Part.from_text(text=prompt_text)],
             ),
         ]
-        
+
         generate_content_config = types.GenerateContentConfig(
             response_modalities=["audio"],
             speech_config=types.SpeechConfig(
                 voice_config=types.VoiceConfig(
                     prebuilt_voice_config=types.PrebuiltVoiceConfig(
-                        voice_name=voice_name 
+                        voice_name=voice_name
                     )
                 )
             ),
@@ -142,24 +144,30 @@ def generate_audio_tts(
             config=generate_content_config,
         ):
             if (
-                chunk.candidates and
-                chunk.candidates[0].content and
-                chunk.candidates[0].content.parts and
-                chunk.candidates[0].content.parts[0].inline_data and
-                chunk.candidates[0].content.parts[0].inline_data.data
+                chunk.candidates
+                and chunk.candidates[0].content
+                and chunk.candidates[0].content.parts
+                and chunk.candidates[0].content.parts[0].inline_data
+                and chunk.candidates[0].content.parts[0].inline_data.data
             ):
                 inline_data_part = chunk.candidates[0].content.parts[0].inline_data
                 audio_chunks.append(inline_data_part.data)
-                if audio_mime_type == "audio/L16;rate=24000" and inline_data_part.mime_type: 
+                if (
+                    audio_mime_type == "audio/L16;rate=24000"
+                    and inline_data_part.mime_type
+                ):
                     audio_mime_type = inline_data_part.mime_type
             elif chunk.text:
                 print(f"TTS Model Text Output: {chunk.text}")
-        
+
         if not audio_chunks:
-            raise VertexAIError("No audio data received from TTS model.", details="The model did not return any audio chunks.")
+            raise VertexAIError(
+                "No audio data received from TTS model.",
+                details="The model did not return any audio chunks.",
+            )
 
         full_audio_data = b"".join(audio_chunks)
-        
+
         file_extension = mimetypes.guess_extension(audio_mime_type)
         final_audio_data = full_audio_data
 
@@ -167,18 +175,20 @@ def generate_audio_tts(
             file_extension = ".wav"
             final_audio_data = convert_to_wav(full_audio_data, audio_mime_type)
         elif not file_extension.startswith("."):
-             file_extension = "." + file_extension
+            file_extension = "." + file_extension
 
         unique_filename_stem = str(uuid.uuid4())
         local_temp_filename = f"{unique_filename_stem}{file_extension}"
-        
+
         temp_file_path = _save_temp_binary_file(local_temp_filename, final_audio_data)
-        
+
         gcs_blob_name = f"generated-audio/{local_temp_filename}"
-        _, gcs_uri = upload_to_gcs(bucket_name, temp_file_path, gcs_blob_name)
-        
-        os.remove(temp_file_path)
-        
+        try:
+            _, gcs_uri = upload_to_gcs(bucket_name, temp_file_path, gcs_blob_name)
+            return os.path.basename(local_temp_filename), gcs_uri
+        finally:
+            os.remove(temp_file_path)
+
         return os.path.basename(local_temp_filename), gcs_uri
 
     except google_exceptions.GoogleAPICallError as e:

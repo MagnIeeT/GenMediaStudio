@@ -11,6 +11,9 @@ const nextConfig: NextConfig = {
         protocol: "https",
         hostname: "placehold.co",
       },
+      {
+        hostname: "example.com",
+      },
     ],
   },
   webpack: (config) => {

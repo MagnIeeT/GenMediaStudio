@@ -107,17 +107,23 @@ class AgentService extends BaseApiService {
 }
 
 class BrandKitService extends BaseApiService {
-  async create(data: Omit<BrandKit, "id">): Promise<BrandKit | null> {
-    return this.post<Omit<BrandKit, "id">, BrandKit>("brand-kits", data);
+  async create(
+    teamId: string,
+    data: Omit<BrandKit, "id">
+  ): Promise<BrandKit | null> {
+    return this.post<Omit<BrandKit, "id">, BrandKit>(
+      `brand-kits/team/${teamId}`,
+      data
+    );
   }
 
-  async getById(id: string): Promise<BrandKit | null> {
-    return this.get<BrandKit>(`brand-kits/${id}`);
+  async getById(teamId: string, brandKitId: string): Promise<BrandKit | null> {
+    return this.get<BrandKit>(`brand-kits/${brandKitId}/team/${teamId}`);
   }
 
-  async list(): Promise<BrandKit[]> {
+  async list(teamId: string): Promise<BrandKit[]> {
     try {
-      const result = await this.get<BrandKit[]>("brand-kits");
+      const result = await this.get<BrandKit[]>(`brand-kits/team/${teamId}`);
       return result ?? [];
     } catch (error) {
       console.error(error);
@@ -125,12 +131,19 @@ class BrandKitService extends BaseApiService {
     }
   }
 
-  async update(id: string, data: BrandKit): Promise<BrandKit | null> {
-    return this.put<BrandKit, BrandKit>(`brand-kits/${id}`, data);
+  async update(
+    teamId: string,
+    brandKitId: string,
+    data: BrandKit
+  ): Promise<{ success: boolean; payload: { id: string } } | null> {
+    return this.put<BrandKit, { success: boolean; payload: { id: string } }>(
+      `brand-kits/${brandKitId}/team/${teamId}`,
+      data
+    );
   }
 
-  async deleteById(id: string) {
-    return this.delete(`brand-kits/${id}`);
+  async deleteById(teamId: string, brandKitId: string) {
+    return this.delete(`brand-kits/${brandKitId}/team/${teamId}`);
   }
 
   async extractFromUrl(url: string): Promise<BrandKit | null> {

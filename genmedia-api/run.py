@@ -1,7 +1,6 @@
 from dotenv import load_dotenv
 from typing import Optional, Tuple
 import os
-import uuid
 import uvicorn
 import base64
 from app import create_app
@@ -109,7 +108,7 @@ def generate_image_tool(
         aspect_ratio: The desired aspect ratio of the image (e.g., "1:1", "16:9"). Supported: "1:1", "9:16", "16:9", "4:3", "3:4".
         negative_prompt: A description of what to avoid in the image.
         person_generation: Specifies how to handle the generation of people in images. Supported: "dont_allow", "allow_adult", "allow_all".
-        safety_filter_level: The level of safety filtering to apply. Supported: "block_some", "block_most", "block_all".
+        safety_filter_level: The level of safety filtering to apply. Supported: "block_low_and_above", "block_medium_and_above", "block_only_high", "block_none".
         add_watermark: Whether to add a Google watermark to the image.
         output_mime_type: The desired MIME type of the output image ('image/png' or 'image/jpeg').
         seed: A random seed for reproducible image generation.
@@ -179,7 +178,7 @@ def generate_audio_tool(text: str, style: str, voice_name: str = DEFAULT_TTS_VOI
     Args:
         text: The text to be converted to speech.
         style: The speaking style (e.g., "dramatic whisper", "energetic announcement").
-        voice_name: The name of the prebuilt voice to use (e.g., "Zephyr").
+        voice_name: The name of the prebuilt voice to use. Supported: "Zephyr", "Puck", "Charon", "Kore", and 26 others. Defaults to "Zephyr".
 
     Returns:
         A dictionary containing the `signed_url` (a temporary, direct link to the audio),

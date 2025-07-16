@@ -9,7 +9,7 @@ from typing import Optional
 def generate_ad_prompt_with_brand_guidelines(
     user_prompt: str,
     brand_kit: Optional[bk.BrandKit],
-    gemini_model_name: str = "gemini-1.5-flash",
+    gemini_model_name: str = "gemini-2.5-flash",
     project_id: str = "",
     location: str = "",
     prompt_template_with_url: str = DEFAULT_AD_PROMPT_WITH_URL,

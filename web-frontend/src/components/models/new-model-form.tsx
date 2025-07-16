@@ -31,6 +31,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { GenerateImageDto, GenerateImageResponse } from "@/types/image-gen";
 import { zodResolver } from "@hookform/resolvers/zod";
 import Image from "next/image";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -59,6 +60,7 @@ const MODELS: Record<GenerateImageDto["model"], string> = {
 };
 
 export default function ImageGenForm() {
+  const router = useRouter();
   const [generatedImages, setGeneratedImages] =
     useState<GenerateImageResponse | null>(null);
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
@@ -109,13 +111,14 @@ export default function ImageGenForm() {
         prompt: form.getValues("prompt"),
         image: {
           gcs_uri: image.gcs_uri,
-          signed_uri: image.signed_url,
+          signed_url: image.signed_url,
         },
         aspect_ratio: "1:1",
       });
       setGeneratedImages(null);
       setSelectedImage(null);
       form.reset();
+      router.push("/assets/models");
     } catch (error) {
       console.error(error);
       toast("Oops! Something went wrong.");

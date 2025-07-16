@@ -18,3 +18,13 @@ export async function saveModelAction(dto: SaveModelRequest) {
   const api = new ApiService();
   return api.models.save(session.metadata.activeTeamId, validated.data);
 }
+
+export async function listModelsAction() {
+  const session = await auth();
+  if (!session?.metadata?.activeTeamId) {
+    throw new Error("No active team found");
+  }
+
+  const api = new ApiService();
+  return api.models.list(session.metadata.activeTeamId);
+}

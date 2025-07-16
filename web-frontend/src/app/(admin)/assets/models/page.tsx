@@ -1,3 +1,4 @@
+import { listModelsAction } from "@/actions/model";
 import { TitleBar } from "@/components/title-bar";
 import { Fab } from "@/components/ui/fab";
 import { NonIdealState } from "@/components/ui/non-ideal-state";
@@ -11,8 +12,9 @@ export const metadata: Metadata = {
   title: "Models",
 };
 
-export default function Page() {
-  const hasModels = false;
+export default async function Page() {
+  const modelsResponse = await listModelsAction();
+  const hasModels = modelsResponse && modelsResponse.models.length > 0;
 
   return (
     <>
@@ -24,7 +26,23 @@ export default function Page() {
         <div className="mb-4">
           <h2 className="text-3xl font-semibold">Made by You</h2>
         </div>
-        {hasModels ? null : (
+        {hasModels ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+            {modelsResponse.models.map((model) => (
+              <Link key={model.id} href={`/assets/models/${model.id}`}>
+                <div className="aspect-square relative overflow-hidden rounded-lg">
+                  <Image
+                    src={model.image.signed_url}
+                    alt={model.name}
+                    draggable={false}
+                    fill
+                    className="object-cover transition-transform duration-300 ease-in-out hover:scale-110"
+                  />
+                </div>
+              </Link>
+            ))}
+          </div>
+        ) : (
           <div className="flex items-center justify-center h-full">
             <NonIdealState
               icon={

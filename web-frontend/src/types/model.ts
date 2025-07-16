@@ -5,7 +5,7 @@ export const saveModelSchema = z.object({
   prompt: z.string(),
   image: z.object({
     gcs_uri: z.string(),
-    signed_uri: z.string(),
+    signed_url: z.string(),
   }),
   aspect_ratio: z.string(),
 });

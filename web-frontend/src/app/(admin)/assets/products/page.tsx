@@ -1,40 +1,39 @@
 import { TitleBar } from "@/components/title-bar";
 import { Fab } from "@/components/ui/fab";
 import { NonIdealState } from "@/components/ui/non-ideal-state";
-import models from "@/data/prebuilt_input_models_vton.json";
-import { Plus, VenetianMask } from "lucide-react";
+import ctx_products from "@/data/prebuilt_input_products_recontextualization.json";
+import clothing from "@/data/prebuilt_input_products_vton.json";
+import { Plus, ShoppingBag } from "lucide-react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 
 export const metadata: Metadata = {
-  title: "Models",
+  title: "Products",
 };
 
 export default function Page() {
-  const hasModels = false;
+  const hasProducts = false;
 
   return (
     <>
       <TitleBar
-        title="Virtual Try-on Models"
-        description="The models for your virtual try-on images."
+        title="Products"
+        description="Manage your products and clothing items."
       />
       <div className="mb-8">
         <div className="mb-4">
-          <h2 className="text-3xl font-semibold">Made by You</h2>
+          <h2 className="text-3xl font-semibold">Your Products</h2>
         </div>
-        {hasModels ? null : (
+        {hasProducts ? null : (
           <div className="flex items-center justify-center h-full">
             <NonIdealState
-              icon={
-                <VenetianMask className="w-16 h-16 text-muted-foreground" />
-              }
-              title="No Models Yet"
-              description="You don't have any models yet. Get started by adding one."
+              icon={<ShoppingBag className="w-16 h-16 text-muted-foreground" />}
+              title="No Products Yet"
+              description="You don't have any products yet. Get started by adding one."
               action={{
-                label: "Add Model",
-                href: "/models/new",
+                label: "Add Product",
+                href: "/assets/products/new",
               }}
             />
           </div>
@@ -45,12 +44,12 @@ export default function Page() {
           <h2 className="text-3xl font-semibold">Samples</h2>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-          {models.models.map((model) => (
-            <Link key={model.id} href={`/models/${model.id}`}>
+          {[...ctx_products.products, ...clothing.products].map((product) => (
+            <Link key={product.id} href={`/assets/products/${product.id}`}>
               <div className="aspect-square relative overflow-hidden rounded-lg">
                 <Image
-                  src={model.image.signed_uri}
-                  alt={model.name}
+                  src={product.image.signed_uri}
+                  alt={product.name}
                   draggable={false}
                   fill
                   className="object-cover transition-transform duration-300 ease-in-out hover:scale-110"
@@ -60,7 +59,7 @@ export default function Page() {
           ))}
         </div>
       </div>
-      <Fab href="/models/new" tooltip="New Model">
+      <Fab href="/assets/products/new" tooltip="New Product">
         <Plus />
       </Fab>
     </>

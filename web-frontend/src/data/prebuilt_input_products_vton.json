@@ -1,0 +1,301 @@
+{
+  "products": [
+    {
+      "id": "prebuilt-products-uuid-20485",
+      "name": "black-chinos",
+      "prompt": "",
+      "image": {
+        "gcs_uri": "gs://common-content/products-fashion/men/black-chinos.jpeg",
+        "signed_uri": "https://storage.googleapis.com/common-content/products-fashion/men/black-chinos.jpeg"
+      },
+      "aspect_ratio": "1:1",
+      "created_at": "2025-07-14T10:30:00Z"
+    },
+    {
+      "id": "prebuilt-products-uuid-31825",
+      "name": "black-hoodie",
+      "prompt": "",
+      "image": {
+        "gcs_uri": "gs://common-content/products-fashion/men/black-hoodie.jpeg",
+        "signed_uri": "https://storage.googleapis.com/common-content/products-fashion/men/black-hoodie.jpeg"
+      },
+      "aspect_ratio": "1:1",
+      "created_at": "2025-07-14T10:30:00Z"
+    },
+    {
+      "id": "prebuilt-products-uuid-72984",
+      "name": "black-tee",
+      "prompt": "",
+      "image": {
+        "gcs_uri": "gs://common-content/products-fashion/men/black-tee.jpeg",
+        "signed_uri": "https://storage.googleapis.com/common-content/products-fashion/men/black-tee.jpeg"
+      },
+      "aspect_ratio": "1:1",
+      "created_at": "2025-07-14T10:30:00Z"
+    },
+    {
+      "id": "prebuilt-products-uuid-92350",
+      "name": "blue-denims",
+      "prompt": "",
+      "image": {
+        "gcs_uri": "gs://common-content/products-fashion/men/blue-denims.jpeg",
+        "signed_uri": "https://storage.googleapis.com/common-content/products-fashion/men/blue-denims.jpeg"
+      },
+      "aspect_ratio": "1:1",
+      "created_at": "2025-07-14T10:30:00Z"
+    },
+    {
+      "id": "prebuilt-products-uuid-06429",
+      "name": "blue-shirt",
+      "prompt": "",
+      "image": {
+        "gcs_uri": "gs://common-content/products-fashion/men/blue-shirt.jpeg",
+        "signed_uri": "https://storage.googleapis.com/common-content/products-fashion/men/blue-shirt.jpeg"
+      },
+      "aspect_ratio": "1:1",
+      "created_at": "2025-07-14T10:30:00Z"
+    },
+    {
+      "id": "prebuilt-products-uuid-50314",
+      "name": "dark-denims",
+      "prompt": "",
+      "image": {
+        "gcs_uri": "gs://common-content/products-fashion/men/dark-denims.jpeg",
+        "signed_uri": "https://storage.googleapis.com/common-content/products-fashion/men/dark-denims.jpeg"
+      },
+      "aspect_ratio": "1:1",
+      "created_at": "2025-07-14T10:30:00Z"
+    },
+    {
+      "id": "prebuilt-products-uuid-97809",
+      "name": "denim-shorts",
+      "prompt": "",
+      "image": {
+        "gcs_uri": "gs://common-content/products-fashion/men/denim-shorts.jpeg",
+        "signed_uri": "https://storage.googleapis.com/common-content/products-fashion/men/denim-shorts.jpeg"
+      },
+      "aspect_ratio": "1:1",
+      "created_at": "2025-07-14T10:30:00Z"
+    },
+    {
+      "id": "prebuilt-products-uuid-71291",
+      "name": "khakhi-shorts",
+      "prompt": "",
+      "image": {
+        "gcs_uri": "gs://common-content/products-fashion/men/khakhi-shorts.jpeg",
+        "signed_uri": "https://storage.googleapis.com/common-content/products-fashion/men/khakhi-shorts.jpeg"
+      },
+      "aspect_ratio": "1:1",
+      "created_at": "2025-07-14T10:30:00Z"
+    },
+    {
+      "id": "prebuilt-products-uuid-18386",
+      "name": "red-sneakers",
+      "prompt": "",
+      "image": {
+        "gcs_uri": "gs://common-content/products-fashion/men/red-sneakers.jpeg",
+        "signed_uri": "https://storage.googleapis.com/common-content/products-fashion/men/red-sneakers.jpeg"
+      },
+      "aspect_ratio": "1:1",
+      "created_at": "2025-07-14T10:30:00Z"
+    },
+    {
+      "id": "prebuilt-products-uuid-90091",
+      "name": "red-tee",
+      "prompt": "",
+      "image": {
+        "gcs_uri": "gs://common-content/products-fashion/men/red-tee.jpeg",
+        "signed_uri": "https://storage.googleapis.com/common-content/products-fashion/men/red-tee.jpeg"
+      },
+      "aspect_ratio": "1:1",
+      "created_at": "2025-07-14T10:30:00Z"
+    },
+    {
+      "id": "prebuilt-products-uuid-80870",
+      "name": "white-tee",
+      "prompt": "",
+      "image": {
+        "gcs_uri": "gs://common-content/products-fashion/men/white-tee.jpeg",
+        "signed_uri": "https://storage.googleapis.com/common-content/products-fashion/men/white-tee.jpeg"
+      },
+      "aspect_ratio": "1:1",
+      "created_at": "2025-07-14T10:30:00Z"
+    },
+    {
+      "id": "prebuilt-products-uuid-01976",
+      "name": "brown-sandals",
+      "prompt": "",
+      "image": {
+        "gcs_uri": "gs://common-content/products-fashion/women/brown-sandals.jpeg",
+        "signed_uri": "https://storage.googleapis.com/common-content/products-fashion/women/brown-sandals.jpeg"
+      },
+      "aspect_ratio": "1:1",
+      "created_at": "2025-07-14T10:30:00Z"
+    },
+    {
+      "id": "prebuilt-products-uuid-91175",
+      "name": "brown-skirt",
+      "prompt": "",
+      "image": {
+        "gcs_uri": "gs://common-content/products-fashion/women/brown-skirt.jpeg",
+        "signed_uri": "https://storage.googleapis.com/common-content/products-fashion/women/brown-skirt.jpeg"
+      },
+      "aspect_ratio": "1:1",
+      "created_at": "2025-07-14T10:30:00Z"
+    },
+    {
+      "id": "prebuilt-products-uuid-89417",
+      "name": "dark-bootcut-denim",
+      "prompt": "",
+      "image": {
+        "gcs_uri": "gs://common-content/products-fashion/women/dark-bootcut-denim.jpeg",
+        "signed_uri": "https://storage.googleapis.com/common-content/products-fashion/women/dark-bootcut-denim.jpeg"
+      },
+      "aspect_ratio": "1:1",
+      "created_at": "2025-07-14T10:30:00Z"
+    },
+    {
+      "id": "prebuilt-products-uuid-59985",
+      "name": "dark-brown-sandals",
+      "prompt": "",
+      "image": {
+        "gcs_uri": "gs://common-content/products-fashion/women/dark-brown-sandals.jpeg",
+        "signed_uri": "https://storage.googleapis.com/common-content/products-fashion/women/dark-brown-sandals.jpeg"
+      },
+      "aspect_ratio": "1:1",
+      "created_at": "2025-07-14T10:30:00Z"
+    },
+    {
+      "id": "prebuilt-products-uuid-99931",
+      "name": "denim-shorts",
+      "prompt": "",
+      "image": {
+        "gcs_uri": "gs://common-content/products-fashion/women/denim-shorts.jpeg",
+        "signed_uri": "https://storage.googleapis.com/common-content/products-fashion/women/denim-shorts.jpeg"
+      },
+      "aspect_ratio": "1:1",
+      "created_at": "2025-07-14T10:30:00Z"
+    },
+    {
+      "id": "prebuilt-products-uuid-83283",
+      "name": "denim-skirt-mini",
+      "prompt": "",
+      "image": {
+        "gcs_uri": "gs://common-content/products-fashion/women/denim-skirt-mini.jpeg",
+        "signed_uri": "https://storage.googleapis.com/common-content/products-fashion/women/denim-skirt-mini.jpeg"
+      },
+      "aspect_ratio": "1:1",
+      "created_at": "2025-07-14T10:30:00Z"
+    },
+    {
+      "id": "prebuilt-products-uuid-90479",
+      "name": "gym-shorts",
+      "prompt": "",
+      "image": {
+        "gcs_uri": "gs://common-content/products-fashion/women/gym-shorts.jpeg",
+        "signed_uri": "https://storage.googleapis.com/common-content/products-fashion/women/gym-shorts.jpeg"
+      },
+      "aspect_ratio": "1:1",
+      "created_at": "2025-07-14T10:30:00Z"
+    },
+    {
+      "id": "prebuilt-products-uuid-17630",
+      "name": "maxi-skirt",
+      "prompt": "",
+      "image": {
+        "gcs_uri": "gs://common-content/products-fashion/women/maxi-skirt.jpeg",
+        "signed_uri": "https://storage.googleapis.com/common-content/products-fashion/women/maxi-skirt.jpeg"
+      },
+      "aspect_ratio": "1:1",
+      "created_at": "2025-07-14T10:30:00Z"
+    },
+    {
+      "id": "prebuilt-products-uuid-37569",
+      "name": "pink-puff-sleeve-square-neck-top",
+      "prompt": "",
+      "image": {
+        "gcs_uri": "gs://common-content/products-fashion/women/pink-puff-sleeve-square-neck-top.jpeg",
+        "signed_uri": "https://storage.googleapis.com/common-content/products-fashion/women/pink-puff-sleeve-square-neck-top.jpeg"
+      },
+      "aspect_ratio": "1:1",
+      "created_at": "2025-07-14T10:30:00Z"
+    },
+    {
+      "id": "prebuilt-products-uuid-05218",
+      "name": "pink-round-neck-top",
+      "prompt": "",
+      "image": {
+        "gcs_uri": "gs://common-content/products-fashion/women/pink-round-neck-top.jpeg",
+        "signed_uri": "https://storage.googleapis.com/common-content/products-fashion/women/pink-round-neck-top.jpeg"
+      },
+      "aspect_ratio": "1:1",
+      "created_at": "2025-07-14T10:30:00Z"
+    },
+    {
+      "id": "prebuilt-products-uuid-73428",
+      "name": "sleeveless-floral-top-1",
+      "prompt": "",
+      "image": {
+        "gcs_uri": "gs://common-content/products-fashion/women/sleeveless-floral-top-1.jpeg",
+        "signed_uri": "https://storage.googleapis.com/common-content/products-fashion/women/sleeveless-floral-top-1.jpeg"
+      },
+      "aspect_ratio": "1:1",
+      "created_at": "2025-07-14T10:30:00Z"
+    },
+    {
+      "id": "prebuilt-products-uuid-49992",
+      "name": "sleeveless-floral-top",
+      "prompt": "",
+      "image": {
+        "gcs_uri": "gs://common-content/products-fashion/women/sleeveless-floral-top.jpeg",
+        "signed_uri": "https://storage.googleapis.com/common-content/products-fashion/women/sleeveless-floral-top.jpeg"
+      },
+      "aspect_ratio": "1:1",
+      "created_at": "2025-07-14T10:30:00Z"
+    },
+    {
+      "id": "prebuilt-products-uuid-86067",
+      "name": "sports-tee",
+      "prompt": "",
+      "image": {
+        "gcs_uri": "gs://common-content/products-fashion/women/sports-tee.jpeg",
+        "signed_uri": "https://storage.googleapis.com/common-content/products-fashion/women/sports-tee.jpeg"
+      },
+      "aspect_ratio": "1:1",
+      "created_at": "2025-07-14T10:30:00Z"
+    },
+    {
+      "id": "prebuilt-products-uuid-99201",
+      "name": "white-puff-sleeve-square-neck-top",
+      "prompt": "",
+      "image": {
+        "gcs_uri": "gs://common-content/products-fashion/women/white-puff-sleeve-square-neck-top.jpeg",
+        "signed_uri": "https://storage.googleapis.com/common-content/products-fashion/women/white-puff-sleeve-square-neck-top.jpeg"
+      },
+      "aspect_ratio": "1:1",
+      "created_at": "2025-07-14T10:30:00Z"
+    },
+    {
+      "id": "prebuilt-products-uuid-14558",
+      "name": "white-shorts",
+      "prompt": "",
+      "image": {
+        "gcs_uri": "gs://common-content/products-fashion/women/white-shorts.jpeg",
+        "signed_uri": "https://storage.googleapis.com/common-content/products-fashion/women/white-shorts.jpeg"
+      },
+      "aspect_ratio": "1:1",
+      "created_at": "2025-07-14T10:30:00Z"
+    },
+    {
+      "id": "prebuilt-products-uuid-32915",
+      "name": "yellow-round-neck-top",
+      "prompt": "",
+      "image": {
+        "gcs_uri": "gs://common-content/products-fashion/women/yellow-round-neck-top.jpeg",
+        "signed_uri": "https://storage.googleapis.com/common-content/products-fashion/women/yellow-round-neck-top.jpeg"
+      },
+      "aspect_ratio": "1:1",
+      "created_at": "2025-07-14T10:30:00Z"
+    }
+  ]
+}

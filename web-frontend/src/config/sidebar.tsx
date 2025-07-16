@@ -1,5 +1,6 @@
 import type { NavItem, ProjectItem } from "@/types/sidebar";
 import {
+  Box,
   Frame,
   Images,
   LayoutTemplate,
@@ -7,7 +8,6 @@ import {
   Megaphone,
   PartyPopper,
   PieChart,
-  VenetianMask,
 } from "lucide-react";
 
 export const SIDEBAR_CONFIG: {
@@ -26,17 +26,12 @@ export const SIDEBAR_CONFIG: {
       icon: LayoutTemplate,
     },
     {
-      title: "Models",
-      url: "/models",
-      icon: VenetianMask,
-    },
-    {
-      title: "Advertising",
-      url: "/ads",
-      icon: Megaphone,
+      title: "Assets",
+      url: "/assets",
+      icon: Box,
       items: [
-        { title: "Image Ads", url: "/image-ads" },
-        { title: "Video Ads", url: "/video-ads" },
+        { title: "Models", url: "/models" },
+        { title: "Products", url: "/products" },
       ],
     },
     {
@@ -48,6 +43,15 @@ export const SIDEBAR_CONFIG: {
         { title: "Photoshoot", url: "/photoshoot" },
         { title: "Contextualization", url: "/ctx" },
         { title: "Videos", url: "/videos" },
+      ],
+    },
+    {
+      title: "Advertising",
+      url: "/ads",
+      icon: Megaphone,
+      items: [
+        { title: "Image Ads", url: "/image-ads" },
+        { title: "Video Ads", url: "/video-ads" },
       ],
     },
   ],

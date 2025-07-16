@@ -1,4 +1,4 @@
-import ImageGenForm from "@/components/image-gen/image-gen-form";
+import ImageGenForm from "@/components/models/new-model-form";
 import { TitleBar } from "@/components/title-bar";
 import { Metadata } from "next";
 

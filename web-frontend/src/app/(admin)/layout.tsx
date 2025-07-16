@@ -1,4 +1,5 @@
 import { AppSidebar } from "@/components/app-sidebar";
+import { WelcomeDialogWrapper } from "@/components/dialogs/welcome-dialog-wrapper";
 import { Header } from "@/components/header";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { auth } from "@/lib/auth";
@@ -12,12 +13,14 @@ export default async function RootLayout({
   const session = await auth();
   const sidebarState = (await cookies()).get("sidebar_state");
   const isSidebarOpen = sidebarState?.value !== "false";
+  const hasNoTeams = (session?.metadata.teams.length ?? 0) === 0;
   return (
     <SidebarProvider defaultOpen={isSidebarOpen}>
       <AppSidebar session={session} />
       <SidebarInset>
         <Header />
         {children}
+        <WelcomeDialogWrapper hasNoTeams={hasNoTeams} />
       </SidebarInset>
     </SidebarProvider>
   );

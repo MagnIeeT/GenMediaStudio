@@ -17,7 +17,7 @@ import {
 } from "@/components/ui/sidebar";
 import { trpc } from "@/trpc/client";
 import { Team } from "@/types/sidebar";
-import { Building2, ChevronsUpDown, Plus } from "lucide-react";
+import { Building2, ChevronsUpDown, Plus, Sparkles } from "lucide-react";
 import { Session } from "next-auth";
 import Image from "next/image";
 import Link from "next/link";
@@ -31,7 +31,7 @@ export function TeamSwitcher({ session }: { session: Session | null }) {
   const utils = trpc.useUtils();
 
   const [optimisticTeam, setOptimisticTeam] = useState(
-    teams?.find((team) => team.id === activeTeamId) ?? teams?.[0]
+    teams?.find((team) => team.id === activeTeamId)
   );
 
   const { mutate: setActiveTeam } = trpc.user.setActiveTeam.useMutation({
@@ -56,7 +56,22 @@ export function TeamSwitcher({ session }: { session: Session | null }) {
 
   const activeTeam = optimisticTeam;
 
-  if (!activeTeam) return null;
+  if (!activeTeam) {
+    return (
+      <SidebarMenuButton
+        size="lg"
+        className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
+      >
+        <div className="bg-sidebar-primary text-sidebar-primary-foreground flex aspect-square size-8 items-center justify-center rounded-lg">
+          <Sparkles className="size-4" />
+        </div>
+        <div className="grid flex-1 text-left text-sm leading-tight">
+          <span className="truncate font-medium">GenStudio</span>
+          <span className="truncate text-xs">Google Cloud Vertex AI</span>
+        </div>
+      </SidebarMenuButton>
+    );
+  }
 
   return (
     <SidebarMenu>
@@ -67,7 +82,7 @@ export function TeamSwitcher({ session }: { session: Session | null }) {
               size="lg"
               className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
             >
-              {activeTeam.logo ? (
+              {activeTeam?.logo ? (
                 <Image
                   src={activeTeam.logo}
                   alt={activeTeam.name}

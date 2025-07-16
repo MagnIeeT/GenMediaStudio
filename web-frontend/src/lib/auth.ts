@@ -6,7 +6,7 @@ import Google from "next-auth/providers/google";
 declare module "next-auth" {
   interface Session extends DefaultSession {
     metadata: {
-      activeTeamId?: string;
+      activeTeamId: string;
       firebaseUid: string;
       teams: Team[];
     };
@@ -34,10 +34,12 @@ export const { auth, handlers, signIn, signOut } = NextAuth({
 
       try {
         const result = await trpc.user.login.mutate({
-          id: account.providerAccountId,
+          activeTeamId: "",
           email: user.email,
-          name: user.name,
+          id: account.providerAccountId,
           image: user.image,
+          name: user.name,
+          teams: [],
         });
         return result.isAllowed;
       } catch (error) {

@@ -10,10 +10,12 @@ import { z } from "zod";
 const adapter = FirestoreAdapter();
 
 const userSchema = z.object({
-  id: z.string(),
-  name: z.string().nullish(),
+  activeTeamId: z.string(),
   email: z.email("Invalid email address"),
+  id: z.string(),
   image: z.url().nullish(),
+  name: z.string().nullish(),
+  teams: z.array(z.string()),
 });
 
 export const userRouter = createTRPCRouter({

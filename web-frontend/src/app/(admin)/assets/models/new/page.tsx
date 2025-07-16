@@ -10,8 +10,8 @@ export default function Page() {
   return (
     <>
       <TitleBar
-        title="Add Model"
-        description="Add a new model or generate one."
+        title="New Model"
+        description="Create a new virtual model by defining their appearance and style. Your model can then be used in photoshoots and ad campaigns."
       />
       <ImageGenForm />
     </>

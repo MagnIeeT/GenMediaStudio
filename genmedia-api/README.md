@@ -418,6 +418,7 @@ Starts an asynchronous job to generate a video for a given team. This can be a t
     "person_generation": "allow_all",
     "generate_audio": true,
     "input_image_base64": null,
+    "input_image_gcs_uri": null,
     "input_image_mime_type": null
   }
   ```
@@ -431,7 +432,8 @@ Starts an asynchronous job to generate a video for a given team. This can be a t
   - `person_generation` (string, optional): Controls how people are generated. Defaults to `allow_all`.
   - `generate_audio` (boolean, optional): Whether to generate audio for the video. Defaults to `true`. This is automatically set to `false` if using the `veo-2.0-generate-001` model or performing an image-to-video generation.
   - `input_image_base64` (string, optional): A base64-encoded string of the input image for image-to-video generation. If provided, the `veo-2.0-generate-001` model is used automatically.
-  - `input_image_mime_type` (string, optional): The MIME type of the base64 image (e.g., `image/png`, `image/jpeg`). **Required** if `input_image_base64` is provided.
+  - `input_image_gcs_uri` (string, optional): A GCS URI (`gs://...`) of the input image for image-to-video generation. If both `input_image_gcs_uri` and `input_image_base64` are provided, the GCS URI will be used.
+  - `input_image_mime_type` (string, optional): The MIME type of the image (e.g., `image/png`, `image/jpeg`). **Required** if either `input_image_base64` or `input_image_gcs_uri` is provided.
 
 - **Success Response (200 OK)**:
   The response will contain the job object with a status of `processing`.
@@ -467,10 +469,10 @@ Starts an asynchronous job to generate a video for a given team. This can be a t
   -d @payload_veo2.json
   ```
 
-  **Image-to-Video:**
+  **Image-to-Video (with Base64):**
 
   ```bash
-  # payload_img2vid.json
+  # payload_img2vid_base64.json
   # {
   #   "prompt": "Make this static image of a car drive through a rainy city street at night",
   #   "input_image_base64": "iVBORw0KGgoAAA...",
@@ -479,7 +481,22 @@ Starts an asynchronous job to generate a video for a given team. This can be a t
 
   curl -X POST "http://127.0.0.1:5001/video-generation/team/{TEAM_ID}" \
   -H "Content-Type: application/json" \
-  -d @payload_img2vid.json
+  -d @payload_img2vid_base64.json
+  ```
+
+  **Image-to-Video (with GCS URI):**
+
+  ```bash
+  # payload_img2vid_gcs.json
+  # {
+  #   "prompt": "Make this static image of a car drive through a rainy city street at night",
+  #   "input_image_gcs_uri": "gs://your-bucket/path/to/your-image.png",
+  #   "input_image_mime_type": "image/png"
+  # }
+
+  curl -X POST "http://127.0.0.1:5001/video-generation/team/{TEAM_ID}" \
+  -H "Content-Type: application/json" \
+  -d @payload_img2vid_gcs.json
   ```
 
 #### 2. Get Job Status

@@ -1,12 +1,12 @@
 from dotenv import load_dotenv
-from typing import Optional
+from typing import Optional, Tuple
 import os
 import uuid
 import uvicorn
+import base64
 from app import create_app
 from fastmcp import FastMCP
 from app.audio_generation import generate_audio_tts, DEFAULT_TTS_VOICE
-import base64
 from app.image_generation import (
     generate_image_imagen,
     generate_virtual_try_on_image,
@@ -24,6 +24,38 @@ app = create_app()
 mcp: FastMCP = FastMCP(name="GenMediaAPI")
 
 
+def _handle_image_input(
+    image_input: str,
+    mime_type: Optional[str],
+    bucket_name: str,
+    default_folder: str,
+) -> Tuple[str, Optional[bytes]]:
+    """
+    Handles image input, which can be a GCS URI or a base64 encoded string.
+    """
+    if image_input.startswith("gs://"):
+        gcs_uri = image_input
+        storage_client = storage.Client()
+        image_blob_name = gcs_uri.replace(f"gs://{bucket_name}/", "")
+        img_bucket = storage_client.bucket(bucket_name)
+        blob = img_bucket.blob(image_blob_name)
+        if not blob.exists():
+            raise ValueError(f"Image not found in GCS at {gcs_uri}")
+        image_bytes = blob.download_as_bytes()
+        return gcs_uri, image_bytes
+    else:
+        if not mime_type:
+            raise ValueError("mime_type is required for base64 image input.")
+        image_bytes = base64.b64decode(image_input)
+        _, gcs_uri = upload_base64_to_gcs(
+            bucket_name=bucket_name,
+            base64_string=image_input,
+            default_folder=default_folder,
+            mime_type=mime_type,
+        )
+        return gcs_uri, image_bytes
+
+
 async def extract_brand_info_tool(
     url: str,
     gemini_model: str = "gemini-2.5-flash",
@@ -31,24 +63,12 @@ async def extract_brand_info_tool(
 ):
     """
     Analyzes a website URL to extract brand information like colors and fonts.
-
-    Args:
-        url: The full URL of the website to analyze (e.g., "https://www.example.com").
-        gemini_model: The Gemini model to use for the analysis.
-        gemini_prompt: An optional custom prompt to guide the extraction process.
-
-    Returns:
-        A dictionary containing the extracted brand information (colors, fonts).
     """
     gcp_project_id = os.getenv("GCP_PROJECT_ID")
     gcp_location = os.getenv("GCP_LOCATION")
-
     if not all([gcp_project_id, gcp_location]):
         raise ValueError("GCP_PROJECT_ID and GCP_LOCATION must be set.")
-
-    # Use the default prompt from the service if none is provided
     prompt_to_use = gemini_prompt or brand_kit_service.DEFAULT_BRAND_EXTRACT_PROMPT
-
     extracted_info = await brand_kit_service.extract_brand_info_from_url(
         url=url,
         gemini_model_name=gemini_model,
@@ -96,7 +116,6 @@ def generate_image_tool(
     bucket_name = os.getenv("GCS_BUCKET_NAME")
     if not bucket_name:
         raise ValueError("GCS_BUCKET_NAME environment variable not set")
-
     image_data_list = generate_image_imagen(
         prompt=prompt,
         bucket_name=bucket_name,
@@ -110,7 +129,6 @@ def generate_image_tool(
         output_mime_type=output_mime_type,
         seed=seed,
     )
-
     results = []
     for image_filename, gcs_uri in image_data_list:
         blob_name = f"generated-images/{image_filename}"
@@ -142,7 +160,6 @@ def get_image_tool(filename: str):
     bucket_name = os.getenv("GCS_BUCKET_NAME")
     if not bucket_name:
         raise ValueError("GCS_BUCKET_NAME environment variable not set")
-
     blob_name = f"generated-images/{filename}"
     signed_url = generate_signed_url(bucket_name, blob_name)
     if signed_url:
@@ -248,29 +265,12 @@ async def virtual_try_on_tool(
     if not bucket_name:
         raise ValueError("GCS_BUCKET_NAME environment variable not set")
 
-    if person_image.startswith("gs://"):
-        person_image_gcs_uri = person_image
-    else:
-        if not person_image_mime_type:
-            raise ValueError("person_image_mime_type is required for base64 input.")
-        _, person_image_gcs_uri = upload_base64_to_gcs(
-            bucket_name=bucket_name,
-            base64_string=person_image,
-            desired_blob_name=f"vton-inputs/{uuid.uuid4()}",
-            mime_type=person_image_mime_type,
-        )
-
-    if product_image.startswith("gs://"):
-        product_image_gcs_uri = product_image
-    else:
-        if not product_image_mime_type:
-            raise ValueError("product_image_mime_type is required for base64 input.")
-        _, product_image_gcs_uri = upload_base64_to_gcs(
-            bucket_name=bucket_name,
-            base64_string=product_image,
-            desired_blob_name=f"vton-inputs/{uuid.uuid4()}",
-            mime_type=product_image_mime_type,
-        )
+    person_image_gcs_uri, _ = _handle_image_input(
+        person_image, person_image_mime_type, bucket_name, "vton-inputs"
+    )
+    product_image_gcs_uri, _ = _handle_image_input(
+        product_image, product_image_mime_type, bucket_name, "vton-inputs"
+    )
 
     vton_params = VtonParameters(
         sampleCount=sample_count,
@@ -280,7 +280,6 @@ async def virtual_try_on_tool(
         personGeneration=person_generation,
         addWatermark=add_watermark,
     )
-
     try:
         generated_gcs_uris = await generate_virtual_try_on_image(
             person_image_gcs_uri=person_image_gcs_uri,
@@ -311,10 +310,8 @@ async def virtual_try_on_tool(
                         "error": f"Failed to generate signed URL: {str(e)}",
                     }
                 )
-
     if not results:
-        return {"error": "VTON processing returned no images or failed to get signed URLs."}
-
+        return {"error": "VTON processing returned no images."}
     return {"generated_vton_images": results}
 
 
@@ -340,30 +337,13 @@ def suggest_product_photoshoot_prompt_tool(
     if not bucket_name:
         raise ValueError("GCS_BUCKET_NAME environment variable not set")
 
-    if image.startswith("gs://"):
-        input_image_gcs_uri = image
-    else:
-        if not mime_type:
-            raise ValueError("mime_type is required for base64 image input.")
-        _, input_image_gcs_uri = upload_base64_to_gcs(
-            bucket_name=bucket_name,
-            base64_string=image,
-            default_folder="photoshoot-inputs",
-            mime_type=mime_type,
-        )
+    input_image_gcs_uri, image_bytes = _handle_image_input(
+        image, mime_type, bucket_name, "photoshoot-inputs"
+    )
+    if not image_bytes:
+        raise ValueError("Could not retrieve image bytes for analysis.")
 
-    if not input_image_gcs_uri:
-        raise ValueError("Could not get GCS URI for input image.")
-
-    storage_client = storage.Client()
-    image_blob_name = input_image_gcs_uri.replace(f"gs://{bucket_name}/", "")
-    img_bucket = storage_client.bucket(bucket_name)
-    blob = img_bucket.blob(image_blob_name)
-    if not blob.exists():
-        raise ValueError(f"Image not found in GCS at {input_image_gcs_uri}")
-
-    image_bytes = blob.download_as_bytes()
-    actual_mime_type = mime_type or blob.content_type
+    actual_mime_type = mime_type or "image/png"
 
     service_call_args = {
         "image_bytes": image_bytes,
@@ -376,7 +356,6 @@ def suggest_product_photoshoot_prompt_tool(
     suggested_prompt_str = photoshoot_service.generate_product_background_prompt(
         **service_call_args
     )
-
     return {
         "input_image_gcs_uri": input_image_gcs_uri,
         "suggested_prompt": suggested_prompt_str,
@@ -408,7 +387,6 @@ async def generate_product_photoshoot_image_tool(
     gcp_project_id = os.getenv("GCP_PROJECT_ID")
     gcp_location = os.getenv("GCP_LOCATION")
     output_bucket_name = os.getenv("GCS_BUCKET_NAME")
-
     if not all([gcp_project_id, gcp_location, output_bucket_name]):
         raise ValueError(
             "GCP_PROJECT_ID, GCP_LOCATION, and GCS_BUCKET_NAME must be set."
@@ -426,16 +404,13 @@ async def generate_product_photoshoot_image_tool(
         project_id=gcp_project_id,
         location=gcp_location,
     )
-
     response_images = []
     for gcs_uri, filename in generated_image_details_list:
         blob_name = gcs_uri.replace(f"gs://{output_bucket_name}/", "")
         signed_url = generate_signed_url(output_bucket_name, blob_name)
         response_images.append({"gcs_uri": gcs_uri, "signed_url": signed_url})
-
     if not response_images:
         raise ValueError("Image generation failed to produce any images.")
-
     return {"generated_images": response_images}
 
 
@@ -451,7 +426,6 @@ mcp.tool(
     generate_product_photoshoot_image_tool, name="generate_product_photoshoot_image"
 )
 mcp.tool(extract_brand_info_tool, name="extract_brand_info_from_url")
-
 
 mcp_app = mcp.http_app(path="/mcp", stateless_http=True)
 app.mount("/mcp-server", mcp_app)

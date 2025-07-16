@@ -10,6 +10,7 @@ from .routers import (
     product_recontextualization,
     scene_generation,
     models,
+    media_merge,
 )
 
 router = APIRouter()
@@ -33,3 +34,4 @@ router.include_router(
 )
 router.include_router(scene_generation.router, tags=["scene-generation"])
 router.include_router(models.router, tags=["models"])
+router.include_router(media_merge.router, tags=["media-merge"])

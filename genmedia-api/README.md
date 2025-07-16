@@ -311,11 +311,52 @@ Retrieves a list of all VTO models previously saved by the user for a specific t
       ]
     }
     ```
--   **cURL Example**:
+- **cURL Example**:
     ```bash
     # Replace {TEAM_ID} with a valid team identifier
     curl -X GET "http://127.0.0.1:5001/models/team/{TEAM_ID}"
     ```
+
+---
+
+### Media Merge
+
+These endpoints allow for merging and stitching video and audio files.
+
+#### Merge Video with Audio/Music
+
+- **URL**: `/media-merge/team/{team_id}`
+- **Method**: `POST`
+- **Body**:
+  ```json
+  {
+    "video_gcs_uri": "gs://your-bucket/path/to/video.mp4",
+    "audio_gcs_uri": "gs://your-bucket/path/to/narration.mp3",
+    "music_gcs_uri": "gs://your-bucket/path/to/music.wav"
+  }
+  ```
+  - `video_gcs_uri` (string, required): The GCS URI of the primary video file.
+  - `audio_gcs_uri` (string, optional): The GCS URI of the audio track (e.g., narration).
+  - `music_gcs_uri` (string, optional): The GCS URI of the music track.
+
+#### Stitch Videos Together
+
+- **URL**: `/media-merge/stitch/team/{team_id}`
+- **Method**: `POST`
+- **Body**:
+  ```json
+  {
+    "video_gcs_uris": [
+      "gs://your-bucket/path/to/video1.mp4",
+      "gs://your-bucket/path/to/video2.mp4"
+    ],
+    "transition": "crossfade",
+    "transition_duration": 1.5
+  }
+  ```
+  - `video_gcs_uris` (list of strings, required): A list of at least two GCS URIs for the videos to stitch.
+  - `transition` (string, optional): The transition effect to use. Currently, only `crossfade` is supported.
+  - `transition_duration` (float, optional): The duration of the transition in seconds. Defaults to `1.0`.
 
 ---
 

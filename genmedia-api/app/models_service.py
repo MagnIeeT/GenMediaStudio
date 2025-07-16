@@ -109,7 +109,10 @@ def save_model(
         model_doc = model.model_dump()
         model_doc["created_at"] = firestore.SERVER_TIMESTAMP
         # Ensure the nested image object is stored correctly
-        model_doc["image"] = model.image.model_dump()
+        image_doc = model.image.model_dump()
+        if image_doc.get("signed_url"):
+            image_doc["signed_url"] = str(image_doc["signed_url"])
+        model_doc["image"] = image_doc
         model_ref.create(model_doc)
     except Conflict:
         raise ValueError(f"Model with id {model.id} already exists.")

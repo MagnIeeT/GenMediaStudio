@@ -26,7 +26,12 @@ import {
   GenerateProductVideoRequest,
   GenerateProductVideoResponse,
 } from "@/types/product-video";
-import { VtonDto, VtonResponse } from "@/types/vton";
+import {
+  GenerateVtonRequest,
+  GenerateVtonResponse,
+  SaveVtonRequest,
+  Vton,
+} from "@/types/vton";
 
 class BaseApiService {
   protected getApiUrl() {
@@ -221,8 +226,31 @@ class ProductVideoService extends BaseApiService {
 }
 
 class VtonService extends BaseApiService {
-  async generate(data: VtonDto): Promise<VtonResponse | null> {
-    return this.post<VtonDto, VtonResponse>("virtual-try-on", data);
+  async generate(
+    data: GenerateVtonRequest
+  ): Promise<GenerateVtonResponse | null> {
+    return this.post<GenerateVtonRequest, GenerateVtonResponse>(
+      "virtual-try-on",
+      data
+    );
+  }
+
+  async save(
+    teamId: string,
+    data: SaveVtonRequest
+  ): Promise<{ success: boolean; payload: { id: string } } | null> {
+    return this.post<
+      SaveVtonRequest,
+      { success: boolean; payload: { id: string } }
+    >(`virtual-try-on/save/team/${teamId}`, data);
+  }
+
+  async list(teamId: string): Promise<{ vtons: Vton[] } | null> {
+    return this.get<{ vtons: Vton[] }>(`virtual-try-on/team/${teamId}`);
+  }
+
+  async getById(teamId: string, vtonId: string): Promise<Vton | null> {
+    return this.get<Vton>(`virtual-try-on/${vtonId}/team/${teamId}`);
   }
 }
 

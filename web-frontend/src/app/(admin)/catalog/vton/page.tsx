@@ -1,3 +1,4 @@
+import { listVtonsAction } from "@/actions/vton";
 import { TitleBar } from "@/components/title-bar";
 import { Fab } from "@/components/ui/fab";
 import { NonIdealState } from "@/components/ui/non-ideal-state";
@@ -11,8 +12,9 @@ export const metadata: Metadata = {
   title: "Virtual Try-on",
 };
 
-export default function Page() {
-  const hasImages = false;
+export default async function Page() {
+  const vtons = await listVtonsAction();
+  const hasImages = vtons && vtons.vtons.length > 0;
 
   return (
     <>
@@ -24,7 +26,23 @@ export default function Page() {
         <div className="mb-4">
           <h2 className="text-3xl font-semibold">Made by You</h2>
         </div>
-        {hasImages ? null : (
+        {hasImages ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+            {vtons.vtons.map((vton) => (
+              <Link key={vton.id} href={`/catalog/vton/${vton.id}`}>
+                <div className="aspect-[3/4] relative overflow-hidden rounded-lg">
+                  <Image
+                    src={vton.generated_image.signed_url}
+                    alt={vton.name}
+                    draggable={false}
+                    fill
+                    className="object-cover transition-transform duration-300 ease-in-out hover:scale-110"
+                  />
+                </div>
+              </Link>
+            ))}
+          </div>
+        ) : (
           <div className="flex items-center justify-center h-full">
             <NonIdealState
               icon={<Images className="w-16 h-16 text-muted-foreground" />}
@@ -47,7 +65,7 @@ export default function Page() {
             <Link key={vton.id} href={`/catalog/vton/${vton.id}`}>
               <div className="aspect-[3/4] relative overflow-hidden rounded-lg">
                 <Image
-                  src={vton.generated_image.signed_uri}
+                  src={vton.generated_image.signed_url}
                   alt={vton.name}
                   draggable={false}
                   fill

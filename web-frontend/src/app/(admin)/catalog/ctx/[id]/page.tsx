@@ -21,7 +21,7 @@ export default async function Page({
         title={contextualization.name}
         description="Product Contextualization Details"
       />
-      <div className="p-4">
+      <div>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
           <div>
             <h2 className="text-2xl font-bold mb-4">Generated Image</h2>

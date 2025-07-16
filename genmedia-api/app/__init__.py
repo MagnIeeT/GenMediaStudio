@@ -9,7 +9,6 @@ load_dotenv()
 
 
 def create_app():
-    # bk.init_db()  # Initialize the database
     app = FastAPI()
 
     frontend_url = os.getenv("FRONTEND_URL")

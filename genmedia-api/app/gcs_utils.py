@@ -106,59 +106,32 @@ def upload_base64_to_gcs(
     bucket_name: str,
     base64_string: str,
     default_folder: str,
+    mime_type: str,
     desired_blob_name: Optional[str] = None,
-    mime_type: str = "image/png",
-):
-    """
-    Decodes a base64 string and uploads it to GCS.
-
-    Args:
-        bucket_name: The GCS bucket to upload to.
-        base64_string: The base64 encoded image string.
-        default_folder: The default GCS folder to use if not in desired_blob_name.
-        desired_blob_name: Optional. The desired name for the blob in GCS.
-                           If None, a unique name will be generated within the default_folder.
-                           If provided and it's a full path, it's used directly.
-                           If provided and it's just a filename, it's prepended with default_folder.
-        mime_type: The MIME type of the image (e.g., "image/png", "image/jpeg").
-
-    Returns:
-        A tuple of (filename, gcs_uri) of the uploaded file.
-    """
-    storage_client = storage.Client()
-    bucket = storage_client.bucket(bucket_name)
-
+) -> tuple[str, str]:
+    """Uploads a base64 encoded string to GCS."""
     try:
-        image_bytes = base64.b64decode(base64_string)
+        storage_client = storage.Client()
+        bucket = storage_client.bucket(bucket_name)
+
+        decoded_data = base64.b64decode(base64_string)
+
+        if desired_blob_name:
+            blob_name = desired_blob_name
+        else:
+            file_extension = mimetypes.guess_extension(mime_type) or ""
+            filename = f"{uuid.uuid4()}{file_extension}"
+            blob_name = f"{default_folder}/{filename}"
+
+        blob = bucket.blob(blob_name)
+        blob.upload_from_string(decoded_data, content_type=mime_type)
+
+        gcs_uri = f"gs://{bucket_name}/{blob_name}"
+
+        # Return filename and GCS URI
+        return blob_name.split("/")[-1], gcs_uri
     except Exception as e:
-        print(f"Error decoding base64 string: {e}")
-        raise ValueError("Invalid base64 string provided.") from e
-
-    if not desired_blob_name:
-        file_extension = mimetypes.guess_extension(mime_type) or ".png"
-        blob_name_without_path = f"{uuid.uuid4()}{file_extension}"
-        final_blob_name = f"{default_folder.strip('/')}/{blob_name_without_path}"
-    else:
-        if "/" not in desired_blob_name:  # Only a filename, prepend default folder
-            final_blob_name = f"{default_folder.strip('/')}/{desired_blob_name}"
-        else:  # Full path provided
-            final_blob_name = desired_blob_name
-
-    blob = bucket.blob(final_blob_name)
-
-    try:
-        blob.upload_from_string(image_bytes, content_type=mime_type)
-    except Exception as e:
-        print(f"Error uploading to GCS: {e}")
-        raise IOError(
-            f"Failed to upload image to GCS bucket {bucket_name} at {final_blob_name}."
-        ) from e
-
-    gcs_uri = f"gs://{bucket_name}/{final_blob_name}"
-    filename = os.path.basename(final_blob_name)
-    print(f"Base64 image uploaded to {gcs_uri} with MIME type {mime_type}.")
-
-    return filename, gcs_uri
+        raise IOError(f"Failed to upload base64 string to GCS: {e}") from e
 
 
 def copy_gcs_object_and_get_new_uri(

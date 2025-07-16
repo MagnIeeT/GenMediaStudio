@@ -11,6 +11,7 @@ from .routers import (
     scene_generation,
     models,
     media_merge,
+    ad_video_generation,
 )
 
 router = APIRouter()
@@ -35,3 +36,4 @@ router.include_router(
 router.include_router(scene_generation.router, tags=["scene-generation"])
 router.include_router(models.router, tags=["models"])
 router.include_router(media_merge.router, tags=["media-merge"])
+router.include_router(ad_video_generation.router, tags=["ad-video-generation"])

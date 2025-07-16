@@ -425,7 +425,52 @@ Retrieves a list of all video generation jobs for a specific team. This endpoint
 
 ---
 
+### Generate TTS Audio
+
+This endpoint generates audio from text using a Text-to-Speech (TTS) model.
+
+- **URL**: `/generate-tts-audio`
+- **Method**: `POST`
+- **Headers**: `Content-Type: application/json`
+- **Body**:
+  ```json
+  {
+    "text": "Hello, this is a test of the text to speech API.",
+    "style": "a friendly and cheerful voice",
+    "voice_name": "Zephyr"
+  }
+  ```
+  - `text` (string, required): The text to be converted to speech.
+  - `style` (string, required): A description of the desired voice style (e.g., "a professional and clear voice", "an enthusiastic and upbeat voice").
+  - `voice_name` (string, optional): The name of the prebuilt voice to use. Defaults to `Zephyr`.
+
+- **Success Response (200 OK)**:
+  ```json
+  {
+    "audio_url": "/audio/your-generated-audio-filename.wav",
+    "gcs_uri": "gs://your-bucket/generated-audio/your-generated-audio-filename.wav",
+    "signed_url": "https://storage.googleapis.com/your-bucket/generated-audio/your-generated-audio-filename.wav"
+  }
+  ```
+  - `audio_url` (string): A relative URL to retrieve a new signed URL for the audio file.
+  - `gcs_uri` (string): The GCS URI of the generated audio file.
+  - `signed_url` (string): A public URL to directly access the audio file. Note: For this to work, the GCS bucket must be configured for public access.
+
+- **cURL Example**:
+  ```bash
+  curl -X POST "http://127.0.0.1:5001/generate-tts-audio" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "text": "Welcome to GenMedia Studio, your suite for creative content generation.",
+    "style": "a warm and inviting voice",
+    "voice_name": "Zephyr"
+  }'
+  ```
+
+---
+
 ## MCP Integration
+
 
 To connect to the MCP server, you can configure your MCP client with the following settings. Please ensure that the paths are correct for your environment and that you are using the Python executable from your virtual environment.
 

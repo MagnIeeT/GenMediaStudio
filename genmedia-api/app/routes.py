@@ -225,13 +225,15 @@ def generate_audio_route(request: GenerateTtsAudioRequest):
             voice_name=request.voice_name,
         )
 
-        blob_name = f"generated-tts-audio/{audio_filename}"
-        signed_url = generate_signed_url(bucket_name, blob_name)
+        blob_name = f"generated-audio/{audio_filename}"
+        # Per requirements, returning a public URL instead of a signed URL.
+        # The GCS bucket must be publicly accessible for this to work.
+        public_url = f"https://storage.googleapis.com/{bucket_name}/{blob_name}"
 
         return {
             "audio_url": f"/audio/{audio_filename}",
             "gcs_uri": gcs_uri,
-            "signed_url": signed_url,
+            "signed_url": public_url,
         }
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))

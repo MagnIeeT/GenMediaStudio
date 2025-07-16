@@ -1,3 +1,4 @@
+import { listPhotoshootsAction } from "@/actions/product-photoshoot";
 import { TitleBar } from "@/components/title-bar";
 import { Fab } from "@/components/ui/fab";
 import { NonIdealState } from "@/components/ui/non-ideal-state";
@@ -11,8 +12,9 @@ export const metadata: Metadata = {
   title: "Product Photoshoot",
 };
 
-export default function Page() {
-  const hasImages = false;
+export default async function Page() {
+  const photoshoots = await listPhotoshootsAction();
+  const hasImages = photoshoots && photoshoots.product_photoshoots.length > 0;
 
   return (
     <>
@@ -24,7 +26,26 @@ export default function Page() {
         <div className="mb-4">
           <h2 className="text-3xl font-semibold">Made by You</h2>
         </div>
-        {hasImages ? null : (
+        {hasImages ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+            {photoshoots.product_photoshoots.map((photoshoot) => (
+              <Link
+                key={photoshoot.id}
+                href={`/catalog/photoshoot/${photoshoot.id}`}
+              >
+                <div className="aspect-square relative overflow-hidden rounded-lg">
+                  <Image
+                    src={photoshoot.generated_image.signed_url}
+                    alt={photoshoot.name}
+                    draggable={false}
+                    fill
+                    className="object-cover transition-transform duration-300 ease-in-out hover:scale-110"
+                  />
+                </div>
+              </Link>
+            ))}
+          </div>
+        ) : (
           <div className="flex items-center justify-center h-full">
             <NonIdealState
               icon={<Images className="w-16 h-16 text-muted-foreground" />}
@@ -50,7 +71,7 @@ export default function Page() {
             >
               <div className="aspect-square relative overflow-hidden rounded-lg">
                 <Image
-                  src={photoshoot.generated_image.signed_uri}
+                  src={photoshoot.generated_image.signed_url}
                   alt={photoshoot.name}
                   draggable={false}
                   fill

@@ -4,9 +4,19 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 
-import { generateImageAction } from "@/actions/product-photoshoot";
+import {
+  generateImageAction,
+  savePhotoshootAction,
+} from "@/actions/product-photoshoot";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import {
   Form,
   FormControl,
@@ -15,58 +25,68 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import prebuiltProducts from "@/data/prebuilt_input_products_photoshoot.json";
-import { GeneratedImage } from "@/types/product-photoshoot";
+import { GenerateProductPhotoshootImageResponse } from "@/types/product-photoshoot";
 import Image from "next/image";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { toast } from "sonner";
 import SuggestPromptBtn from "./feeling-lucky-btn";
 
 export const productPhotoshootFormSchema = z.object({
+  name: z.string().min(1, "Please enter a name for the photoshoot."),
   input_image_gcs_uri: z.string().min(1, {
     message: "Please select a product.",
   }),
   prompt: z.string().min(1, {
     message: "Please enter a prompt for the background.",
   }),
+  aspect_ratio: z.string(),
 });
 export type ProductPhotoshootFormSchema = z.infer<
   typeof productPhotoshootFormSchema
 >;
 
 export function ProductPhotoshootForm() {
-  const [generatedImages, setGeneratedImages] = useState<GeneratedImage[]>([]);
+  const router = useRouter();
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [isGenerating, setIsGenerating] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
+  const [generationRequest, setGenerationRequest] =
+    useState<GenerateProductPhotoshootImageResponse | null>(null);
+  const [selectedImage, setSelectedImage] = useState<string | null>(null);
+  const [suggestedGcsUri, setSuggestedGcsUri] = useState<string | null>(null);
 
   const form = useForm<z.infer<typeof productPhotoshootFormSchema>>({
     resolver: zodResolver(productPhotoshootFormSchema),
     defaultValues: {
+      name: "",
       input_image_gcs_uri: "",
       prompt: "",
+      aspect_ratio: "1:1",
     },
   });
 
   async function onSubmit(values: z.infer<typeof productPhotoshootFormSchema>) {
-    setIsGenerating(true);
-    setGeneratedImages([]);
-    const product = prebuiltProducts.products.find(
-      (p) => p.image.gcs_uri === values.input_image_gcs_uri
-    );
-
-    if (!product) {
-      console.error("Selected product not found");
-      setIsGenerating(false);
+    if (!suggestedGcsUri) {
+      toast.error("Please suggest a prompt first.");
       return;
     }
 
+    setIsGenerating(true);
+
     try {
       const result = await generateImageAction({
-        ...values,
-        number_of_images: 1,
-        aspect_ratio: product.aspect_ratio,
+        prompt: values.prompt,
+        input_image_gcs_uri: suggestedGcsUri,
+        number_of_images: 2,
+        aspect_ratio: form.getValues("aspect_ratio"),
       });
       if (result) {
-        setGeneratedImages(result.generated_images);
+        setGenerationRequest(result);
+        setIsDialogOpen(true);
       }
     } catch (error) {
       console.error(error);
@@ -75,10 +95,92 @@ export function ProductPhotoshootForm() {
     }
   }
 
+  async function handleSave() {
+    if (selectedImage && generationRequest) {
+      setIsSaving(true);
+      try {
+        const product = prebuiltProducts.products.find(
+          (p) => p.image.gcs_uri === form.getValues("input_image_gcs_uri")
+        );
+        if (!product) {
+          throw new Error("Product not found");
+        }
+        await savePhotoshootAction({
+          name: form.getValues("name"),
+          prompt_used: generationRequest.prompt_used,
+          generated_image_uri: selectedImage,
+          input_product_image_uri: generationRequest.input_image_gcs_uri,
+          aspect_ratio: product.aspect_ratio,
+          output_mime_type: "image/png",
+        });
+        setIsDialogOpen(false);
+        form.reset();
+        router.push("/catalog/photoshoot");
+      } catch (error) {
+        console.error(error);
+      } finally {
+        setIsSaving(false);
+      }
+    }
+  }
+
   return (
     <div>
+      <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+        <DialogContent className="max-w-4xl">
+          <DialogHeader>
+            <DialogTitle>Generated Images</DialogTitle>
+          </DialogHeader>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+            {generationRequest?.generated_images.map((image, index) => (
+              <Card
+                key={index}
+                className={`overflow-hidden cursor-pointer py-0 ${
+                  selectedImage === image.gcs_uri
+                    ? "border-4 border-blue-500"
+                    : ""
+                }`}
+                onClick={() => setSelectedImage(image.gcs_uri)}
+              >
+                <div className="relative aspect-square">
+                  <Image
+                    src={image.signed_url}
+                    alt={`Generated image ${index + 1}`}
+                    fill
+                    className="object-cover"
+                  />
+                </div>
+              </Card>
+            ))}
+          </div>
+          <DialogFooter>
+            <Button
+              onClick={() => setIsDialogOpen(false)}
+              variant="destructive"
+            >
+              Close
+            </Button>
+            <Button onClick={handleSave} disabled={!selectedImage || isSaving}>
+              {isSaving ? "Saving..." : "Save Selected Image"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
+          <FormField
+            control={form.control}
+            name="name"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Name</FormLabel>
+                <FormControl>
+                  <Input placeholder="My Photoshoot" {...field} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
           <FormField
             control={form.control}
             name="input_image_gcs_uri"
@@ -121,11 +223,18 @@ export function ProductPhotoshootForm() {
               <FormItem>
                 <div className="flex items-center justify-between">
                   <FormLabel>Background Prompt</FormLabel>
-                  <SuggestPromptBtn form={form} />
+                  <SuggestPromptBtn
+                    form={form}
+                    onSuggest={(prompt, gcsUri) => {
+                      form.setValue("prompt", prompt, { shouldValidate: true });
+                      setSuggestedGcsUri(gcsUri);
+                    }}
+                  />
                 </div>
                 <FormControl>
                   <Textarea
                     placeholder="A minimalist white studio background..."
+                    disabled={!suggestedGcsUri}
                     {...field}
                   />
                 </FormControl>
@@ -135,31 +244,14 @@ export function ProductPhotoshootForm() {
           />
           <Button
             type="submit"
-            disabled={isGenerating || !form.formState.isValid}
+            disabled={
+              isGenerating || !form.formState.isValid || !suggestedGcsUri
+            }
           >
-            {isGenerating ? "Generating..." : "Generate Photoshoot"}
+            {isGenerating ? "Generating..." : "Generate"}
           </Button>
         </form>
       </Form>
-
-      {generatedImages.length > 0 && (
-        <div className="mt-8">
-          <h3 className="text-lg font-medium">Generated Images</h3>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mt-4">
-            {generatedImages.map((image, index) => (
-              <Card key={index}>
-                <Image
-                  src={image.signed_url}
-                  alt={`Generated image ${index + 1}`}
-                  width={300}
-                  height={300}
-                  className="object-cover w-full h-full"
-                />
-              </Card>
-            ))}
-          </div>
-        </div>
-      )}
     </div>
   );
 }

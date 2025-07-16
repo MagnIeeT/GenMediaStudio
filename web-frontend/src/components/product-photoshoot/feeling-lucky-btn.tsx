@@ -10,8 +10,10 @@ import type { ProductPhotoshootFormSchema } from "./product-photoshoot-form";
 
 export default function SuggestPromptBtn({
   form,
+  onSuggest,
 }: {
   form: UseFormReturn<ProductPhotoshootFormSchema>;
+  onSuggest: (prompt: string, gcsUri: string) => void;
 }) {
   const [isLoading, setIsLoading] = useState(false);
   const hasImage = form.watch("input_image_gcs_uri");
@@ -28,9 +30,7 @@ export default function SuggestPromptBtn({
         mime_type: "image/png",
       });
       if (result) {
-        form.setValue("prompt", result.suggested_prompt, {
-          shouldValidate: true,
-        });
+        onSuggest(result.suggested_prompt, result.input_image_gcs_uri);
       }
     } catch (error) {
       console.error(error);

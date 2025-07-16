@@ -199,17 +199,20 @@ class ProductPhotoshootService extends BaseApiService {
   }
 
   async save(
+    teamId: string,
     data: SaveProductPhotoshootResultRequest
   ): Promise<SaveProductPhotoshootResultResponse | null> {
     return this.post<
       SaveProductPhotoshootResultRequest,
       SaveProductPhotoshootResultResponse
-    >("product-photoshoot/save", data);
+    >(`product-photoshoot/save/team/${teamId}`, data);
   }
 
-  async list(): Promise<GetSavedProductPhotoshootResultsResponse | null> {
+  async list(
+    teamId: string
+  ): Promise<GetSavedProductPhotoshootResultsResponse | null> {
     return this.get<GetSavedProductPhotoshootResultsResponse>(
-      "product-photoshoot"
+      `product-photoshoot/team/${teamId}`
     );
   }
 }

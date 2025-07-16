@@ -6,11 +6,11 @@
       "prompt": "The purple can of Ellips 'Fruity' Dry Shampoo is nestled comfortably within the soft, elegant folds of a shimmering, deep violet satin fabric. The material drapes and cascades around the can, catching soft, diffused light that highlights its lustrous sheen. The overall atmosphere is luxurious, feminine, and gentle, focusing on the smooth texture and rich color",
       "input_product_image": {
         "gcs_uri": "gs://common-content/photoshoots/ellips-shampoo/16X9/input/1.png",
-        "signed_uri": "https://storage.googleapis.com/common-content/photoshoots/ellips-shampoo/16X9/input/1.png"
+        "signed_url": "https://storage.googleapis.com/common-content/photoshoots/ellips-shampoo/16X9/input/1.png"
       },
       "generated_image": {
         "gcs_uri": "gs://common-content/photoshoots/ellips-shampoo/16X9/output/1.png",
-        "signed_uri": "https://storage.googleapis.com/common-content/photoshoots/ellips-shampoo/16X9/output/1.png"
+        "signed_url": "https://storage.googleapis.com/common-content/photoshoots/ellips-shampoo/16X9/output/1.png"
       },
       "aspect_ratio": "16:9",
       "created_at": "2025-07-26T10:30:00Z",
@@ -22,11 +22,11 @@
       "prompt": "The purple can of Ellips 'Fruity' Dry Shampoo is lying on its side on a plush, fluffy white faux-fur rug. Next to it rests a natural wooden paddle hairbrush and a small, elegant bowl containing a few fresh blackberries and blueberries, subtly hinting at the 'fruity' scent. The scene is shot from a top-down angle, bathed in bright, clean morning light, creating a chic and cozy 'getting ready' vanity scene",
       "input_product_image": {
         "gcs_uri": "gs://common-content/photoshoots/ellips-shampoo/16X9/input/1.png",
-        "signed_uri": "https://storage.googleapis.com/common-content/photoshoots/ellips-shampoo/16X9/input/1.png"
+        "signed_url": "https://storage.googleapis.com/common-content/photoshoots/ellips-shampoo/16X9/input/1.png"
       },
       "generated_image": {
         "gcs_uri": "gs://common-content/photoshoots/ellips-shampoo/16X9/output/2.png",
-        "signed_uri": "https://storage.googleapis.com/common-content/photoshoots/ellips-shampoo/16X9/output/2.png"
+        "signed_url": "https://storage.googleapis.com/common-content/photoshoots/ellips-shampoo/16X9/output/2.png"
       },
       "aspect_ratio": "16:9",
       "created_at": "2025-07-26T10:30:00Z",
@@ -38,11 +38,11 @@
       "prompt": "The purple can of Ellips 'Fruity' Dry Shampoo is lying on its side on a plush, fluffy white faux-fur rug. Next to it rests a natural wooden paddle hairbrush and a small, elegant bowl containing a few fresh blackberries and blueberries, subtly hinting at the 'fruity' scent. The scene is shot from a top-down angle, bathed in bright, clean morning light, creating a chic and cozy 'getting ready' vanity scene",
       "input_product_image": {
         "gcs_uri": "gs://common-content/photoshoots/ellips-shampoo/16X9/input/1.png",
-        "signed_uri": "https://storage.googleapis.com/common-content/photoshoots/ellips-shampoo/16X9/input/1.png"
+        "signed_url": "https://storage.googleapis.com/common-content/photoshoots/ellips-shampoo/16X9/input/1.png"
       },
       "generated_image": {
         "gcs_uri": "gs://common-content/photoshoots/ellips-shampoo/16X9/output/3.png",
-        "signed_uri": "https://storage.googleapis.com/common-content/photoshoots/ellips-shampoo/16X9/output/3.png"
+        "signed_url": "https://storage.googleapis.com/common-content/photoshoots/ellips-shampoo/16X9/output/3.png"
       },
       "aspect_ratio": "16:9",
       "created_at": "2025-07-26T10:30:00Z",
@@ -54,11 +54,11 @@
       "prompt": "The purple can of Ellips 'Fruity' Dry Shampoo is placed centrally on a modern, cylindrical pedestal. The scene is composed of bold, geometric shapes, including large, rough-textured rocks and stylized tropical leaves, all in a monochromatic palette of vibrant purples, deep plums, and soft lavenders. The lighting is sharp, casting distinct shadows and creating a trendy, high-fashion look",
       "input_product_image": {
         "gcs_uri": "gs://common-content/photoshoots/ellips-shampoo/1X1-slant/input/1.png",
-        "signed_uri": "https://storage.googleapis.com/common-content/photoshoots/ellips-shampoo/1X1-slant/input/1.png"
+        "signed_url": "https://storage.googleapis.com/common-content/photoshoots/ellips-shampoo/1X1-slant/input/1.png"
       },
       "generated_image": {
         "gcs_uri": "gs://common-content/photoshoots/ellips-shampoo/1X1-slant/output/1.png",
-        "signed_uri": "https://storage.googleapis.com/common-content/photoshoots/ellips-shampoo/1X1-slant/output/1.png"
+        "signed_url": "https://storage.googleapis.com/common-content/photoshoots/ellips-shampoo/1X1-slant/output/1.png"
       },
       "aspect_ratio": "1:1",
       "created_at": "2025-07-26T10:30:00Z",
@@ -70,11 +70,11 @@
       "prompt": "The purple can of Ellips 'Fruity' Dry Shampoo is placed centrally on a modern, cylindrical pedestal. The scene is composed of bold, geometric shapes, including large, rough-textured rocks and stylized tropical leaves, all in a monochromatic palette of vibrant purples, deep plums, and soft lavenders. The lighting is sharp, casting distinct shadows and creating a trendy, high-fashion look",
       "input_product_image": {
         "gcs_uri": "gs://common-content/photoshoots/ellips-shampoo/1X1/input/1.jpeg",
-        "signed_uri": "https://storage.googleapis.com/common-content/photoshoots/ellips-shampoo/1X1/input/1.jpeg"
+        "signed_url": "https://storage.googleapis.com/common-content/photoshoots/ellips-shampoo/1X1/input/1.jpeg"
       },
       "generated_image": {
         "gcs_uri": "gs://common-content/photoshoots/ellips-shampoo/1X1/output/1.png",
-        "signed_uri": "https://storage.googleapis.com/common-content/photoshoots/ellips-shampoo/1X1/output/1.png"
+        "signed_url": "https://storage.googleapis.com/common-content/photoshoots/ellips-shampoo/1X1/output/1.png"
       },
       "aspect_ratio": "1:1",
       "created_at": "2025-07-26T10:30:00Z",
@@ -86,11 +86,11 @@
       "prompt": "The purple can of Ellips 'Fruity' Dry Shampoo is nestled comfortably within the soft, elegant folds of a shimmering, deep violet satin fabric. The material drapes and cascades around the can, catching soft, diffused light that highlights its lustrous sheen. The overall atmosphere is luxurious, feminine, and gentle, focusing on the smooth texture and rich color",
       "input_product_image": {
         "gcs_uri": "gs://common-content/photoshoots/ellips-shampoo/1X1/input/1.jpeg",
-        "signed_uri": "https://storage.googleapis.com/common-content/photoshoots/ellips-shampoo/1X1/input/1.jpeg"
+        "signed_url": "https://storage.googleapis.com/common-content/photoshoots/ellips-shampoo/1X1/input/1.jpeg"
       },
       "generated_image": {
         "gcs_uri": "gs://common-content/photoshoots/ellips-shampoo/1X1/output/2.png",
-        "signed_uri": "https://storage.googleapis.com/common-content/photoshoots/ellips-shampoo/1X1/output/2.png"
+        "signed_url": "https://storage.googleapis.com/common-content/photoshoots/ellips-shampoo/1X1/output/2.png"
       },
       "aspect_ratio": "1:1",
       "created_at": "2025-07-26T10:30:00Z",
@@ -102,11 +102,11 @@
       "prompt": "The purple can of Ellips 'Fruity' Dry Shampoo is lying on its side on a plush, fluffy white faux-fur rug. Next to it rests a natural wooden paddle hairbrush and a small, elegant bowl containing a few fresh blackberries and blueberries, subtly hinting at the fruity scent. The scene is shot from a top-down angle, bathed in bright, clean morning light, creating a chic and cozy getting ready vanity scene",
       "input_product_image": {
         "gcs_uri": "gs://common-content/photoshoots/ellips-shampoo/1X1/input/1.jpeg",
-        "signed_uri": "https://storage.googleapis.com/common-content/photoshoots/ellips-shampoo/1X1/input/1.jpeg"
+        "signed_url": "https://storage.googleapis.com/common-content/photoshoots/ellips-shampoo/1X1/input/1.jpeg"
       },
       "generated_image": {
         "gcs_uri": "gs://common-content/photoshoots/ellips-shampoo/1X1/output/3.png",
-        "signed_uri": "https://storage.googleapis.com/common-content/photoshoots/ellips-shampoo/1X1/output/3.png"
+        "signed_url": "https://storage.googleapis.com/common-content/photoshoots/ellips-shampoo/1X1/output/3.png"
       },
       "aspect_ratio": "1:1",
       "created_at": "2025-07-26T10:30:00Z",
@@ -118,11 +118,11 @@
       "prompt": "On a pristine white marble vanity, a thick, beautifully crafted fishtail braid of shiny, healthy hair black lies elegantly coiled. The purple can of Ellips Fruity Dry Shampoo stands beside the braid, presented as an essential styling tool. A few loose, fresh blueberries are scattered artfully on the marble to hint at the scent. The composition is clean, sophisticated, and portrays the product as a key to achieving beautiful, styled hair",
       "input_product_image": {
         "gcs_uri": "gs://common-content/photoshoots/ellips-shampoo/1X1/input/1.jpeg",
-        "signed_uri": "https://storage.googleapis.com/common-content/photoshoots/ellips-shampoo/1X1/input/1.jpeg"
+        "signed_url": "https://storage.googleapis.com/common-content/photoshoots/ellips-shampoo/1X1/input/1.jpeg"
       },
       "generated_image": {
         "gcs_uri": "gs://common-content/photoshoots/ellips-shampoo/1X1/output/4.png",
-        "signed_uri": "https://storage.googleapis.com/common-content/photoshoots/ellips-shampoo/1X1/output/4.png"
+        "signed_url": "https://storage.googleapis.com/common-content/photoshoots/ellips-shampoo/1X1/output/4.png"
       },
       "aspect_ratio": "1:1",
       "created_at": "2025-07-26T10:30:00Z",
@@ -134,11 +134,11 @@
       "prompt": "On a pristine white marble vanity, a thick, beautifully crafted fishtail braid of shiny, healthy hair black lies elegantly coiled. The purple can of Ellips Fruity Dry Shampoo stands beside the braid, presented as an essential styling tool. A few loose, fresh blueberries are scattered artfully on the marble to hint at the scent. The composition is clean, sophisticated, and portrays the product as a key to achieving beautiful, styled hair",
       "input_product_image": {
         "gcs_uri": "gs://common-content/photoshoots/ellips-shampoo/1X1/input/1.jpeg",
-        "signed_uri": "https://storage.googleapis.com/common-content/photoshoots/ellips-shampoo/1X1/input/1.jpeg"
+        "signed_url": "https://storage.googleapis.com/common-content/photoshoots/ellips-shampoo/1X1/input/1.jpeg"
       },
       "generated_image": {
         "gcs_uri": "gs://common-content/photoshoots/ellips-shampoo/1X1/output/5.png",
-        "signed_uri": "https://storage.googleapis.com/common-content/photoshoots/ellips-shampoo/1X1/output/5.png"
+        "signed_url": "https://storage.googleapis.com/common-content/photoshoots/ellips-shampoo/1X1/output/5.png"
       },
       "aspect_ratio": "1:1",
       "created_at": "2025-07-26T10:30:00Z",
@@ -150,11 +150,11 @@
       "prompt": "On a pristine white marble vanity, a thick, beautifully crafted fishtail braid of shiny, healthy hair black lies elegantly coiled. The purple can of Ellips Fruity Dry Shampoo stands beside the braid, presented as an essential styling tool. A few loose, fresh blueberries are scattered artfully on the marble to hint at the scent. The composition is clean, sophisticated, and portrays the product as a key to achieving beautiful, styled hair",
       "input_product_image": {
         "gcs_uri": "gs://common-content/photoshoots/ellips-shampoo/9X16/input/1.png",
-        "signed_uri": "https://storage.googleapis.com/common-content/photoshoots/ellips-shampoo/9X16/input/1.png"
+        "signed_url": "https://storage.googleapis.com/common-content/photoshoots/ellips-shampoo/9X16/input/1.png"
       },
       "generated_image": {
         "gcs_uri": "gs://common-content/photoshoots/ellips-shampoo/9X16/output/1.png",
-        "signed_uri": "https://storage.googleapis.com/common-content/photoshoots/ellips-shampoo/9X16/output/1.png"
+        "signed_url": "https://storage.googleapis.com/common-content/photoshoots/ellips-shampoo/9X16/output/1.png"
       },
       "aspect_ratio": "9:16",
       "created_at": "2025-07-26T10:30:00Z",
@@ -166,11 +166,11 @@
       "prompt": "The purple can of Ellips 'Fruity' Dry Shampoo is lying on its side on a plush, fluffy white faux-fur rug. Next to it rests a natural wooden paddle hairbrush and a small, elegant bowl containing a few fresh blackberries and blueberries, subtly hinting at the 'fruity' scent. The scene is shot from a top-down angle, bathed in bright, clean morning light, creating a chic and cozy 'getting ready' vanity scene",
       "input_product_image": {
         "gcs_uri": "gs://common-content/photoshoots/ellips-shampoo/9X16/input/1.png",
-        "signed_uri": "https://storage.googleapis.com/common-content/photoshoots/ellips-shampoo/9X16/input/1.png"
+        "signed_url": "https://storage.googleapis.com/common-content/photoshoots/ellips-shampoo/9X16/input/1.png"
       },
       "generated_image": {
         "gcs_uri": "gs://common-content/photoshoots/ellips-shampoo/9X16/output/2.png",
-        "signed_uri": "https://storage.googleapis.com/common-content/photoshoots/ellips-shampoo/9X16/output/2.png"
+        "signed_url": "https://storage.googleapis.com/common-content/photoshoots/ellips-shampoo/9X16/output/2.png"
       },
       "aspect_ratio": "9:16",
       "created_at": "2025-07-26T10:30:00Z",
@@ -182,11 +182,11 @@
       "prompt": "The purple can of Ellips 'Fruity' Dry Shampoo is placed centrally on a modern, cylindrical pedestal. The scene is composed of bold, geometric shapes, including large, rough-textured rocks and stylized tropical leaves, all in a monochromatic palette of vibrant purples, deep plums, and soft lavenders. The lighting is sharp, casting distinct shadows and creating a trendy, high-fashion look",
       "input_product_image": {
         "gcs_uri": "gs://common-content/photoshoots/ellips-shampoo/9X16/input/1.png",
-        "signed_uri": "https://storage.googleapis.com/common-content/photoshoots/ellips-shampoo/9X16/input/1.png"
+        "signed_url": "https://storage.googleapis.com/common-content/photoshoots/ellips-shampoo/9X16/input/1.png"
       },
       "generated_image": {
         "gcs_uri": "gs://common-content/photoshoots/ellips-shampoo/9X16/output/3.png",
-        "signed_uri": "https://storage.googleapis.com/common-content/photoshoots/ellips-shampoo/9X16/output/3.png"
+        "signed_url": "https://storage.googleapis.com/common-content/photoshoots/ellips-shampoo/9X16/output/3.png"
       },
       "aspect_ratio": "9:16",
       "created_at": "2025-07-26T10:30:00Z",
@@ -198,11 +198,11 @@
       "prompt": "A can of Larutan Cap Kaki Tiga Lime Flavor is at the center of a dynamic, high-speed splash of crystal-clear water. Surrounding the can are vibrant, juicy slices of fresh lime and lemon, caught in mid-air by the splash. A few fresh, green mint leaves are also floating in the composition, and the can is glistening with cold condensation droplets. The background is a bright, refreshing gradient of teal and aqua, creating a cool and energetic atmosphere",
       "input_product_image": {
         "gcs_uri": "gs://common-content/photoshoots/larutan/1X1/input/1.jpg",
-        "signed_uri": "https://storage.googleapis.com/common-content/photoshoots/larutan/1X1/input/1.jpg"
+        "signed_url": "https://storage.googleapis.com/common-content/photoshoots/larutan/1X1/input/1.jpg"
       },
       "generated_image": {
         "gcs_uri": "gs://common-content/photoshoots/larutan/1X1/output/1.png",
-        "signed_uri": "https://storage.googleapis.com/common-content/photoshoots/larutan/1X1/output/1.png"
+        "signed_url": "https://storage.googleapis.com/common-content/photoshoots/larutan/1X1/output/1.png"
       },
       "aspect_ratio": "1:1",
       "created_at": "2025-07-26T10:30:00Z",
@@ -214,11 +214,11 @@
       "prompt": "The can of Larutan Cap Kaki Tiga Lime Flavor is plunging into icy, sparkling water, creating an explosive upward splash. Whole limes, juicy lime halves, and a handful of clear ice cubes are bursting out of the water along with the splash. Fresh mint leaves are scattered throughout the scene, and the can is covered in a frosty layer of condensation. The entire scene is set against a bright cyan background with a subtle glow, emphasizing a feeling of ultimate refreshment",
       "input_product_image": {
         "gcs_uri": "gs://common-content/photoshoots/larutan/1X1/input/1.jpg",
-        "signed_uri": "https://storage.googleapis.com/common-content/photoshoots/larutan/1X1/input/1.jpg"
+        "signed_url": "https://storage.googleapis.com/common-content/photoshoots/larutan/1X1/input/1.jpg"
       },
       "generated_image": {
         "gcs_uri": "gs://common-content/photoshoots/larutan/1X1/output/2.png",
-        "signed_uri": "https://storage.googleapis.com/common-content/photoshoots/larutan/1X1/output/2.png"
+        "signed_url": "https://storage.googleapis.com/common-content/photoshoots/larutan/1X1/output/2.png"
       },
       "aspect_ratio": "1:1",
       "created_at": "2025-07-26T10:30:00Z",
@@ -230,11 +230,11 @@
       "prompt": "The can of Larutan Cap Kaki Tiga Lime Flavor, dewy with condensation, sits on a wet, reflective surface. A graceful splash of clean water curves up and behind the can. Artfully arranged around its base and floating in the air are fresh lime wedges and several floating mint leaves. The background is a clean, bright aqua-green gradient, creating a crisp and modern commercial look",
       "input_product_image": {
         "gcs_uri": "gs://common-content/photoshoots/larutan/1X1/input/1.jpg",
-        "signed_uri": "https://storage.googleapis.com/common-content/photoshoots/larutan/1X1/input/1.jpg"
+        "signed_url": "https://storage.googleapis.com/common-content/photoshoots/larutan/1X1/input/1.jpg"
       },
       "generated_image": {
         "gcs_uri": "gs://common-content/photoshoots/larutan/1X1/output/3.png",
-        "signed_uri": "https://storage.googleapis.com/common-content/photoshoots/larutan/1X1/output/3.png"
+        "signed_url": "https://storage.googleapis.com/common-content/photoshoots/larutan/1X1/output/3.png"
       },
       "aspect_ratio": "1:1",
       "created_at": "2025-07-26T10:30:00Z",
@@ -246,11 +246,11 @@
       "prompt": "A can of Larutan Cap Kaki Tiga Lime Flavor is at the center of a dynamic, high-speed splash of crystal-clear water. Surrounding the can are vibrant, juicy slices of fresh lime and lemon, caught in mid-air by the splash. A few fresh, green mint leaves are also floating in the composition, and the can is glistening with cold condensation droplets. The background is a bright, refreshing gradient of teal and aqua, creating a cool and energetic atmosphere",
       "input_product_image": {
         "gcs_uri": "gs://common-content/photoshoots/larutan/1X1/input/1.jpg",
-        "signed_uri": "https://storage.googleapis.com/common-content/photoshoots/larutan/1X1/input/1.jpg"
+        "signed_url": "https://storage.googleapis.com/common-content/photoshoots/larutan/1X1/input/1.jpg"
       },
       "generated_image": {
         "gcs_uri": "gs://common-content/photoshoots/larutan/1X1/output/4.png",
-        "signed_uri": "https://storage.googleapis.com/common-content/photoshoots/larutan/1X1/output/4.png"
+        "signed_url": "https://storage.googleapis.com/common-content/photoshoots/larutan/1X1/output/4.png"
       },
       "aspect_ratio": "1:1",
       "created_at": "2025-07-26T10:30:00Z",
@@ -262,11 +262,11 @@
       "prompt": "The can of Larutan Cap Kaki Tiga Lime Flavor is plunging into icy, sparkling water, creating an explosive upward splash. Whole limes, juicy lime halves, and a handful of clear ice cubes are bursting out of the water along with the splash. Fresh mint leaves are scattered throughout the scene, and the can is covered in a frosty layer of condensation. The entire scene is set against a bright cyan background with a subtle glow, emphasizing a feeling of ultimate refreshment",
       "input_product_image": {
         "gcs_uri": "gs://common-content/photoshoots/larutan/1X1/input/1.jpg",
-        "signed_uri": "https://storage.googleapis.com/common-content/photoshoots/larutan/1X1/input/1.jpg"
+        "signed_url": "https://storage.googleapis.com/common-content/photoshoots/larutan/1X1/input/1.jpg"
       },
       "generated_image": {
         "gcs_uri": "gs://common-content/photoshoots/larutan/1X1/output/5.png",
-        "signed_uri": "https://storage.googleapis.com/common-content/photoshoots/larutan/1X1/output/5.png"
+        "signed_url": "https://storage.googleapis.com/common-content/photoshoots/larutan/1X1/output/5.png"
       },
       "aspect_ratio": "1:1",
       "created_at": "2025-07-26T10:30:00Z",
@@ -278,11 +278,11 @@
       "prompt": "The can of Larutan Cap Kaki Tiga Lime Flavor, dewy with condensation, sits on a wet, reflective surface. A graceful splash of clean water curves up and behind the can. Artfully arranged around its base and floating in the air are fresh lime wedges and several floating mint leaves. The background is a clean, bright aqua-green gradient, creating a crisp and modern commercial look",
       "input_product_image": {
         "gcs_uri": "gs://common-content/photoshoots/larutan/1X1/input/1.jpg",
-        "signed_uri": "https://storage.googleapis.com/common-content/photoshoots/larutan/1X1/input/1.jpg"
+        "signed_url": "https://storage.googleapis.com/common-content/photoshoots/larutan/1X1/input/1.jpg"
       },
       "generated_image": {
         "gcs_uri": "gs://common-content/photoshoots/larutan/1X1/output/6.png",
-        "signed_uri": "https://storage.googleapis.com/common-content/photoshoots/larutan/1X1/output/6.png"
+        "signed_url": "https://storage.googleapis.com/common-content/photoshoots/larutan/1X1/output/6.png"
       },
       "aspect_ratio": "1:1",
       "created_at": "2025-07-26T10:30:00Z",
@@ -294,11 +294,11 @@
       "prompt": "the canister of Kino Nastar is floating above a smooth, frosted, cream-colored surface. A warm, golden light shines from beneath the canister, casting a soft, inviting glow. The background is a vibrant, sunny yellow gradient, with a few pineapples are suspended in the air, looking rich and delicious",
       "input_product_image": {
         "gcs_uri": "gs://common-content/photoshoots/nastar/1X1/input/1.png",
-        "signed_uri": "https://storage.googleapis.com/common-content/photoshoots/nastar/1X1/input/1.png"
+        "signed_url": "https://storage.googleapis.com/common-content/photoshoots/nastar/1X1/input/1.png"
       },
       "generated_image": {
         "gcs_uri": "gs://common-content/photoshoots/nastar/1X1/output/1.png",
-        "signed_uri": "https://storage.googleapis.com/common-content/photoshoots/nastar/1X1/output/1.png"
+        "signed_url": "https://storage.googleapis.com/common-content/photoshoots/nastar/1X1/output/1.png"
       },
       "aspect_ratio": "1:1",
       "created_at": "2025-07-26T10:30:00Z",
@@ -310,11 +310,11 @@
       "prompt": "A top-down flat lay composition on a clean white marble surface. The Kino Nastar canister is placed centrally, artfully surrounded by its deconstructed ingredients: a bright, whole pineapple with its green crown, a small glass bowl of glistening pineapple jam, a cinnamon stick, and a star anise. A few perfectly formed nastar cakes are arranged in a neat line, creating a sophisticated and appetizing image",
       "input_product_image": {
         "gcs_uri": "gs://common-content/photoshoots/nastar/1X1/input/1.png",
-        "signed_uri": "https://storage.googleapis.com/common-content/photoshoots/nastar/1X1/input/1.png"
+        "signed_url": "https://storage.googleapis.com/common-content/photoshoots/nastar/1X1/input/1.png"
       },
       "generated_image": {
         "gcs_uri": "gs://common-content/photoshoots/nastar/1X1/output/3.png",
-        "signed_uri": "https://storage.googleapis.com/common-content/photoshoots/nastar/1X1/output/3.png"
+        "signed_url": "https://storage.googleapis.com/common-content/photoshoots/nastar/1X1/output/3.png"
       },
       "aspect_ratio": "1:1",
       "created_at": "2025-07-26T10:30:00Z",
@@ -326,11 +326,11 @@
       "prompt": "The canister of Kino Nastar is placed on a clean, white-washed wooden shelf. Behind it, a large, fresh green pineapple leaf leans against the wall, adding a touch of vibrant nature. Next to the canister, a few perfect, golden-brown nastar cakes are arranged neatly on a small woven rattan coaster. The scene is filled with bright, natural morning light, creating a fresh, cheerful, and appetizing look",
       "input_product_image": {
         "gcs_uri": "gs://common-content/photoshoots/nastar/1X1/input/1.png",
-        "signed_uri": "https://storage.googleapis.com/common-content/photoshoots/nastar/1X1/input/1.png"
+        "signed_url": "https://storage.googleapis.com/common-content/photoshoots/nastar/1X1/input/1.png"
       },
       "generated_image": {
         "gcs_uri": "gs://common-content/photoshoots/nastar/1X1/output/4.png",
-        "signed_uri": "https://storage.googleapis.com/common-content/photoshoots/nastar/1X1/output/4.png"
+        "signed_url": "https://storage.googleapis.com/common-content/photoshoots/nastar/1X1/output/4.png"
       },
       "aspect_ratio": "1:1",
       "created_at": "2025-07-26T10:30:00Z",
@@ -342,11 +342,11 @@
       "prompt": "The Ovale Clay Mask sachet is standing upright on a sleek, light grey marble vanity shelf. To one side, a small, fluffy white towel is neatly rolled. On the other side, a minimalist matte black tray holds a few pink Himalayan salt crystals and a single piece of natural charcoal. The background is a clean, out-of-focus white tiled wall, and the lighting is bright and serene, evoking a clean, modern spa",
       "input_product_image": {
         "gcs_uri": "gs://common-content/photoshoots/ovale-mask/1X1/input/1.jpeg",
-        "signed_uri": "https://storage.googleapis.com/common-content/photoshoots/ovale-mask/1X1/input/1.jpeg"
+        "signed_url": "https://storage.googleapis.com/common-content/photoshoots/ovale-mask/1X1/input/1.jpeg"
       },
       "generated_image": {
         "gcs_uri": "gs://common-content/photoshoots/ovale-mask/1X1/output/1.png",
-        "signed_uri": "https://storage.googleapis.com/common-content/photoshoots/ovale-mask/1X1/output/1.png"
+        "signed_url": "https://storage.googleapis.com/common-content/photoshoots/ovale-mask/1X1/output/1.png"
       },
       "aspect_ratio": "1:1",
       "created_at": "2025-07-26T10:30:00Z",
@@ -358,11 +358,11 @@
       "prompt": "The Ovale Clay Mask sachet is placed vertically on a surface that is perfectly split down the middle. The left side is a solid surface made of shimmering, crystalline pink Himalayan salt. The right side is a smooth, matte, dark charcoal-colored surface. The lighting is clean and direct, emphasizing the dramatic textural and color contrast between the two halves, visually representing the mask's purifying power and key ingredients.",
       "input_product_image": {
         "gcs_uri": "gs://common-content/photoshoots/ovale-mask/1X1/input/1.jpeg",
-        "signed_uri": "https://storage.googleapis.com/common-content/photoshoots/ovale-mask/1X1/input/1.jpeg"
+        "signed_url": "https://storage.googleapis.com/common-content/photoshoots/ovale-mask/1X1/input/1.jpeg"
       },
       "generated_image": {
         "gcs_uri": "gs://common-content/photoshoots/ovale-mask/1X1/output/2.png",
-        "signed_uri": "https://storage.googleapis.com/common-content/photoshoots/ovale-mask/1X1/output/2.png"
+        "signed_url": "https://storage.googleapis.com/common-content/photoshoots/ovale-mask/1X1/output/2.png"
       },
       "aspect_ratio": "1:1",
       "created_at": "2025-07-26T10:30:00Z",
@@ -374,11 +374,11 @@
       "prompt": "A minimalist flat lay composition on a textured, light grey concrete background. The Ovale Clay Mask sachet is placed in the center. A beautiful, artistic smear of soft pink clay creates a graceful arc to one side of the sachet. A small, neat pile of coarse pink Himalayan salt crystals and two pieces of matte black charcoal are arranged artfully near the bottom. The composition is clean, modern, and highlights the natural ingredients with a strong textural contrast",
       "input_product_image": {
         "gcs_uri": "gs://common-content/photoshoots/ovale-mask/1X1/input/1.jpeg",
-        "signed_uri": "https://storage.googleapis.com/common-content/photoshoots/ovale-mask/1X1/input/1.jpeg"
+        "signed_url": "https://storage.googleapis.com/common-content/photoshoots/ovale-mask/1X1/input/1.jpeg"
       },
       "generated_image": {
         "gcs_uri": "gs://common-content/photoshoots/ovale-mask/1X1/output/3.png",
-        "signed_uri": "https://storage.googleapis.com/common-content/photoshoots/ovale-mask/1X1/output/3.png"
+        "signed_url": "https://storage.googleapis.com/common-content/photoshoots/ovale-mask/1X1/output/3.png"
       },
       "aspect_ratio": "1:1",
       "created_at": "2025-07-26T10:30:00Z",

@@ -27,7 +27,7 @@ export interface SuggestProductPhotoshootPromptRequest {
 }
 
 export interface SuggestProductPhotoshootPromptResponse {
-  input_product_image_gcs_uri?: string;
+  input_image_gcs_uri: string;
   suggested_prompt: string;
 }
 
@@ -54,11 +54,11 @@ export interface SavedProductPhotoshootResult {
   name: string;
   generated_image: {
     gcs_uri: string;
-    signed_uri: string;
+    signed_url: string;
   };
   input_product_image: {
     gcs_uri: string;
-    signed_uri: string;
+    signed_url: string;
   };
   prompt_used: string;
   aspect_ratio: string;

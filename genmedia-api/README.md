@@ -7,34 +7,38 @@ This document provides instructions on how to interact with the GenMedia API end
 To get started with the GenMedia API, follow these steps:
 
 1.  **Clone the repository:**
+
     ```bash
     git clone https://github.com/pauldatta/GenMediaStudio.git
     cd GenMediaStudio/genmedia-api
     ```
 
 2.  **Create and activate a Python virtual environment:**
+
     ```bash
     python3 -m venv venv
     source venv/bin/activate
     ```
 
 3.  **Install the required Python packages:**
+
     ```bash
     pip install -r requirements.txt
     ```
 
 4.  **Configure your environment variables:**
-    -   Copy the example `.env.example` file to a new `.env` file:
-        ```bash
-        cp .env.example .env
-        ```
-    -   Edit the `.env` file with your specific Google Cloud project details and other settings.
+
+    - Copy the example `.env.example` file to a new `.env` file:
+      ```bash
+      cp .env.example .env
+      ```
+    - Edit the `.env` file with your specific Google Cloud project details and other settings.
 
 5.  **Install E2E testing dependencies:**
-    -   Navigate to the `genmedia-api` directory and install the required npm packages:
-        ```bash
-        npm install
-        ```
+    - Navigate to the `genmedia-api` directory and install the required npm packages:
+      ```bash
+      npm install
+      ```
 
 ## Prerequisites
 
@@ -93,6 +97,7 @@ This endpoint performs a virtual try-on by applying a product image to a person'
 - **Method**: `POST`
 - **Headers**: `Content-Type: application/json`
 - **Body**:
+
   ```json
   {
     "person_image": {
@@ -111,16 +116,17 @@ This endpoint performs a virtual try-on by applying a product image to a person'
     "add_watermark": true
   }
   ```
+
   - `person_image` (object, required): Image of the person/model.
     - `base64` (string, optional): Base64 encoded string of the person's image.
     - `gcs_uri` (string, optional): GCS URI of an existing person's image (e.g., `gs://bucket/person.jpg`).
     - `mime_type` (string, required if `base64` is provided, otherwise optional, defaults to `image/png`): MIME type of the person's image (e.g., `image/png`, `image/jpeg`, `image/webp`).
-    - *Note: Either `base64` or `gcs_uri` must be provided for `person_image`.*
+    - _Note: Either `base64` or `gcs_uri` must be provided for `person_image`._
   - `product_image` (object, required): Image of the product.
     - `base64` (string, optional): Base64 encoded string of the product's image.
     - `gcs_uri` (string, optional): GCS URI of an existing product's image (e.g., `gs://bucket/product.webp`).
     - `mime_type` (string, required if `base64` is provided, otherwise optional, defaults to `image/png`): MIME type of the product's image.
-    - *Note: Either `base64` or `gcs_uri` must be provided for `product_image`.*
+    - _Note: Either `base64` or `gcs_uri` must be provided for `product_image`._
   - `sample_count` (integer, optional): Number of VTON images to generate. Defaults to 1. Range: 1-4.
   - `base_steps` (integer, optional): Controls image generation quality vs. latency. Higher steps trade off quality with latency. Default is 32. Must be greater than 0.
   - `seed` (integer, optional): Random seed for image generation. Not available when `add_watermark` is set to `true`.
@@ -208,11 +214,13 @@ The Brand Kit APIs allow you to manage brand kits, which include colors, logos, 
 These endpoints allow for the generation and persistence of Virtual Try-On images.
 
 #### Generate a VTON Image
+
 - **URL**: `/virtual-try-on`
 - **Method**: `POST`
 - **Body**: See the original documentation.
 
 #### Save a VTON Result
+
 - **URL**: `/virtual-try-on/save/team/{team_id}`
 - **Method**: `POST`
 - **Body**:
@@ -227,6 +235,7 @@ These endpoints allow for the generation and persistence of Virtual Try-On image
   ```
 
 #### Get All Saved VTON Results
+
 - **URL**: `/virtual-try-on/team/{team_id}`
 - **Method**: `GET`
 
@@ -237,16 +246,19 @@ These endpoints allow for the generation and persistence of Virtual Try-On image
 These endpoints allow for the generation and persistence of product photoshoot images.
 
 #### Suggest a Product Photoshoot Prompt
+
 - **URL**: `/product-photoshoot/suggest-prompt`
 - **Method**: `POST`
 - **Body**: See the original documentation.
 
 #### Generate a Product Photoshoot Image
+
 - **URL**: `/product-photoshoot/generate-image`
 - **Method**: `POST`
 - **Body**: See the original documentation.
 
 #### Save a Product Photoshoot Result
+
 - **URL**: `/product-photoshoot/save/team/{team_id}`
 - **Method**: `POST`
 - **Body**:
@@ -262,6 +274,7 @@ These endpoints allow for the generation and persistence of product photoshoot i
   ```
 
 #### Get All Saved Product Photoshoots
+
 - **URL**: `/product-photoshoot/team/{team_id}`
 - **Method**: `GET`
 
@@ -272,11 +285,13 @@ These endpoints allow for the generation and persistence of product photoshoot i
 These endpoints allow for the generation and persistence of product recontextualization images.
 
 #### Generate a Product Recontextualization Image
+
 - **URL**: `/product-recontext`
 - **Method**: `POST`
 - **Body**: See the original documentation.
 
 #### Save a Product Recontextualization Result
+
 - **URL**: `/product-recontext/save/team/{team_id}`
 - **Method**: `POST`
 - **Body**:
@@ -298,9 +313,9 @@ These endpoints allow for the generation and persistence of product recontextual
   ```
 
 #### Get All Saved Product Recontextualization Results
+
 - **URL**: `/product-recontext/team/{team_id}`
 - **Method**: `GET`
-
 
 ---
 
@@ -315,6 +330,7 @@ Starts an asynchronous job to generate a video for a given team. This can be a t
 - **URL**: `/video-generation/team/{team_id}`
 - **Method**: `POST`
 - **Body**:
+
   ```json
   {
     "prompt": "A cinematic shot of a robot DJing in a futuristic city.",
@@ -327,10 +343,11 @@ Starts an asynchronous job to generate a video for a given team. This can be a t
     "input_image_mime_type": null
   }
   ```
+
   - `prompt` (string, required): A description of the video to generate.
   - `model` (string, optional): The model to use. Defaults to `veo-3.0-generate-preview`.
-      - `veo-3.0-generate-preview`: Standard model with audio generation support.
-      - `veo-2.0-generate-001`: Alternative model that does **not** support audio generation.
+    - `veo-3.0-generate-preview`: Standard model with audio generation support.
+    - `veo-2.0-generate-001`: Alternative model that does **not** support audio generation.
   - `aspect_ratio` (string, optional): The aspect ratio for the output video. Defaults to `16:9`.
   - `duration_seconds` (integer, optional): The desired duration of the video in seconds. Defaults to 8.
   - `person_generation` (string, optional): Controls how people are generated. Defaults to `allow_all`.
@@ -340,6 +357,7 @@ Starts an asynchronous job to generate a video for a given team. This can be a t
 
 - **Success Response (200 OK)**:
   The response will contain the job object with a status of `processing`.
+
   ```json
   {
     "id": "a1b2c3d4-e5f6-7890-1234-567890abcdef",
@@ -358,6 +376,7 @@ Starts an asynchronous job to generate a video for a given team. This can be a t
   It is recommended to save the JSON body to a file (e.g., `payload.json`) and use `-d @payload.json`.
 
   **Text-to-Video (Veo 2):**
+
   ```bash
   # payload_veo2.json
   # {
@@ -371,6 +390,7 @@ Starts an asynchronous job to generate a video for a given team. This can be a t
   ```
 
   **Image-to-Video:**
+
   ```bash
   # payload_img2vid.json
   # {
@@ -391,6 +411,7 @@ Retrieves the status of a specific video generation job for a team. If the job i
 - **URL**: `/video-generation/{job_id}/team/{team_id}`
 - **Method**: `GET`
 - **Success Response (200 OK - Completed)**:
+
   ```json
   {
     "id": "a1b2c3d4-e5f6-7890-1234-567890abcdef",
@@ -433,6 +454,7 @@ This endpoint generates audio from text using a Text-to-Speech (TTS) model.
 - **Method**: `POST`
 - **Headers**: `Content-Type: application/json`
 - **Body**:
+
   ```json
   {
     "text": "Hello, this is a test of the text to speech API.",
@@ -440,11 +462,13 @@ This endpoint generates audio from text using a Text-to-Speech (TTS) model.
     "voice_name": "Zephyr"
   }
   ```
+
   - `text` (string, required): The text to be converted to speech.
   - `style` (string, required): A description of the desired voice style (e.g., "a professional and clear voice", "an enthusiastic and upbeat voice").
   - `voice_name` (string, optional): The name of the prebuilt voice to use. Defaults to `Zephyr`.
 
 - **Success Response (200 OK)**:
+
   ```json
   {
     "audio_url": "/audio/your-generated-audio-filename.wav",
@@ -452,6 +476,7 @@ This endpoint generates audio from text using a Text-to-Speech (TTS) model.
     "signed_url": "https://storage.googleapis.com/your-bucket/generated-audio/your-generated-audio-filename.wav"
   }
   ```
+
   - `audio_url` (string): A relative URL to retrieve a new signed URL for the audio file.
   - `gcs_uri` (string): The GCS URI of the generated audio file.
   - `signed_url` (string): A public URL to directly access the audio file. Note: For this to work, the GCS bucket must be configured for public access.
@@ -471,22 +496,34 @@ This endpoint generates audio from text using a Text-to-Speech (TTS) model.
 
 ## MCP Integration
 
+The GenMedia API can be accessed via the MCP (Multi-Capability Protocol) server, which is ideal for agent-based clients.
+
+### Available Tools
+
+- `generate_image`
+- `get_image_url`
+- `virtual_try_on`
+- `suggest_product_photoshoot_prompt`
+- `generate_product_photoshoot_image`
+- `extract_brand_info_from_url`
+
+### MCP Client Configuration
 
 To connect to the MCP server, you can configure your MCP client with the following settings. Please ensure that the paths are correct for your environment and that you are using the Python executable from your virtual environment.
 
 ```json
 {
-    "mcpServers": {
-        "genmediaApiServer": {
-            "httpUrl": "http://127.0.0.1:5001/mcp-server/mcp",
-            "command": "./venv/bin/python",
-            "args": ["run.py"],
-            "cwd": "genmedia-api",
-            "env": {
-                "PYTHONPATH": "."
-            }
-        }
+  "mcpServers": {
+    "genmediaApiServer": {
+      "httpUrl": "http://127.0.0.1:5001/mcp-server/mcp",
+      "command": "./venv/bin/python",
+      "args": ["run.py"],
+      "cwd": "genmedia-api",
+      "env": {
+        "PYTHONPATH": "."
+      }
     }
+  }
 }
 ```
 
@@ -510,12 +547,14 @@ python testmcp_client.py
 ```
 
 The script will:
+
 1.  Connect to the MCP server and list the available tools.
 2.  Call `generate_image` to create a "person" and a "product" image.
 3.  Call `get_image_url` to fetch a fresh URL for one of the images.
 4.  Call `virtual_try_on` using the two generated images.
 5.  Call `suggest_product_photoshoot_prompt` on the product image.
 6.  Call `generate_product_photoshoot_image` using the resulting suggestion.
+7.  Call `extract_brand_info_from_url` with a sample URL.
 
 This provides a thorough test of the main generative workflows.
 
@@ -602,6 +641,7 @@ curl -X POST http://127.0.0.1:5001/generate-image \
 ```
 
 Response:
+
 ```json
 {
   "detail": "Invalid aspect ratio: 2:1. Supported ratios are: ['1:1', '3:4', '4:3', '9:16', '16:9']"
@@ -620,6 +660,7 @@ curl -X POST http://127.0.0.1:5001/generate-image \
 ```
 
 Response:
+
 ```json
 {
   "detail": "Prompt is too long. Maximum token count is 480, but got 500."
@@ -647,34 +688,34 @@ The API returns three URLs to provide flexibility for different use cases.
 
 ### `signed_url` (https://storage.googleapis.com/...)
 
--   **How it Works:** This is a temporary, secure link to the image directly in Google Cloud Storage. It grants time-limited access to the private object.
--   **When to Use It:** This is the **recommended URL for most use cases**, especially for displaying images in a web frontend.
--   **Pros:**
-    -   **High Performance & Low Latency:** The client fetches the image directly from GCS, which is fast and efficient.
-    -   **Secure:** The link expires automatically, preventing permanent public access.
--   **Con:**
-    -   **Temporary:** The URL will stop working after a set time (currently 15 minutes).
+- **How it Works:** This is a temporary, secure link to the image directly in Google Cloud Storage. It grants time-limited access to the private object.
+- **When to Use It:** This is the **recommended URL for most use cases**, especially for displaying images in a web frontend.
+- **Pros:**
+  - **High Performance & Low Latency:** The client fetches the image directly from GCS, which is fast and efficient.
+  - **Secure:** The link expires automatically, preventing permanent public access.
+- **Con:**
+  - **Temporary:** The URL will stop working after a set time (currently 15 minutes).
 
 ### `image_url` (`/images/{filename}`)
 
--   **How it Works:** This is an API endpoint that, when called, generates a *new* `signed_url` and returns it in a JSON response. It acts as a manual refresh mechanism.
--   **When to Use It:** Use this endpoint if a `signed_url` has expired and you need to generate a new one for a client.
--   **Pros:**
-    -   **Simple Refresh:** Provides a consistent way to get a new, valid URL for an image.
--   **Con:**
-    -   **Requires an API Call:** It's an extra step compared to using the `signed_url` directly.
+- **How it Works:** This is an API endpoint that, when called, generates a _new_ `signed_url` and returns it in a JSON response. It acts as a manual refresh mechanism.
+- **When to Use It:** Use this endpoint if a `signed_url` has expired and you need to generate a new one for a client.
+- **Pros:**
+  - **Simple Refresh:** Provides a consistent way to get a new, valid URL for an image.
+- **Con:**
+  - **Requires an API Call:** It's an extra step compared to using the `signed_url` directly.
 
 ### `gcs_uri` (`gs://...`)
 
--   **How it Works:** This is the direct and permanent identifier for the object in Google Cloud Storage.
--   **When to Use It:** This is ideal for **backend services, data pipelines, or other server-side processes** that have their own secure authentication to Google Cloud.
--   **Pros:**
-    -   **Permanent Reference:** This URI is the canonical identifier for the object.
--   **Con:**
-    -   **Not for Public Use:** This URI is not a web link and cannot be used directly in a browser `<img>` tag. It requires the client to be authenticated with Google Cloud and have the necessary permissions to access the bucket.
-
+- **How it Works:** This is the direct and permanent identifier for the object in Google Cloud Storage.
+- **When to Use It:** This is ideal for **backend services, data pipelines, or other server-side processes** that have their own secure authentication to Google Cloud.
+- **Pros:**
+  - **Permanent Reference:** This URI is the canonical identifier for the object.
+- **Con:**
+  - **Not for Public Use:** This URI is not a web link and cannot be used directly in a browser `<img>` tag. It requires the client to be authenticated with Google Cloud and have the necessary permissions to access the bucket.
 
 ---
+
 ## Running Tests
 
 ### Unit Tests

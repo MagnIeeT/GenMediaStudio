@@ -24,6 +24,7 @@ export interface SuggestProductPhotoshootPromptRequest {
   image_base64?: string;
   image_gcs_uri?: string;
   mime_type: string;
+  gemini_prompt?: string;
 }
 
 export interface SuggestProductPhotoshootPromptResponse {

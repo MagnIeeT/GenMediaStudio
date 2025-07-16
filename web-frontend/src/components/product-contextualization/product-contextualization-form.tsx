@@ -1,5 +1,7 @@
 "use client";
 
+import { FileUploader } from "@/components/ui/file-uploader";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod/v4";
@@ -28,23 +30,35 @@ import {
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import prebuiltProducts from "@/data/prebuilt_input_products_recontextualization.json";
-import sampleCtxResults from "@/data/prebuilt_product_recontextualization_pairs.json";
 import { GenerateProductContextualizationImageResponse } from "@/types/product-contextualization";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import SuggestPromptBtn from "./suggest-prompt-btn";
 
-export const productContextualizationFormSchema = z.object({
-  name: z.string().min(1, "Please enter a name for the contextualization."),
-  product_image_gcs_uri: z.string().min(1, {
-    message: "Please select a product.",
-  }),
-  prompt: z.string().min(1, {
-    message: "Please enter a prompt for the background.",
-  }),
-  product_description: z.string().optional(),
-  sample_count: z.number(),
-});
+export const productContextualizationFormSchema = z
+  .discriminatedUnion("product_source", [
+    z.object({
+      product_source: z.literal("sample"),
+      product_image_gcs_uri: z
+        .string()
+        .min(1, "Please select a sample product."),
+    }),
+    z.object({
+      product_source: z.literal("upload"),
+      product_image: z.string().min(1, "Please upload a product image."),
+    }),
+  ])
+  .and(
+    z.object({
+      name: z.string().min(1, "Please enter a name for the contextualization."),
+      prompt: z.string().min(1, {
+        message: "Please enter a prompt for the background.",
+      }),
+      product_description: z.string().optional(),
+      sample_count: z.number(),
+    })
+  );
 export type ProductContextualizationFormSchema = z.infer<
   typeof productContextualizationFormSchema
 >;
@@ -62,21 +76,47 @@ export function ProductContextualizationForm() {
     resolver: zodResolver(productContextualizationFormSchema),
     defaultValues: {
       name: "",
-      product_image_gcs_uri: "",
       prompt: "",
       product_description: "",
+      product_source: "sample",
       sample_count: 2,
     },
   });
 
+  const productSource = form.watch("product_source");
+
   async function onSubmit(values: ProductContextualizationFormSchema) {
     setIsGenerating(true);
-    const product = prebuiltProducts.products.find(
-      (p) => p.image.gcs_uri === values.product_image_gcs_uri
-    );
 
-    if (!product) {
-      console.error("Selected product not found");
+    let product_images;
+    if (values.product_source === "sample") {
+      const product = prebuiltProducts.products.find(
+        (p) => p.image.gcs_uri === values.product_image_gcs_uri
+      );
+
+      if (!product) {
+        console.error("Selected product not found");
+        setIsGenerating(false);
+        return;
+      }
+      product_images = [
+        {
+          gcs_uri: values.product_image_gcs_uri,
+          mime_type: "image/jpeg", // Assuming jpeg for now
+        },
+      ];
+    } else if (values.product_source === "upload") {
+      const base64 = values.product_image;
+      const mime_type = base64.split(";")[0].split(":")[1];
+      product_images = [
+        {
+          base64: base64.split(",")[1],
+          mime_type,
+        },
+      ];
+    }
+
+    if (!product_images) {
       setIsGenerating(false);
       return;
     }
@@ -84,12 +124,7 @@ export function ProductContextualizationForm() {
     try {
       const result = await generateImageAction({
         prompt: values.prompt,
-        product_images: [
-          {
-            gcs_uri: values.product_image_gcs_uri,
-            mime_type: "image/jpeg", // Assuming jpeg for now
-          },
-        ],
+        product_images,
         product_description: values.product_description,
         sample_count: values.sample_count,
       });
@@ -112,7 +147,10 @@ export function ProductContextualizationForm() {
           name: form.getValues("name"),
           prompt: form.getValues("prompt"),
           generated_image_uri: selectedImage,
-          input_product_images_uris: [form.getValues("product_image_gcs_uri")],
+          input_product_images_uris:
+            form.getValues("product_source") === "sample"
+              ? [form.getValues("product_image_gcs_uri")]
+              : [],
           product_description: form.getValues("product_description"),
           enhance_prompt: true,
           base_steps: 32,
@@ -192,57 +230,111 @@ export function ProductContextualizationForm() {
           />
           <FormField
             control={form.control}
-            name="product_image_gcs_uri"
+            name="product_source"
             render={({ field }) => (
-              <FormItem>
+              <FormItem className="space-y-3">
                 <FormLabel>Product</FormLabel>
-                <div className="grid grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-4">
-                  {prebuiltProducts.products.map((product, index) => (
-                    <div key={index}>
-                      <Card
-                        className={`cursor-pointer py-0 overflow-hidden ${
-                          field.value === product.image.gcs_uri
-                            ? "border-primary opacity-100"
-                            : "opacity-50"
-                        }`}
-                        onClick={() => {
-                          field.onChange(product.image.gcs_uri);
-                          const sample =
-                            sampleCtxResults.product_contextualizations.find(
-                              (p) =>
-                                p.input_product_images.find(
-                                  (x) => x.gcs_uri === product.image.gcs_uri
-                                )
-                            );
-                          if (sample) {
-                            form.setValue("prompt", sample.prompt, {
-                              shouldValidate: true,
-                            });
-                          }
-                        }}
+                <FormControl>
+                  <RadioGroup
+                    onValueChange={field.onChange}
+                    defaultValue={field.value}
+                    className="flex items-center space-x-4"
+                  >
+                    <div className="flex items-center space-x-2">
+                      <RadioGroupItem
+                        value="sample"
+                        id="product_source_sample"
+                      />
+                      <label
+                        htmlFor="product_source_sample"
+                        className="font-normal cursor-pointer"
                       >
-                        <div className="relative aspect-square">
-                          <Image
-                            src={product.image.signed_uri}
-                            alt={product.name}
-                            fill
-                            className="object-cover"
-                          />
-                        </div>
-                      </Card>
+                        Sample products
+                      </label>
                     </div>
-                  ))}
-                </div>
+                    <div className="flex items-center space-x-2">
+                      <RadioGroupItem
+                        value="upload"
+                        id="product_source_upload"
+                      />
+                      <label
+                        htmlFor="product_source_upload"
+                        className="font-normal cursor-pointer"
+                      >
+                        Upload
+                      </label>
+                    </div>
+                  </RadioGroup>
+                </FormControl>
                 <FormMessage />
               </FormItem>
             )}
           />
+          {productSource === "sample" && (
+            <FormField
+              control={form.control}
+              name="product_image_gcs_uri"
+              render={({ field }) => (
+                <FormItem>
+                  <div className="grid grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-4">
+                    {prebuiltProducts.products.map((product, index) => (
+                      <div key={index}>
+                        <Card
+                          className={`cursor-pointer py-0 overflow-hidden ${
+                            field.value === product.image.gcs_uri
+                              ? "border-primary opacity-100"
+                              : "opacity-50"
+                          }`}
+                          onClick={() => {
+                            field.onChange(product.image.gcs_uri);
+                            form.setValue("product_image", "");
+                          }}
+                        >
+                          <div className="relative aspect-square">
+                            <Image
+                              src={product.image.signed_uri}
+                              alt={product.name}
+                              fill
+                              className="object-cover"
+                            />
+                          </div>
+                        </Card>
+                      </div>
+                    ))}
+                  </div>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+          )}
+          {productSource === "upload" && (
+            <FormField
+              control={form.control}
+              name="product_image"
+              render={({ field }) => (
+                <FormItem>
+                  <FormControl>
+                    <FileUploader
+                      onUpload={(base64) => {
+                        field.onChange(base64);
+                        form.setValue("product_image_gcs_uri", "");
+                      }}
+                      value={field.value}
+                    />
+                  </FormControl>
+                </FormItem>
+              )}
+            />
+          )}
           <FormField
             control={form.control}
             name="prompt"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Scene Prompt</FormLabel>
+                <div className="flex items-center justify-between">
+                  <FormLabel>Scene Prompt</FormLabel>
+                  <SuggestPromptBtn form={form} />
+                </div>
                 <FormControl>
                   <Textarea
                     placeholder="A cozy cafe setting with warm natural light..."

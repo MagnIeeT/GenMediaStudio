@@ -33,7 +33,7 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
-import SuggestPromptBtn from "./feeling-lucky-btn";
+import SuggestPromptBtn from "./suggest-prompt-btn";
 
 export const productPhotoshootFormSchema = z.object({
   name: z.string().min(1, "Please enter a name for the photoshoot."),

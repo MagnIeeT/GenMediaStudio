@@ -25,6 +25,8 @@ import {
 import {
   GenerateProductVideoRequest,
   GenerateProductVideoResponse,
+  ListProductVideosResponse,
+  VideoJob,
 } from "@/types/product-video";
 import {
   GenerateVtonRequest,
@@ -237,12 +239,29 @@ class ProductPhotoshootService extends BaseApiService {
 
 class ProductVideoService extends BaseApiService {
   async generateVideo(
+    teamId: string,
     data: GenerateProductVideoRequest
   ): Promise<GenerateProductVideoResponse | null> {
     return this.post<GenerateProductVideoRequest, GenerateProductVideoResponse>(
-      "product-video/generate",
+      `video-generation/team/${teamId}`,
       data
     );
+  }
+
+  async list(
+    teamId: string,
+    pageSize: number = 10,
+    pageToken?: string
+  ): Promise<ListProductVideosResponse | null> {
+    let url = `video-generation/team/${teamId}?page_size=${pageSize}`;
+    if (pageToken) {
+      url += `&page_token=${pageToken}`;
+    }
+    return this.get<ListProductVideosResponse>(url);
+  }
+
+  async getById(teamId: string, jobId: string): Promise<VideoJob | null> {
+    return this.get<VideoJob>(`video-generation/${jobId}/team/${teamId}`);
   }
 }
 

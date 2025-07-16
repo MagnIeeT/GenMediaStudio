@@ -24,8 +24,8 @@ import {
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import prebuiltProducts from "@/data/prebuilt_input_products_photoshoot.json";
-import { GeneratedVideo } from "@/types/product-video";
 import Image from "next/image";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 const predefinedPrompts = [
@@ -57,10 +57,8 @@ export const productVideoFormSchema = z.object({
 export type ProductVideoFormSchema = z.infer<typeof productVideoFormSchema>;
 
 export function ProductVideoForm() {
-  const [generatedVideo, setGeneratedVideo] = useState<GeneratedVideo | null>(
-    null
-  );
   const [isGenerating, setIsGenerating] = useState(false);
+  const router = useRouter();
 
   const form = useForm<z.infer<typeof productVideoFormSchema>>({
     resolver: zodResolver(productVideoFormSchema),
@@ -72,13 +70,13 @@ export function ProductVideoForm() {
 
   async function onSubmit(values: z.infer<typeof productVideoFormSchema>) {
     setIsGenerating(true);
-    setGeneratedVideo(null);
 
     try {
-      const result = await generateProductVideoAction(values);
-      if (result) {
-        setGeneratedVideo(result.generated_video);
-      }
+      await generateProductVideoAction({
+        ...values,
+        input_image_mime_type: "image/png",
+      });
+      router.push("/catalog/videos");
     } catch (error) {
       console.error(error);
     } finally {
@@ -167,19 +165,6 @@ export function ProductVideoForm() {
           </Button>
         </form>
       </Form>
-
-      {generatedVideo && (
-        <div className="mt-8">
-          <h3 className="text-lg font-medium">Generated Video</h3>
-          <div className="mt-4">
-            <video
-              src={generatedVideo.signed_url}
-              controls
-              className="w-full"
-            />
-          </div>
-        </div>
-      )}
     </div>
   );
 }

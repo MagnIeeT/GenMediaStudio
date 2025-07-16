@@ -170,7 +170,7 @@ def get_all_saved_photoshoots(
 def generate_product_background_prompt(
     image_bytes: bytes,
     mime_type: str,
-    gemini_model_name: str = "gemini-2.5-flash",  # Using 1.5-flash which is more stable
+    gemini_model_name: str = "gemini-2.5-flash",
     gemini_prompt: str = PRODUCT_PHOTOSHOOT_GEMINI_PROMPT,
 ) -> str:
     """

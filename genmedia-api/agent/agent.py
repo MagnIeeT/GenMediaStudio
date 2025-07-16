@@ -12,24 +12,19 @@ from google.adk.tools.mcp_tool.mcp_toolset import (
     MCPToolset,
     StreamableHTTPConnectionParams,
 )
-from google.adk.models import Gemini
 from . import config
 
 # 1. Define the toolset by connecting to the MCP server
 # The URL is made configurable to support different environments (local vs. deployed)
+print(f"Connecting to MCP Server at: {config.MCP_SERVER_URL}")
 mcp_tools = MCPToolset(
     connection_params=StreamableHTTPConnectionParams(url=config.MCP_SERVER_URL),
     errlog=sys.stderr,
 )
 
-# 2. Configure the Gemini model for the agent
-gemini_model = Gemini(
-    model_name="gemini-2.5-flash",
-)
-
-# 3. Define the root agent. This object is used for deployment and local testing.
+# 2. Define the root agent. This object is used for deployment and local testing.
 root_agent = LlmAgent(
-    model=gemini_model,
+    model="gemini-2.5-flash",
     name="genmedia_agent",
     instruction="""You're a creative assistant that can help users with creating audio, images, and video via your generative media tools. You also have the ability to composit these using your available tools.
         Feel free to be helpful in your suggestions, based on the information you know or can retrieve from your tools.

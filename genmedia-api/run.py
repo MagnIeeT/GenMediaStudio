@@ -58,7 +58,7 @@ def _handle_image_input(
 async def extract_brand_info_tool(
     url: str,
     gemini_model: str = "gemini-2.5-flash",
-    gemini_prompt: Optional[str] = None,
+    gemini_prompt: str = "",
 ):
     """
     Analyzes a website URL to extract brand information like colors and fonts.
@@ -93,7 +93,7 @@ def generate_image_tool(
     safety_filter_level: str = "block_medium_and_above",
     add_watermark: bool = True,
     output_mime_type: str = "image/png",
-    seed: Optional[int] = None,
+    seed: int = 0,
 ):
     """
     Generates one or more images and returns a temporary signed URL for each.
@@ -233,11 +233,11 @@ def get_audio_tool(filename: str):
 async def virtual_try_on_tool(
     person_image: str,
     product_image: str,
-    person_image_mime_type: Optional[str] = "image/png",
-    product_image_mime_type: Optional[str] = "image/png",
+    person_image_mime_type: str,
+    product_image_mime_type: str,
     sample_count: int = 1,
     base_steps: int = 32,
-    seed: Optional[int] = None,
+    seed: int = 0,
     safety_setting: str = "block_medium_and_above",
     person_generation: str = "allow_adult",
     add_watermark: bool = True,
@@ -321,9 +321,9 @@ async def virtual_try_on_tool(
 
 def suggest_product_photoshoot_prompt_tool(
     image: str,
-    mime_type: Optional[str] = "image/png",
+    mime_type: str = "image/png",
     gemini_model: str = "gemini-2.5-flash",
-    gemini_prompt: Optional[str] = None,
+    gemini_prompt: str = "",
 ):
     """
     Analyzes a product image and suggests a descriptive prompt for a new background.

@@ -20,6 +20,6 @@ MCP_SERVER_URL = os.getenv(
 )
 
 # Google Cloud Project, Location, and Staging Bucket for Vertex AI
-GCP_PROJECT_ID = os.getenv("GCP_PROJECT_ID")
-GCP_LOCATION = os.getenv("GCP_LOCATION")
+GCP_PROJECT_ID = os.getenv("GCP_PROJECT_ID", "alchemy-463304")
+GCP_LOCATION = os.getenv("GCP_LOCATION", "us-central1")
 GCS_STAGING_BUCKET = os.getenv("GCS_STAGING_BUCKET")

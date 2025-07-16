@@ -23,13 +23,20 @@ async def main():
 
             # --- Parallel Image Generation (Tests 1 & 2) ---
             print("\n--- Tests 1 & 2: Calling 'generate_image' in parallel ---")
-            person_image_task = client.call_tool(
-                "generate_image",
-                {"prompt": "full body photo of a woman standing, neutral background"},
+            person_image_params = {
+                "prompt": "A photorealistic image of a person, 4k, high resolution",
+                "add_watermark": False,
+            }
+            person_image_task = asyncio.create_task(
+                client.call_tool("generate_image", person_image_params)
             )
-            product_image_task = client.call_tool(
-                "generate_image",
-                {"prompt": "a stylish red dress on a plain white background"},
+
+            product_image_params = {
+                "prompt": "A photorealistic image of a product, 4k, high resolution",
+                "add_watermark": False,
+            }
+            product_image_task = asyncio.create_task(
+                client.call_tool("generate_image", product_image_params)
             )
             person_image_result, product_image_result = await asyncio.gather(
                 person_image_task, product_image_task
@@ -61,7 +68,13 @@ async def main():
             )
             vton_task = client.call_tool(
                 "virtual_try_on",
-                {"person_image": person_gcs_uri, "product_image": product_gcs_uri},
+                {
+                    "person_image": person_gcs_uri,
+                    "product_image": product_gcs_uri,
+                    "person_image_mime_type": "image/png",
+                    "product_image_mime_type": "image/png",
+                    "add_watermark": False,
+                },
             )
             suggestion_task = client.call_tool(
                 "suggest_product_photoshoot_prompt", {"image": product_gcs_uri}
@@ -92,6 +105,9 @@ async def main():
 
             # Test 4 Result
             print("\n--- Test 4 Result (from parallel execution) ---")
+            if isinstance(vton_result, Exception):
+                print(f"VTON tool call failed: {vton_result}")
+                raise vton_result
             vton_data = json.loads(vton_result.content[0].text)
             print(f"Result: {json.dumps(vton_data, indent=2)}")
             assert "generated_vton_images" in vton_data

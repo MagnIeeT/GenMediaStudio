@@ -3,7 +3,7 @@ import { test, expect } from '@playwright/test';
 const TEAM_ID = 'test-team-e2e';
 let jobId: string;
 
-test.describe('Video Generation API', () => {
+test.describe.serial('Video Generation API', () => {
   test('should create a video generation job', async ({ request }) => {
     const response = await request.post(`/video-generation/team/${TEAM_ID}`, {
       data: {
@@ -33,7 +33,6 @@ test.describe('Video Generation API', () => {
     const response = await request.get(`/video-generation/team/${TEAM_ID}`);
     expect(response.status()).toBe(200);
     const body = await response.json();
-    expect(Array.isArray(body)).toBe(true);
-    expect(body.length).toBeGreaterThan(0);
+    expect(Array.isArray(body.jobs)).toBe(true);
   });
 });

@@ -63,6 +63,11 @@ async def extract_brand_info_tool(
 ):
     """
     Analyzes a website URL to extract brand information like colors and fonts.
+
+    Args:
+        url: The full URL of the website to analyze (e.g., "https://www.example.com").
+        gemini_model: The Gemini model to use for the analysis. Supported: "gemini-2.5-flash", "gemini-2.5-pro".
+        gemini_prompt: An optional custom prompt to guide the extraction process.
     """
     gcp_project_id = os.getenv("GCP_PROJECT_ID")
     gcp_location = os.getenv("GCP_LOCATION")
@@ -101,10 +106,10 @@ def generate_image_tool(
         prompt: The detailed text description of the image to generate.
         model: The specific Imagen model to use. Supported models are 'imagen4', 'imagen4-ultra', and 'imagen-fast'.
         number_of_images: The number of images to generate (1-4).
-        aspect_ratio: The desired aspect ratio of the image (e.g., "1:1", "16:9").
+        aspect_ratio: The desired aspect ratio of the image (e.g., "1:1", "16:9"). Supported: "1:1", "9:16", "16:9", "4:3", "3:4".
         negative_prompt: A description of what to avoid in the image.
-        person_generation: Specifies how to handle the generation of people in images.
-        safety_filter_level: The level of safety filtering to apply.
+        person_generation: Specifies how to handle the generation of people in images. Supported: "dont_allow", "allow_adult", "allow_all".
+        safety_filter_level: The level of safety filtering to apply. Supported: "block_some", "block_most", "block_all".
         add_watermark: Whether to add a Google watermark to the image.
         output_mime_type: The desired MIME type of the output image ('image/png' or 'image/jpeg').
         seed: A random seed for reproducible image generation.
@@ -252,8 +257,8 @@ async def virtual_try_on_tool(
         sample_count: Number of images to generate (1-4).
         base_steps: Controls image generation quality vs. latency.
         seed: Random seed for generation.
-        safety_setting: Safety filter level.
-        person_generation: Controls generation of people.
+        safety_setting: Safety filter level. Supported: "block_low_and_above", "block_medium_and_above", "block_only_high", "block_none".
+        person_generation: Controls generation of people. Supported: "dont_allow", "allow_adult", "allow_all".
         add_watermark: Whether to add a watermark.
 
     Returns:
@@ -378,7 +383,7 @@ async def generate_product_photoshoot_image_tool(
         prompt: The descriptive prompt for the new background.
         number_of_images: The number of images to generate.
         aspect_ratio: The desired aspect ratio for the output image.
-        operation_mode: The generation mode, e.g., 'background_swap'.
+        operation_mode: The generation mode. Supported: "background_swap", "product_only".
         output_mime_type: The MIME type of the generated image.
 
     Returns:

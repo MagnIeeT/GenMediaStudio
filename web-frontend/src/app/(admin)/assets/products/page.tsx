@@ -1,5 +1,6 @@
 import ProductList from "@/components/products/product-list";
 import { TitleBar } from "@/components/title-bar";
+import { EntityImage } from "@/components/ui/entity-image";
 import { Fab } from "@/components/ui/fab";
 import { NonIdealState } from "@/components/ui/non-ideal-state";
 import ctx_products from "@/data/prebuilt_input_products_recontextualization.json";
@@ -7,7 +8,6 @@ import clothing from "@/data/prebuilt_input_products_vton.json";
 import { trpc } from "@/trpc/server";
 import { Plus, ShoppingBag } from "lucide-react";
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 
 export const metadata: Metadata = {
@@ -52,7 +52,7 @@ export default async function Page() {
           {[...ctx_products.products, ...clothing.products].map((product) => (
             <Link key={product.id} href={`/assets/products/${product.id}`}>
               <div className="aspect-square relative overflow-hidden rounded-lg">
-                <Image
+                <EntityImage
                   src={product.image.signed_url}
                   alt={product.name}
                   draggable={false}

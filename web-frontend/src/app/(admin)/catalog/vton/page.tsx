@@ -1,11 +1,11 @@
 import { listVtonsAction } from "@/actions/vton";
 import { TitleBar } from "@/components/title-bar";
+import { EntityImage } from "@/components/ui/entity-image";
 import { Fab } from "@/components/ui/fab";
 import { NonIdealState } from "@/components/ui/non-ideal-state";
 import samples from "@/data/prebuilt_product_vton_pairs.json";
 import { Images, Plus } from "lucide-react";
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 
 export const metadata: Metadata = {
@@ -31,7 +31,7 @@ export default async function Page() {
             {vtons.vtons.map((vton) => (
               <Link key={vton.id} href={`/catalog/vton/${vton.id}`}>
                 <div className="aspect-[3/4] relative overflow-hidden rounded-lg">
-                  <Image
+                  <EntityImage
                     src={vton.generated_image.signed_url}
                     alt={vton.name}
                     draggable={false}
@@ -64,7 +64,7 @@ export default async function Page() {
           {samples.vtons.map((vton) => (
             <Link key={vton.id} href={`/catalog/vton/${vton.id}`}>
               <div className="aspect-[3/4] relative overflow-hidden rounded-lg">
-                <Image
+                <EntityImage
                   src={vton.generated_image.signed_url}
                   alt={vton.name}
                   draggable={false}

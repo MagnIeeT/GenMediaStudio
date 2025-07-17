@@ -1,11 +1,11 @@
 import { listResultsAction } from "@/actions/product-contextualization";
 import { TitleBar } from "@/components/title-bar";
+import { EntityImage } from "@/components/ui/entity-image";
 import { Fab } from "@/components/ui/fab";
 import { NonIdealState } from "@/components/ui/non-ideal-state";
 import samples from "@/data/prebuilt_product_recontextualization_pairs.json";
 import { Images, Plus } from "lucide-react";
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 
 export const metadata: Metadata = {
@@ -34,7 +34,7 @@ export default async function Page() {
                 href={`/catalog/ctx/${contextualization.id}`}
               >
                 <div className="aspect-square relative overflow-hidden rounded-lg">
-                  <Image
+                  <EntityImage
                     src={contextualization.generated_image.signed_url}
                     alt={contextualization.name}
                     draggable={false}
@@ -70,7 +70,7 @@ export default async function Page() {
               href={`/catalog/ctx/${contextualization.id}`}
             >
               <div className="aspect-square relative overflow-hidden rounded-lg">
-                <Image
+                <EntityImage
                   src={contextualization.generated_image.signed_url}
                   alt={contextualization.name}
                   draggable={false}

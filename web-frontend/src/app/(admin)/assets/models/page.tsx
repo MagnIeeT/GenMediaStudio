@@ -1,11 +1,11 @@
 import { listModelsAction } from "@/actions/model";
 import { TitleBar } from "@/components/title-bar";
+import { EntityImage } from "@/components/ui/entity-image";
 import { Fab } from "@/components/ui/fab";
 import { NonIdealState } from "@/components/ui/non-ideal-state";
 import models from "@/data/prebuilt_input_models_vton.json";
 import { Plus, VenetianMask } from "lucide-react";
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 
 export const metadata: Metadata = {
@@ -31,7 +31,7 @@ export default async function Page() {
             {modelsResponse.models.map((model) => (
               <Link key={model.id} href={`/assets/models/${model.id}`}>
                 <div className="aspect-square relative overflow-hidden rounded-lg">
-                  <Image
+                  <EntityImage
                     src={model.image.signed_url}
                     alt={model.name}
                     draggable={false}
@@ -66,7 +66,7 @@ export default async function Page() {
           {models.models.map((model) => (
             <Link key={model.id} href={`/assets/models/${model.id}`}>
               <div className="aspect-square relative overflow-hidden rounded-lg">
-                <Image
+                <EntityImage
                   src={model.image.signed_url}
                   alt={model.name}
                   draggable={false}

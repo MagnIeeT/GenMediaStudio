@@ -1,7 +1,7 @@
 "use client";
 
+import { EntityImage } from "@/components/ui/entity-image";
 import { Product } from "@/types/products";
-import Image from "next/image";
 import Link from "next/link";
 
 type ProductListProps = {
@@ -14,7 +14,7 @@ export default function ProductList({ products }: ProductListProps) {
       {products.map((product) => (
         <Link href={`/assets/products/${product.id}`} key={product.id}>
           <div className="aspect-square relative overflow-hidden rounded-lg">
-            <Image
+            <EntityImage
               src={product.image.signed_url}
               alt={product.name}
               draggable={false}

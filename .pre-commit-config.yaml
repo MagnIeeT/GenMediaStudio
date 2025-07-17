@@ -27,7 +27,6 @@ repos:
     hooks:
     -   id: eslint
         name: eslint
-        entry: npm run lint
+        entry: bash -c 'cd web-frontend && npm run lint'
         language: node
         files: ^web-frontend/src/.*\.(ts|tsx)$
-        working_dir: web-frontend

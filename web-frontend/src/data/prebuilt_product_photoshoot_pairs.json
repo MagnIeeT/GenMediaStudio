@@ -3,7 +3,7 @@
     {
       "id": "photoshoots-prebuilt-uuid-68548",
       "name": "giv-soap",
-      "prompt": "The Giv soap box is nestled amongst the soft, velvety petals of lush, full-bloom pink Damask roses. A few delicate, dew-kissed petals are scattered on the pristine white marble surface below. The scene is bathed in a soft, dreamy morning light, creating a fresh, natural, and romantic atmosphere that highlights the soap's floral origins",
+      "prompt_used": "The Giv soap box is nestled amongst the soft, velvety petals of lush, full-bloom pink Damask roses. A few delicate, dew-kissed petals are scattered on the pristine white marble surface below. The scene is bathed in a soft, dreamy morning light, creating a fresh, natural, and romantic atmosphere that highlights the soap's floral origins",
       "input_product_image": {
         "gcs_uri": "gs://common-content/photoshoots/giv-soap/input/giv-soap.jpeg",
         "signed_url": "https://storage.googleapis.com/common-content/photoshoots/giv-soap/input/giv-soap.jpeg"
@@ -19,7 +19,7 @@
     {
       "id": "photoshoots-prebuilt-uuid-60959",
       "name": "giv-soap",
-      "prompt": "On a pristine white vanity table, the Giv soap box stands elegantly next to the unwrapped, pale pink bar of soap, which rests in a simple, mother-of-pearl soap dish. A plush, neatly folded white face towel sits beside them. In the soft-focus background, a vintage-style glass perfume bottle catches the light, reinforcing the product's 'perfumed' quality in a clean and sophisticated setting",
+      "prompt_used": "On a pristine white vanity table, the Giv soap box stands elegantly next to the unwrapped, pale pink bar of soap, which rests in a simple, mother-of-pearl soap dish. A plush, neatly folded white face towel sits beside them. In the soft-focus background, a vintage-style glass perfume bottle catches the light, reinforcing the product's 'perfumed' quality in a clean and sophisticated setting",
       "input_product_image": {
         "gcs_uri": "gs://common-content/photoshoots/giv-soap/input/giv-soap.jpeg",
         "signed_url": "https://storage.googleapis.com/common-content/photoshoots/giv-soap/input/giv-soap.jpeg"
@@ -35,7 +35,7 @@
     {
       "id": "photoshoots-prebuilt-uuid-31626",
       "name": "mama-lemon-portrait",
-      "prompt": "A bright kitchen counter. Beside the Mama Lemon bottle, an impressively tall, neat stack of sparkling clean white plates and glasses rises up, almost to the top of the frame. The stack looks perfectly balanced and gleams in the bright, sunny light, creating a powerful visual testament to the product's ability to clean a lot of dishes effectively",
+      "prompt_used": "A bright kitchen counter. Beside the Mama Lemon bottle, an impressively tall, neat stack of sparkling clean white plates and glasses rises up, almost to the top of the frame. The stack looks perfectly balanced and gleams in the bright, sunny light, creating a powerful visual testament to the product's ability to clean a lot of dishes effectively",
       "input_product_image": {
         "gcs_uri": "gs://common-content/photoshoots/mama-lemon/input/mama-lemon-portrait.png",
         "signed_url": "https://storage.googleapis.com/common-content/photoshoots/mama-lemon/input/mama-lemon-portrait.png"
@@ -51,7 +51,7 @@
     {
       "id": "photoshoots-prebuilt-uuid-41486",
       "name": "mama-lemon-portrait",
-      "prompt": "A dynamic cascade of fresh yellow lemons, juicy slices, and glistening water droplets tumbles down from the top of the frame, appearing to fall around the Mama Lemon bottle. A few fresh green lemon leaves are mixed in. The background is a clean, bright white, keeping all the focus on the vibrant yellow of the lemons and the bottle, creating an energetic and refreshing scene",
+      "prompt_used": "A dynamic cascade of fresh yellow lemons, juicy slices, and glistening water droplets tumbles down from the top of the frame, appearing to fall around the Mama Lemon bottle. A few fresh green lemon leaves are mixed in. The background is a clean, bright white, keeping all the focus on the vibrant yellow of the lemons and the bottle, creating an energetic and refreshing scene",
       "input_product_image": {
         "gcs_uri": "gs://common-content/photoshoots/mama-lemon/input/mama-lemon-portrait.png",
         "signed_url": "https://storage.googleapis.com/common-content/photoshoots/mama-lemon/input/mama-lemon-portrait.png"
@@ -67,7 +67,7 @@
     {
       "id": "photoshoots-prebuilt-uuid-56736",
       "name": "mama-lemon-portrait",
-      "prompt": "The Mama Lemon bottle is placed on the lowest shelf of a minimalist, light-wood floating shelf unit against a clean, white subway-tiled wall. On the shelf above, a neat stack of white ceramic bowls and a small, trailing green plant in a pot are visible. The scene is bright and airy, suggesting a well-organized and spotlessly clean home kitchen",
+      "prompt_used": "The Mama Lemon bottle is placed on the lowest shelf of a minimalist, light-wood floating shelf unit against a clean, white subway-tiled wall. On the shelf above, a neat stack of white ceramic bowls and a small, trailing green plant in a pot are visible. The scene is bright and airy, suggesting a well-organized and spotlessly clean home kitchen",
       "input_product_image": {
         "gcs_uri": "gs://common-content/photoshoots/mama-lemon/input/mama-lemon-portrait.png",
         "signed_url": "https://storage.googleapis.com/common-content/photoshoots/mama-lemon/input/mama-lemon-portrait.png"
@@ -83,7 +83,7 @@
     {
       "id": "photoshoots-prebuilt-uuid-97546",
       "name": "mama-lemon",
-      "prompt": "A bright and sunny kitchen countertop made of light wood or white marble. The Mama Lemon bottle stands proudly next to a bowl of fresh, vibrant yellow lemons, some with their green leaves still attached. In the background, clean, sparkling glassware catches the morning sunlight streaming through a nearby window. The atmosphere is cheerful, fresh, and spotlessly clean",
+      "prompt_used": "A bright and sunny kitchen countertop made of light wood or white marble. The Mama Lemon bottle stands proudly next to a bowl of fresh, vibrant yellow lemons, some with their green leaves still attached. In the background, clean, sparkling glassware catches the morning sunlight streaming through a nearby window. The atmosphere is cheerful, fresh, and spotlessly clean",
       "input_product_image": {
         "gcs_uri": "gs://common-content/photoshoots/mama-lemon/input/mama-lemon.jpg",
         "signed_url": "https://storage.googleapis.com/common-content/photoshoots/mama-lemon/input/mama-lemon.jpg"
@@ -99,7 +99,7 @@
     {
       "id": "photoshoots-prebuilt-uuid-19679",
       "name": "mama-lemon",
-      "prompt": "A minimalist and energetic scene. The Mama Lemon bottle is at the center of a dynamic, high-speed splash of crystal-clear water and fresh lemon juice. Juicy, glistening lemon slices are caught bursting outwards from the splash, which is set against a clean, bright white background. The image is full of life and motion, perfectly capturing the essence of a powerful, natural lemon clean.",
+      "prompt_used": "A minimalist and energetic scene. The Mama Lemon bottle is at the center of a dynamic, high-speed splash of crystal-clear water and fresh lemon juice. Juicy, glistening lemon slices are caught bursting outwards from the splash, which is set against a clean, bright white background. The image is full of life and motion, perfectly capturing the essence of a powerful, natural lemon clean.",
       "input_product_image": {
         "gcs_uri": "gs://common-content/photoshoots/mama-lemon/input/mama-lemon.jpg",
         "signed_url": "https://storage.googleapis.com/common-content/photoshoots/mama-lemon/input/mama-lemon.jpg"
@@ -115,7 +115,7 @@
     {
       "id": "photoshoots-prebuilt-uuid-23537",
       "name": "mama-lemon",
-      "prompt": "A powerful concept shot showing a pristine, white ceramic plate tilted at an angle. A single drop of the yellow Mama Lemon liquid lands on the plate, and from that point, a wave of sparkling cleanliness visibly pushes away a stylized, dark, oily film, leaving the plate gleaming. The Mama Lemon bottle stands beside the plate, positioned as the source of this undeniable cleaning power",
+      "prompt_used": "A powerful concept shot showing a pristine, white ceramic plate tilted at an angle. A single drop of the yellow Mama Lemon liquid lands on the plate, and from that point, a wave of sparkling cleanliness visibly pushes away a stylized, dark, oily film, leaving the plate gleaming. The Mama Lemon bottle stands beside the plate, positioned as the source of this undeniable cleaning power",
       "input_product_image": {
         "gcs_uri": "gs://common-content/photoshoots/mama-lemon/input/mama-lemon.jpg",
         "signed_url": "https://storage.googleapis.com/common-content/photoshoots/mama-lemon/input/mama-lemon.jpg"
@@ -131,7 +131,7 @@
     {
       "id": "photoshoots-prebuilt-uuid-89583",
       "name": "sedaap-instant",
-      "prompt": "The Mie Sedaap packet is placed neatly on a light-colored wooden cutting board. Artfully arranged around it are the fresh ingredients for a perfect mi goreng: glossy red chilies, whole shallots, cloves of garlic, and a sprig of fresh celery. In the background, the gleaming stainless steel countertop of a professional kitchen is softly out of focus. The scene is bright, clean, and suggests a recipe crafted with professional care",
+      "prompt_used": "The Mie Sedaap packet is placed neatly on a light-colored wooden cutting board. Artfully arranged around it are the fresh ingredients for a perfect mi goreng: glossy red chilies, whole shallots, cloves of garlic, and a sprig of fresh celery. In the background, the gleaming stainless steel countertop of a professional kitchen is softly out of focus. The scene is bright, clean, and suggests a recipe crafted with professional care",
       "input_product_image": {
         "gcs_uri": "gs://common-content/photoshoots/noodles/input/sedaap-instant.png",
         "signed_url": "https://storage.googleapis.com/common-content/photoshoots/noodles/input/sedaap-instant.png"
@@ -147,7 +147,7 @@
     {
       "id": "photoshoots-prebuilt-uuid-95639",
       "name": "sedaap-instant",
-      "prompt": "A top-down view of a stylish, matte white dining table. The Mie Sedaap packet is positioned in the corner. The main focus is a beautiful, wide ceramic plate containing a perfectly swirled portion of mi goreng, garnished with crispy golden fried shallots. A flawlessly fried sunny-side-up egg with a vibrant yolk sits on top, next to a piece of crispy fried chicken and fresh cucumber slices. The presentation is neat, mouth-watering, and looks like a professionally styled meal.",
+      "prompt_used": "A top-down view of a stylish, matte white dining table. The Mie Sedaap packet is positioned in the corner. The main focus is a beautiful, wide ceramic plate containing a perfectly swirled portion of mi goreng, garnished with crispy golden fried shallots. A flawlessly fried sunny-side-up egg with a vibrant yolk sits on top, next to a piece of crispy fried chicken and fresh cucumber slices. The presentation is neat, mouth-watering, and looks like a professionally styled meal.",
       "input_product_image": {
         "gcs_uri": "gs://common-content/photoshoots/noodles/input/sedaap-instant.png",
         "signed_url": "https://storage.googleapis.com/common-content/photoshoots/noodles/input/sedaap-instant.png"
@@ -163,7 +163,7 @@
     {
       "id": "photoshoots-prebuilt-uuid-65576",
       "name": "sedaap-instant",
-      "prompt": "The Mie Sedaap packet is standing upright, leaning against a stack of clean, white ceramic bowls on a bright kitchen counter. Behind it, a small, modern indoor plant sits on a windowsill, with soft, natural daylight streaming in. The atmosphere is clean, airy, and minimalist, conveying the ease and simplicity of making a delicious, chef-approved meal at home.",
+      "prompt_used": "The Mie Sedaap packet is standing upright, leaning against a stack of clean, white ceramic bowls on a bright kitchen counter. Behind it, a small, modern indoor plant sits on a windowsill, with soft, natural daylight streaming in. The atmosphere is clean, airy, and minimalist, conveying the ease and simplicity of making a delicious, chef-approved meal at home.",
       "input_product_image": {
         "gcs_uri": "gs://common-content/photoshoots/noodles/input/sedaap-instant.png",
         "signed_url": "https://storage.googleapis.com/common-content/photoshoots/noodles/input/sedaap-instant.png"
@@ -179,7 +179,7 @@
     {
       "id": "photoshoots-prebuilt-uuid-26140",
       "name": "sedaap-instant",
-      "prompt": "The Mie Sedaap packet is standing upright, leaning against a stack of clean, white ceramic bowls on a bright kitchen counter. Behind it, a small, modern indoor plant sits on a windowsill, with soft, natural daylight streaming in. The atmosphere is clean, airy, and minimalist, conveying the ease and simplicity of making a delicious, chef-approved meal at home.",
+      "prompt_used": "The Mie Sedaap packet is standing upright, leaning against a stack of clean, white ceramic bowls on a bright kitchen counter. Behind it, a small, modern indoor plant sits on a windowsill, with soft, natural daylight streaming in. The atmosphere is clean, airy, and minimalist, conveying the ease and simplicity of making a delicious, chef-approved meal at home.",
       "input_product_image": {
         "gcs_uri": "gs://common-content/photoshoots/noodles/input/sedaap-instant.png",
         "signed_url": "https://storage.googleapis.com/common-content/photoshoots/noodles/input/sedaap-instant.png"
@@ -195,7 +195,7 @@
     {
       "id": "photoshoots-prebuilt-uuid-41977",
       "name": "sedaap-korean-spicy",
-      "prompt": "A dark and moody scene with the Mie Sedaap packet in the foreground. The background is dominated by a glowing charcoal grill, with red-hot embers pulsing softly. Wisps of aromatic smoke curl up around the packet, and a few whole, dried red chilies and pieces of raw charcoal are scattered on the dark, rustic wooden surface below. The atmosphere is intense and fiery, directly visualizing the product's spicy promise.",
+      "prompt_used": "A dark and moody scene with the Mie Sedaap packet in the foreground. The background is dominated by a glowing charcoal grill, with red-hot embers pulsing softly. Wisps of aromatic smoke curl up around the packet, and a few whole, dried red chilies and pieces of raw charcoal are scattered on the dark, rustic wooden surface below. The atmosphere is intense and fiery, directly visualizing the product's spicy promise.",
       "input_product_image": {
         "gcs_uri": "gs://common-content/photoshoots/noodles/input/sedaap-korean-spicy.png",
         "signed_url": "https://storage.googleapis.com/common-content/photoshoots/noodles/input/sedaap-korean-spicy.png"
@@ -211,7 +211,7 @@
     {
       "id": "photoshoots-prebuilt-uuid-89901",
       "name": "sedaap-korean-spicy",
-      "prompt": "A vibrant, modern Korean street food scene at night. The Mie Sedaap packet is placed on a sleek, dark tabletop. In the shallow-focus background, the colorful neon glow of Korean signs (Hangul) and the bustling lights of a Seoul street create a dynamic and authentic bokeh effect. Next to the packet, a pair of shiny metal chopsticks rests on a small ceramic holder, completing the trendy, late-night foodie vibe.",
+      "prompt_used": "A vibrant, modern Korean street food scene at night. The Mie Sedaap packet is placed on a sleek, dark tabletop. In the shallow-focus background, the colorful neon glow of Korean signs (Hangul) and the bustling lights of a Seoul street create a dynamic and authentic bokeh effect. Next to the packet, a pair of shiny metal chopsticks rests on a small ceramic holder, completing the trendy, late-night foodie vibe.",
       "input_product_image": {
         "gcs_uri": "gs://common-content/photoshoots/noodles/input/sedaap-korean-spicy.png",
         "signed_url": "https://storage.googleapis.com/common-content/photoshoots/noodles/input/sedaap-korean-spicy.png"
@@ -227,7 +227,7 @@
     {
       "id": "photoshoots-prebuilt-uuid-33445",
       "name": "sedaap-korean-spicy",
-      "prompt": "A top-down view of a dark slate tabletop. The Mie Sedaap packet is placed at the bottom of the frame. Above it, perfectly arranged, is a stunning bowl of the prepared noodles, steaming and glistening with spicy red sauce. The noodles are lavishly garnished with sliced grilled chicken, bright green chopped spring onions, toasted sesame seeds, and a perfectly cooked soft-boiled egg cut in half. The presentation is clean, epicurean, and incredibly appetizing.",
+      "prompt_used": "A top-down view of a dark slate tabletop. The Mie Sedaap packet is placed at the bottom of the frame. Above it, perfectly arranged, is a stunning bowl of the prepared noodles, steaming and glistening with spicy red sauce. The noodles are lavishly garnished with sliced grilled chicken, bright green chopped spring onions, toasted sesame seeds, and a perfectly cooked soft-boiled egg cut in half. The presentation is clean, epicurean, and incredibly appetizing.",
       "input_product_image": {
         "gcs_uri": "gs://common-content/photoshoots/noodles/input/sedaap-korean-spicy.png",
         "signed_url": "https://storage.googleapis.com/common-content/photoshoots/noodles/input/sedaap-korean-spicy.png"
@@ -243,7 +243,7 @@
     {
       "id": "photoshoots-prebuilt-uuid-11604",
       "name": "sedaap-korean-spicy",
-      "prompt": "A top-down view of a dark slate tabletop. The Mie Sedaap packet is placed at the bottom of the frame. Above it, perfectly arranged, is a stunning bowl of the prepared noodles, steaming and glistening with spicy red sauce. The noodles are lavishly garnished with sliced grilled chicken, bright green chopped spring onions, toasted sesame seeds, and a perfectly cooked soft-boiled egg cut in half. The presentation is clean, epicurean, and incredibly appetizing.",
+      "prompt_used": "A top-down view of a dark slate tabletop. The Mie Sedaap packet is placed at the bottom of the frame. Above it, perfectly arranged, is a stunning bowl of the prepared noodles, steaming and glistening with spicy red sauce. The noodles are lavishly garnished with sliced grilled chicken, bright green chopped spring onions, toasted sesame seeds, and a perfectly cooked soft-boiled egg cut in half. The presentation is clean, epicurean, and incredibly appetizing.",
       "input_product_image": {
         "gcs_uri": "gs://common-content/photoshoots/noodles/input/sedaap-korean-spicy.png",
         "signed_url": "https://storage.googleapis.com/common-content/photoshoots/noodles/input/sedaap-korean-spicy.png"
@@ -259,7 +259,7 @@
     {
       "id": "photoshoots-prebuilt-uuid-39065",
       "name": "top-coffee",
-      "prompt": "",
+      "prompt_used": "",
       "input_product_image": {
         "gcs_uri": "gs://common-content/photoshoots/top-coffee/input/top-coffee.jpg",
         "signed_url": "https://storage.googleapis.com/common-content/photoshoots/top-coffee/input/top-coffee.jpg"
@@ -275,7 +275,7 @@
     {
       "id": "photoshoots-prebuilt-uuid-13320",
       "name": "top-coffee",
-      "prompt": "The Top Cappuccino sachet is placed on a rustic, dark wooden table. Next to it, a wide, steaming mug is filled with a perfectly frothy cappuccino, generously sprinkled with the 'crunchy choco malt' topping from the included packet. A few roasted coffee beans and small, dark chocolate curls are scattered around the base of the mug, creating a rich and inviting morning coffee moment.",
+      "prompt_used": "The Top Cappuccino sachet is placed on a rustic, dark wooden table. Next to it, a wide, steaming mug is filled with a perfectly frothy cappuccino, generously sprinkled with the 'crunchy choco malt' topping from the included packet. A few roasted coffee beans and small, dark chocolate curls are scattered around the base of the mug, creating a rich and inviting morning coffee moment.",
       "input_product_image": {
         "gcs_uri": "gs://common-content/photoshoots/top-coffee/input/top-coffee.jpg",
         "signed_url": "https://storage.googleapis.com/common-content/photoshoots/top-coffee/input/top-coffee.jpg"
@@ -291,7 +291,7 @@
     {
       "id": "photoshoots-prebuilt-uuid-09390",
       "name": "top-coffee",
-      "prompt": "The Top Cappuccino sachet is standing on a small, white marble cafe table. Beside it sits an elegant, empty porcelain cappuccino cup and saucer, ready for a fresh brew. A single Italian biscotti rests neatly on the saucer. The background is a soft-focus view of a sunlit cafe window, evoking the simple charm of a traditional Italian coffee bar.",
+      "prompt_used": "The Top Cappuccino sachet is standing on a small, white marble cafe table. Beside it sits an elegant, empty porcelain cappuccino cup and saucer, ready for a fresh brew. A single Italian biscotti rests neatly on the saucer. The background is a soft-focus view of a sunlit cafe window, evoking the simple charm of a traditional Italian coffee bar.",
       "input_product_image": {
         "gcs_uri": "gs://common-content/photoshoots/top-coffee/input/top-coffee.jpg",
         "signed_url": "https://storage.googleapis.com/common-content/photoshoots/top-coffee/input/top-coffee.jpg"
@@ -307,7 +307,7 @@
     {
       "id": "photoshoots-prebuilt-uuid-77031",
       "name": "zinc-clean",
-      "prompt": "A serene and minimalist bathroom scene. The Zinc Clean Active shampoo bottle is placed on a light grey, textured concrete shelf. Beside it, a small, simple ceramic bowl is filled to the brim with pure, coarse sea salt. In the soft-focus background, a wall of clean, white tiles has a few drops of water trickling down. The lighting is bright and airy, creating an atmosphere of ultimate purity, calm, and deep cleansing.",
+      "prompt_used": "A serene and minimalist bathroom scene. The Zinc Clean Active shampoo bottle is placed on a light grey, textured concrete shelf. Beside it, a small, simple ceramic bowl is filled to the brim with pure, coarse sea salt. In the soft-focus background, a wall of clean, white tiles has a few drops of water trickling down. The lighting is bright and airy, creating an atmosphere of ultimate purity, calm, and deep cleansing.",
       "input_product_image": {
         "gcs_uri": "gs://common-content/photoshoots/zinc-clean/input/zinc-clean.jpeg",
         "signed_url": "https://storage.googleapis.com/common-content/photoshoots/zinc-clean/input/zinc-clean.jpeg"
@@ -323,7 +323,7 @@
     {
       "id": "photoshoots-prebuilt-uuid-15084",
       "name": "zinc-clean",
-      "prompt": "The Zinc Clean Active shampoo bottle stands tall on a dark, wet coastal rock, glistening with sea spray. In the background, a powerful ocean wave crashes against the cliffs, sending a fine mist into the air. Coarse, white sea salt crystals are naturally scattered on the rock around the base of the bottle. The atmosphere is invigorating, raw, and natural, highlighting the purifying power of the sea",
+      "prompt_used": "The Zinc Clean Active shampoo bottle stands tall on a dark, wet coastal rock, glistening with sea spray. In the background, a powerful ocean wave crashes against the cliffs, sending a fine mist into the air. Coarse, white sea salt crystals are naturally scattered on the rock around the base of the bottle. The atmosphere is invigorating, raw, and natural, highlighting the purifying power of the sea",
       "input_product_image": {
         "gcs_uri": "gs://common-content/photoshoots/zinc-clean/input/zinc-clean.jpeg",
         "signed_url": "https://storage.googleapis.com/common-content/photoshoots/zinc-clean/input/zinc-clean.jpeg"
@@ -339,7 +339,7 @@
     {
       "id": "photoshoots-prebuilt-uuid-43794",
       "name": "zinc-cool",
-      "prompt": "The Zinc Men shampoo bottle stands on a dark, wet, jagged rock covered in sharp, crystalline frost. In the background, a massive, majestic glacier wall glows with an intense blue light from within. A few crisp, fresh mint leaves are frozen into the ice near the base of the bottle, and a cold, misty vapor rises around it, emphasizing an extreme and invigorating cooling experience",
+      "prompt_used": "The Zinc Men shampoo bottle stands on a dark, wet, jagged rock covered in sharp, crystalline frost. In the background, a massive, majestic glacier wall glows with an intense blue light from within. A few crisp, fresh mint leaves are frozen into the ice near the base of the bottle, and a cold, misty vapor rises around it, emphasizing an extreme and invigorating cooling experience",
       "input_product_image": {
         "gcs_uri": "gs://common-content/photoshoots/zinc-cool/input/zinc-cool.jpeg",
         "signed_url": "https://storage.googleapis.com/common-content/photoshoots/zinc-cool/input/zinc-cool.jpeg"
@@ -355,7 +355,7 @@
     {
       "id": "photoshoots-prebuilt-uuid-82122",
       "name": "zinc-cool",
-      "prompt": "A sleek and modern men's locker room shower. The Zinc Men shampoo bottle sits on a built-in shelf made of dark, textured slate. The shower walls are covered in large, matte black tiles, glistening with water droplets. A powerful stream of water is visible in the soft-focus background, and a cloud of steam fills the air, creating a sophisticated, masculine, and revitalizing post-exercise scene",
+      "prompt_used": "A sleek and modern men's locker room shower. The Zinc Men shampoo bottle sits on a built-in shelf made of dark, textured slate. The shower walls are covered in large, matte black tiles, glistening with water droplets. A powerful stream of water is visible in the soft-focus background, and a cloud of steam fills the air, creating a sophisticated, masculine, and revitalizing post-exercise scene",
       "input_product_image": {
         "gcs_uri": "gs://common-content/photoshoots/zinc-cool/input/zinc-cool.jpeg",
         "signed_url": "https://storage.googleapis.com/common-content/photoshoots/zinc-cool/input/zinc-cool.jpeg"
@@ -371,7 +371,7 @@
     {
       "id": "photoshoots-prebuilt-uuid-80008",
       "name": "zinc-cool",
-      "prompt": "A powerful and abstract scene. The Zinc Men shampoo bottle is floating in the center of a swirling vortex of icy-blue liquid energy and crystal-clear water. Fresh mint and tea tree leaves are caught in the dynamic swirl, spinning rapidly around the bottle. The background is a deep, dark navy blue, creating a high-contrast image that represents the intense cleaning power and active ingredients being unleashed",
+      "prompt_used": "A powerful and abstract scene. The Zinc Men shampoo bottle is floating in the center of a swirling vortex of icy-blue liquid energy and crystal-clear water. Fresh mint and tea tree leaves are caught in the dynamic swirl, spinning rapidly around the bottle. The background is a deep, dark navy blue, creating a high-contrast image that represents the intense cleaning power and active ingredients being unleashed",
       "input_product_image": {
         "gcs_uri": "gs://common-content/photoshoots/zinc-cool/input/zinc-cool.jpeg",
         "signed_url": "https://storage.googleapis.com/common-content/photoshoots/zinc-cool/input/zinc-cool.jpeg"
@@ -387,7 +387,7 @@
     {
       "id": "photoshoots-prebuilt-uuid-97095",
       "name": "zinc-cool",
-      "prompt": "A powerful and abstract scene. The Zinc Men shampoo bottle is floating in the center of a swirling vortex of icy-blue liquid energy and crystal-clear water. Fresh mint and tea tree leaves are caught in the dynamic swirl, spinning rapidly around the bottle. The background is a deep, dark navy blue, creating a high-contrast image that represents the intense cleaning power and active ingredients being unleashed",
+      "prompt_used": "A powerful and abstract scene. The Zinc Men shampoo bottle is floating in the center of a swirling vortex of icy-blue liquid energy and crystal-clear water. Fresh mint and tea tree leaves are caught in the dynamic swirl, spinning rapidly around the bottle. The background is a deep, dark navy blue, creating a high-contrast image that represents the intense cleaning power and active ingredients being unleashed",
       "input_product_image": {
         "gcs_uri": "gs://common-content/photoshoots/zinc-cool/input/zinc-cool.jpeg",
         "signed_url": "https://storage.googleapis.com/common-content/photoshoots/zinc-cool/input/zinc-cool.jpeg"
@@ -403,7 +403,7 @@
     {
       "id": "prebuilt-uuid-28099",
       "name": "ellips-shampoo",
-      "prompt": "The purple can of Ellips 'Fruity' Dry Shampoo is nestled comfortably within the soft, elegant folds of a shimmering, deep violet satin fabric. The material drapes and cascades around the can, catching soft, diffused light that highlights its lustrous sheen. The overall atmosphere is luxurious, feminine, and gentle, focusing on the smooth texture and rich color",
+      "prompt_used": "The purple can of Ellips 'Fruity' Dry Shampoo is nestled comfortably within the soft, elegant folds of a shimmering, deep violet satin fabric. The material drapes and cascades around the can, catching soft, diffused light that highlights its lustrous sheen. The overall atmosphere is luxurious, feminine, and gentle, focusing on the smooth texture and rich color",
       "input_product_image": {
         "gcs_uri": "gs://common-content/photoshoots/ellips-shampoo/16X9/input/1.png",
         "signed_url": "https://storage.googleapis.com/common-content/photoshoots/ellips-shampoo/16X9/input/1.png"
@@ -419,7 +419,7 @@
     {
       "id": "prebuilt-uuid-85159",
       "name": "ellips-shampoo",
-      "prompt": "The purple can of Ellips 'Fruity' Dry Shampoo is lying on its side on a plush, fluffy white faux-fur rug. Next to it rests a natural wooden paddle hairbrush and a small, elegant bowl containing a few fresh blackberries and blueberries, subtly hinting at the 'fruity' scent. The scene is shot from a top-down angle, bathed in bright, clean morning light, creating a chic and cozy 'getting ready' vanity scene",
+      "prompt_used": "The purple can of Ellips 'Fruity' Dry Shampoo is lying on its side on a plush, fluffy white faux-fur rug. Next to it rests a natural wooden paddle hairbrush and a small, elegant bowl containing a few fresh blackberries and blueberries, subtly hinting at the 'fruity' scent. The scene is shot from a top-down angle, bathed in bright, clean morning light, creating a chic and cozy 'getting ready' vanity scene",
       "input_product_image": {
         "gcs_uri": "gs://common-content/photoshoots/ellips-shampoo/16X9/input/1.png",
         "signed_url": "https://storage.googleapis.com/common-content/photoshoots/ellips-shampoo/16X9/input/1.png"
@@ -435,7 +435,7 @@
     {
       "id": "prebuilt-uuid-64784",
       "name": "ellips-shampoo",
-      "prompt": "The purple can of Ellips 'Fruity' Dry Shampoo is lying on its side on a plush, fluffy white faux-fur rug. Next to it rests a natural wooden paddle hairbrush and a small, elegant bowl containing a few fresh blackberries and blueberries, subtly hinting at the 'fruity' scent. The scene is shot from a top-down angle, bathed in bright, clean morning light, creating a chic and cozy 'getting ready' vanity scene",
+      "prompt_used": "The purple can of Ellips 'Fruity' Dry Shampoo is lying on its side on a plush, fluffy white faux-fur rug. Next to it rests a natural wooden paddle hairbrush and a small, elegant bowl containing a few fresh blackberries and blueberries, subtly hinting at the 'fruity' scent. The scene is shot from a top-down angle, bathed in bright, clean morning light, creating a chic and cozy 'getting ready' vanity scene",
       "input_product_image": {
         "gcs_uri": "gs://common-content/photoshoots/ellips-shampoo/16X9/input/1.png",
         "signed_url": "https://storage.googleapis.com/common-content/photoshoots/ellips-shampoo/16X9/input/1.png"
@@ -451,7 +451,7 @@
     {
       "id": "prebuilt-uuid-55401",
       "name": "ellips-shampoo",
-      "prompt": "The purple can of Ellips 'Fruity' Dry Shampoo is placed centrally on a modern, cylindrical pedestal. The scene is composed of bold, geometric shapes, including large, rough-textured rocks and stylized tropical leaves, all in a monochromatic palette of vibrant purples, deep plums, and soft lavenders. The lighting is sharp, casting distinct shadows and creating a trendy, high-fashion look",
+      "prompt_used": "The purple can of Ellips 'Fruity' Dry Shampoo is placed centrally on a modern, cylindrical pedestal. The scene is composed of bold, geometric shapes, including large, rough-textured rocks and stylized tropical leaves, all in a monochromatic palette of vibrant purples, deep plums, and soft lavenders. The lighting is sharp, casting distinct shadows and creating a trendy, high-fashion look",
       "input_product_image": {
         "gcs_uri": "gs://common-content/photoshoots/ellips-shampoo/1X1-slant/input/1.png",
         "signed_url": "https://storage.googleapis.com/common-content/photoshoots/ellips-shampoo/1X1-slant/input/1.png"
@@ -467,7 +467,7 @@
     {
       "id": "prebuilt-uuid-61415",
       "name": "ellips-shampoo",
-      "prompt": "The purple can of Ellips 'Fruity' Dry Shampoo is placed centrally on a modern, cylindrical pedestal. The scene is composed of bold, geometric shapes, including large, rough-textured rocks and stylized tropical leaves, all in a monochromatic palette of vibrant purples, deep plums, and soft lavenders. The lighting is sharp, casting distinct shadows and creating a trendy, high-fashion look",
+      "prompt_used": "The purple can of Ellips 'Fruity' Dry Shampoo is placed centrally on a modern, cylindrical pedestal. The scene is composed of bold, geometric shapes, including large, rough-textured rocks and stylized tropical leaves, all in a monochromatic palette of vibrant purples, deep plums, and soft lavenders. The lighting is sharp, casting distinct shadows and creating a trendy, high-fashion look",
       "input_product_image": {
         "gcs_uri": "gs://common-content/photoshoots/ellips-shampoo/1X1/input/1.jpeg",
         "signed_url": "https://storage.googleapis.com/common-content/photoshoots/ellips-shampoo/1X1/input/1.jpeg"
@@ -483,7 +483,7 @@
     {
       "id": "prebuilt-uuid-17028",
       "name": "ellips-shampoo",
-      "prompt": "The purple can of Ellips 'Fruity' Dry Shampoo is nestled comfortably within the soft, elegant folds of a shimmering, deep violet satin fabric. The material drapes and cascades around the can, catching soft, diffused light that highlights its lustrous sheen. The overall atmosphere is luxurious, feminine, and gentle, focusing on the smooth texture and rich color",
+      "prompt_used": "The purple can of Ellips 'Fruity' Dry Shampoo is nestled comfortably within the soft, elegant folds of a shimmering, deep violet satin fabric. The material drapes and cascades around the can, catching soft, diffused light that highlights its lustrous sheen. The overall atmosphere is luxurious, feminine, and gentle, focusing on the smooth texture and rich color",
       "input_product_image": {
         "gcs_uri": "gs://common-content/photoshoots/ellips-shampoo/1X1/input/1.jpeg",
         "signed_url": "https://storage.googleapis.com/common-content/photoshoots/ellips-shampoo/1X1/input/1.jpeg"
@@ -499,7 +499,7 @@
     {
       "id": "prebuilt-uuid-92650",
       "name": "ellips-shampoo",
-      "prompt": "The purple can of Ellips 'Fruity' Dry Shampoo is lying on its side on a plush, fluffy white faux-fur rug. Next to it rests a natural wooden paddle hairbrush and a small, elegant bowl containing a few fresh blackberries and blueberries, subtly hinting at the fruity scent. The scene is shot from a top-down angle, bathed in bright, clean morning light, creating a chic and cozy getting ready vanity scene",
+      "prompt_used": "The purple can of Ellips 'Fruity' Dry Shampoo is lying on its side on a plush, fluffy white faux-fur rug. Next to it rests a natural wooden paddle hairbrush and a small, elegant bowl containing a few fresh blackberries and blueberries, subtly hinting at the fruity scent. The scene is shot from a top-down angle, bathed in bright, clean morning light, creating a chic and cozy getting ready vanity scene",
       "input_product_image": {
         "gcs_uri": "gs://common-content/photoshoots/ellips-shampoo/1X1/input/1.jpeg",
         "signed_url": "https://storage.googleapis.com/common-content/photoshoots/ellips-shampoo/1X1/input/1.jpeg"
@@ -515,7 +515,7 @@
     {
       "id": "prebuilt-uuid-66289",
       "name": "ellips-shampoo",
-      "prompt": "On a pristine white marble vanity, a thick, beautifully crafted fishtail braid of shiny, healthy hair black lies elegantly coiled. The purple can of Ellips Fruity Dry Shampoo stands beside the braid, presented as an essential styling tool. A few loose, fresh blueberries are scattered artfully on the marble to hint at the scent. The composition is clean, sophisticated, and portrays the product as a key to achieving beautiful, styled hair",
+      "prompt_used": "On a pristine white marble vanity, a thick, beautifully crafted fishtail braid of shiny, healthy hair black lies elegantly coiled. The purple can of Ellips Fruity Dry Shampoo stands beside the braid, presented as an essential styling tool. A few loose, fresh blueberries are scattered artfully on the marble to hint at the scent. The composition is clean, sophisticated, and portrays the product as a key to achieving beautiful, styled hair",
       "input_product_image": {
         "gcs_uri": "gs://common-content/photoshoots/ellips-shampoo/1X1/input/1.jpeg",
         "signed_url": "https://storage.googleapis.com/common-content/photoshoots/ellips-shampoo/1X1/input/1.jpeg"
@@ -531,7 +531,7 @@
     {
       "id": "prebuilt-uuid-57763",
       "name": "ellips-shampoo",
-      "prompt": "On a pristine white marble vanity, a thick, beautifully crafted fishtail braid of shiny, healthy hair black lies elegantly coiled. The purple can of Ellips Fruity Dry Shampoo stands beside the braid, presented as an essential styling tool. A few loose, fresh blueberries are scattered artfully on the marble to hint at the scent. The composition is clean, sophisticated, and portrays the product as a key to achieving beautiful, styled hair",
+      "prompt_used": "On a pristine white marble vanity, a thick, beautifully crafted fishtail braid of shiny, healthy hair black lies elegantly coiled. The purple can of Ellips Fruity Dry Shampoo stands beside the braid, presented as an essential styling tool. A few loose, fresh blueberries are scattered artfully on the marble to hint at the scent. The composition is clean, sophisticated, and portrays the product as a key to achieving beautiful, styled hair",
       "input_product_image": {
         "gcs_uri": "gs://common-content/photoshoots/ellips-shampoo/1X1/input/1.jpeg",
         "signed_url": "https://storage.googleapis.com/common-content/photoshoots/ellips-shampoo/1X1/input/1.jpeg"
@@ -547,7 +547,7 @@
     {
       "id": "prebuilt-uuid-97358",
       "name": "ellips-shampoo",
-      "prompt": "On a pristine white marble vanity, a thick, beautifully crafted fishtail braid of shiny, healthy hair black lies elegantly coiled. The purple can of Ellips Fruity Dry Shampoo stands beside the braid, presented as an essential styling tool. A few loose, fresh blueberries are scattered artfully on the marble to hint at the scent. The composition is clean, sophisticated, and portrays the product as a key to achieving beautiful, styled hair",
+      "prompt_used": "On a pristine white marble vanity, a thick, beautifully crafted fishtail braid of shiny, healthy hair black lies elegantly coiled. The purple can of Ellips Fruity Dry Shampoo stands beside the braid, presented as an essential styling tool. A few loose, fresh blueberries are scattered artfully on the marble to hint at the scent. The composition is clean, sophisticated, and portrays the product as a key to achieving beautiful, styled hair",
       "input_product_image": {
         "gcs_uri": "gs://common-content/photoshoots/ellips-shampoo/9X16/input/1.png",
         "signed_url": "https://storage.googleapis.com/common-content/photoshoots/ellips-shampoo/9X16/input/1.png"
@@ -563,7 +563,7 @@
     {
       "id": "prebuilt-uuid-47672",
       "name": "ellips-shampoo",
-      "prompt": "The purple can of Ellips 'Fruity' Dry Shampoo is lying on its side on a plush, fluffy white faux-fur rug. Next to it rests a natural wooden paddle hairbrush and a small, elegant bowl containing a few fresh blackberries and blueberries, subtly hinting at the 'fruity' scent. The scene is shot from a top-down angle, bathed in bright, clean morning light, creating a chic and cozy 'getting ready' vanity scene",
+      "prompt_used": "The purple can of Ellips 'Fruity' Dry Shampoo is lying on its side on a plush, fluffy white faux-fur rug. Next to it rests a natural wooden paddle hairbrush and a small, elegant bowl containing a few fresh blackberries and blueberries, subtly hinting at the 'fruity' scent. The scene is shot from a top-down angle, bathed in bright, clean morning light, creating a chic and cozy 'getting ready' vanity scene",
       "input_product_image": {
         "gcs_uri": "gs://common-content/photoshoots/ellips-shampoo/9X16/input/1.png",
         "signed_url": "https://storage.googleapis.com/common-content/photoshoots/ellips-shampoo/9X16/input/1.png"
@@ -579,7 +579,7 @@
     {
       "id": "prebuilt-uuid-03805",
       "name": "ellips-shampoo",
-      "prompt": "The purple can of Ellips 'Fruity' Dry Shampoo is placed centrally on a modern, cylindrical pedestal. The scene is composed of bold, geometric shapes, including large, rough-textured rocks and stylized tropical leaves, all in a monochromatic palette of vibrant purples, deep plums, and soft lavenders. The lighting is sharp, casting distinct shadows and creating a trendy, high-fashion look",
+      "prompt_used": "The purple can of Ellips 'Fruity' Dry Shampoo is placed centrally on a modern, cylindrical pedestal. The scene is composed of bold, geometric shapes, including large, rough-textured rocks and stylized tropical leaves, all in a monochromatic palette of vibrant purples, deep plums, and soft lavenders. The lighting is sharp, casting distinct shadows and creating a trendy, high-fashion look",
       "input_product_image": {
         "gcs_uri": "gs://common-content/photoshoots/ellips-shampoo/9X16/input/1.png",
         "signed_url": "https://storage.googleapis.com/common-content/photoshoots/ellips-shampoo/9X16/input/1.png"
@@ -595,7 +595,7 @@
     {
       "id": "prebuilt-uuid-81164",
       "name": "larutan",
-      "prompt": "A can of Larutan Cap Kaki Tiga Lime Flavor is at the center of a dynamic, high-speed splash of crystal-clear water. Surrounding the can are vibrant, juicy slices of fresh lime and lemon, caught in mid-air by the splash. A few fresh, green mint leaves are also floating in the composition, and the can is glistening with cold condensation droplets. The background is a bright, refreshing gradient of teal and aqua, creating a cool and energetic atmosphere",
+      "prompt_used": "A can of Larutan Cap Kaki Tiga Lime Flavor is at the center of a dynamic, high-speed splash of crystal-clear water. Surrounding the can are vibrant, juicy slices of fresh lime and lemon, caught in mid-air by the splash. A few fresh, green mint leaves are also floating in the composition, and the can is glistening with cold condensation droplets. The background is a bright, refreshing gradient of teal and aqua, creating a cool and energetic atmosphere",
       "input_product_image": {
         "gcs_uri": "gs://common-content/photoshoots/larutan/1X1/input/1.jpg",
         "signed_url": "https://storage.googleapis.com/common-content/photoshoots/larutan/1X1/input/1.jpg"
@@ -611,7 +611,7 @@
     {
       "id": "prebuilt-uuid-28847",
       "name": "larutan",
-      "prompt": "The can of Larutan Cap Kaki Tiga Lime Flavor is plunging into icy, sparkling water, creating an explosive upward splash. Whole limes, juicy lime halves, and a handful of clear ice cubes are bursting out of the water along with the splash. Fresh mint leaves are scattered throughout the scene, and the can is covered in a frosty layer of condensation. The entire scene is set against a bright cyan background with a subtle glow, emphasizing a feeling of ultimate refreshment",
+      "prompt_used": "The can of Larutan Cap Kaki Tiga Lime Flavor is plunging into icy, sparkling water, creating an explosive upward splash. Whole limes, juicy lime halves, and a handful of clear ice cubes are bursting out of the water along with the splash. Fresh mint leaves are scattered throughout the scene, and the can is covered in a frosty layer of condensation. The entire scene is set against a bright cyan background with a subtle glow, emphasizing a feeling of ultimate refreshment",
       "input_product_image": {
         "gcs_uri": "gs://common-content/photoshoots/larutan/1X1/input/1.jpg",
         "signed_url": "https://storage.googleapis.com/common-content/photoshoots/larutan/1X1/input/1.jpg"
@@ -627,7 +627,7 @@
     {
       "id": "prebuilt-uuid-35832",
       "name": "larutan",
-      "prompt": "The can of Larutan Cap Kaki Tiga Lime Flavor, dewy with condensation, sits on a wet, reflective surface. A graceful splash of clean water curves up and behind the can. Artfully arranged around its base and floating in the air are fresh lime wedges and several floating mint leaves. The background is a clean, bright aqua-green gradient, creating a crisp and modern commercial look",
+      "prompt_used": "The can of Larutan Cap Kaki Tiga Lime Flavor, dewy with condensation, sits on a wet, reflective surface. A graceful splash of clean water curves up and behind the can. Artfully arranged around its base and floating in the air are fresh lime wedges and several floating mint leaves. The background is a clean, bright aqua-green gradient, creating a crisp and modern commercial look",
       "input_product_image": {
         "gcs_uri": "gs://common-content/photoshoots/larutan/1X1/input/1.jpg",
         "signed_url": "https://storage.googleapis.com/common-content/photoshoots/larutan/1X1/input/1.jpg"
@@ -643,7 +643,7 @@
     {
       "id": "prebuilt-uuid-11117",
       "name": "larutan",
-      "prompt": "A can of Larutan Cap Kaki Tiga Lime Flavor is at the center of a dynamic, high-speed splash of crystal-clear water. Surrounding the can are vibrant, juicy slices of fresh lime and lemon, caught in mid-air by the splash. A few fresh, green mint leaves are also floating in the composition, and the can is glistening with cold condensation droplets. The background is a bright, refreshing gradient of teal and aqua, creating a cool and energetic atmosphere",
+      "prompt_used": "A can of Larutan Cap Kaki Tiga Lime Flavor is at the center of a dynamic, high-speed splash of crystal-clear water. Surrounding the can are vibrant, juicy slices of fresh lime and lemon, caught in mid-air by the splash. A few fresh, green mint leaves are also floating in the composition, and the can is glistening with cold condensation droplets. The background is a bright, refreshing gradient of teal and aqua, creating a cool and energetic atmosphere",
       "input_product_image": {
         "gcs_uri": "gs://common-content/photoshoots/larutan/1X1/input/1.jpg",
         "signed_url": "https://storage.googleapis.com/common-content/photoshoots/larutan/1X1/input/1.jpg"
@@ -659,7 +659,7 @@
     {
       "id": "prebuilt-uuid-49117",
       "name": "larutan",
-      "prompt": "The can of Larutan Cap Kaki Tiga Lime Flavor is plunging into icy, sparkling water, creating an explosive upward splash. Whole limes, juicy lime halves, and a handful of clear ice cubes are bursting out of the water along with the splash. Fresh mint leaves are scattered throughout the scene, and the can is covered in a frosty layer of condensation. The entire scene is set against a bright cyan background with a subtle glow, emphasizing a feeling of ultimate refreshment",
+      "prompt_used": "The can of Larutan Cap Kaki Tiga Lime Flavor is plunging into icy, sparkling water, creating an explosive upward splash. Whole limes, juicy lime halves, and a handful of clear ice cubes are bursting out of the water along with the splash. Fresh mint leaves are scattered throughout the scene, and the can is covered in a frosty layer of condensation. The entire scene is set against a bright cyan background with a subtle glow, emphasizing a feeling of ultimate refreshment",
       "input_product_image": {
         "gcs_uri": "gs://common-content/photoshoots/larutan/1X1/input/1.jpg",
         "signed_url": "https://storage.googleapis.com/common-content/photoshoots/larutan/1X1/input/1.jpg"
@@ -675,7 +675,7 @@
     {
       "id": "prebuilt-uuid-78914",
       "name": "larutan",
-      "prompt": "The can of Larutan Cap Kaki Tiga Lime Flavor, dewy with condensation, sits on a wet, reflective surface. A graceful splash of clean water curves up and behind the can. Artfully arranged around its base and floating in the air are fresh lime wedges and several floating mint leaves. The background is a clean, bright aqua-green gradient, creating a crisp and modern commercial look",
+      "prompt_used": "The can of Larutan Cap Kaki Tiga Lime Flavor, dewy with condensation, sits on a wet, reflective surface. A graceful splash of clean water curves up and behind the can. Artfully arranged around its base and floating in the air are fresh lime wedges and several floating mint leaves. The background is a clean, bright aqua-green gradient, creating a crisp and modern commercial look",
       "input_product_image": {
         "gcs_uri": "gs://common-content/photoshoots/larutan/1X1/input/1.jpg",
         "signed_url": "https://storage.googleapis.com/common-content/photoshoots/larutan/1X1/input/1.jpg"
@@ -691,7 +691,7 @@
     {
       "id": "prebuilt-uuid-76785",
       "name": "nastar",
-      "prompt": "the canister of Kino Nastar is floating above a smooth, frosted, cream-colored surface. A warm, golden light shines from beneath the canister, casting a soft, inviting glow. The background is a vibrant, sunny yellow gradient, with a few pineapples are suspended in the air, looking rich and delicious",
+      "prompt_used": "the canister of Kino Nastar is floating above a smooth, frosted, cream-colored surface. A warm, golden light shines from beneath the canister, casting a soft, inviting glow. The background is a vibrant, sunny yellow gradient, with a few pineapples are suspended in the air, looking rich and delicious",
       "input_product_image": {
         "gcs_uri": "gs://common-content/photoshoots/nastar/1X1/input/1.png",
         "signed_url": "https://storage.googleapis.com/common-content/photoshoots/nastar/1X1/input/1.png"
@@ -707,7 +707,7 @@
     {
       "id": "prebuilt-uuid-74805",
       "name": "nastar",
-      "prompt": "A top-down flat lay composition on a clean white marble surface. The Kino Nastar canister is placed centrally, artfully surrounded by its deconstructed ingredients: a bright, whole pineapple with its green crown, a small glass bowl of glistening pineapple jam, a cinnamon stick, and a star anise. A few perfectly formed nastar cakes are arranged in a neat line, creating a sophisticated and appetizing image",
+      "prompt_used": "A top-down flat lay composition on a clean white marble surface. The Kino Nastar canister is placed centrally, artfully surrounded by its deconstructed ingredients: a bright, whole pineapple with its green crown, a small glass bowl of glistening pineapple jam, a cinnamon stick, and a star anise. A few perfectly formed nastar cakes are arranged in a neat line, creating a sophisticated and appetizing image",
       "input_product_image": {
         "gcs_uri": "gs://common-content/photoshoots/nastar/1X1/input/1.png",
         "signed_url": "https://storage.googleapis.com/common-content/photoshoots/nastar/1X1/input/1.png"
@@ -723,7 +723,7 @@
     {
       "id": "prebuilt-uuid-68975",
       "name": "nastar",
-      "prompt": "The canister of Kino Nastar is placed on a clean, white-washed wooden shelf. Behind it, a large, fresh green pineapple leaf leans against the wall, adding a touch of vibrant nature. Next to the canister, a few perfect, golden-brown nastar cakes are arranged neatly on a small woven rattan coaster. The scene is filled with bright, natural morning light, creating a fresh, cheerful, and appetizing look",
+      "prompt_used": "The canister of Kino Nastar is placed on a clean, white-washed wooden shelf. Behind it, a large, fresh green pineapple leaf leans against the wall, adding a touch of vibrant nature. Next to the canister, a few perfect, golden-brown nastar cakes are arranged neatly on a small woven rattan coaster. The scene is filled with bright, natural morning light, creating a fresh, cheerful, and appetizing look",
       "input_product_image": {
         "gcs_uri": "gs://common-content/photoshoots/nastar/1X1/input/1.png",
         "signed_url": "https://storage.googleapis.com/common-content/photoshoots/nastar/1X1/input/1.png"
@@ -739,7 +739,7 @@
     {
       "id": "prebuilt-uuid-37212",
       "name": "ovale-mask",
-      "prompt": "The Ovale Clay Mask sachet is standing upright on a sleek, light grey marble vanity shelf. To one side, a small, fluffy white towel is neatly rolled. On the other side, a minimalist matte black tray holds a few pink Himalayan salt crystals and a single piece of natural charcoal. The background is a clean, out-of-focus white tiled wall, and the lighting is bright and serene, evoking a clean, modern spa",
+      "prompt_used": "The Ovale Clay Mask sachet is standing upright on a sleek, light grey marble vanity shelf. To one side, a small, fluffy white towel is neatly rolled. On the other side, a minimalist matte black tray holds a few pink Himalayan salt crystals and a single piece of natural charcoal. The background is a clean, out-of-focus white tiled wall, and the lighting is bright and serene, evoking a clean, modern spa",
       "input_product_image": {
         "gcs_uri": "gs://common-content/photoshoots/ovale-mask/1X1/input/1.jpeg",
         "signed_url": "https://storage.googleapis.com/common-content/photoshoots/ovale-mask/1X1/input/1.jpeg"
@@ -755,7 +755,7 @@
     {
       "id": "prebuilt-uuid-17870",
       "name": "ovale-mask",
-      "prompt": "The Ovale Clay Mask sachet is placed vertically on a surface that is perfectly split down the middle. The left side is a solid surface made of shimmering, crystalline pink Himalayan salt. The right side is a smooth, matte, dark charcoal-colored surface. The lighting is clean and direct, emphasizing the dramatic textural and color contrast between the two halves, visually representing the mask's purifying power and key ingredients.",
+      "prompt_used": "The Ovale Clay Mask sachet is placed vertically on a surface that is perfectly split down the middle. The left side is a solid surface made of shimmering, crystalline pink Himalayan salt. The right side is a smooth, matte, dark charcoal-colored surface. The lighting is clean and direct, emphasizing the dramatic textural and color contrast between the two halves, visually representing the mask's purifying power and key ingredients.",
       "input_product_image": {
         "gcs_uri": "gs://common-content/photoshoots/ovale-mask/1X1/input/1.jpeg",
         "signed_url": "https://storage.googleapis.com/common-content/photoshoots/ovale-mask/1X1/input/1.jpeg"
@@ -771,7 +771,7 @@
     {
       "id": "prebuilt-uuid-16454",
       "name": "ovale-mask",
-      "prompt": "A minimalist flat lay composition on a textured, light grey concrete background. The Ovale Clay Mask sachet is placed in the center. A beautiful, artistic smear of soft pink clay creates a graceful arc to one side of the sachet. A small, neat pile of coarse pink Himalayan salt crystals and two pieces of matte black charcoal are arranged artfully near the bottom. The composition is clean, modern, and highlights the natural ingredients with a strong textural contrast",
+      "prompt_used": "A minimalist flat lay composition on a textured, light grey concrete background. The Ovale Clay Mask sachet is placed in the center. A beautiful, artistic smear of soft pink clay creates a graceful arc to one side of the sachet. A small, neat pile of coarse pink Himalayan salt crystals and two pieces of matte black charcoal are arranged artfully near the bottom. The composition is clean, modern, and highlights the natural ingredients with a strong textural contrast",
       "input_product_image": {
         "gcs_uri": "gs://common-content/photoshoots/ovale-mask/1X1/input/1.jpeg",
         "signed_url": "https://storage.googleapis.com/common-content/photoshoots/ovale-mask/1X1/input/1.jpeg"

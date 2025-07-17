@@ -19,6 +19,7 @@ import {
   GetSavedProductPhotoshootResultsResponse,
   SaveProductPhotoshootResultRequest,
   SaveProductPhotoshootResultResponse,
+  SavedProductPhotoshootResult,
   SuggestProductPhotoshootPromptRequest,
   SuggestProductPhotoshootPromptResponse,
 } from "@/types/product-photoshoot";
@@ -248,6 +249,18 @@ class ProductPhotoshootService extends BaseApiService {
   ): Promise<GetSavedProductPhotoshootResultsResponse | null> {
     return this.get<GetSavedProductPhotoshootResultsResponse>(
       `product-photoshoot/team/${teamId}`
+    );
+  }
+
+  async getById(
+    teamId: string,
+    photoshootId: string
+  ): Promise<SavedProductPhotoshootResult | null> {
+    const products = await this.get<GetSavedProductPhotoshootResultsResponse>(
+      `product-photoshoot/team/${teamId}`
+    );
+    return (
+      products.product_photoshoots.find((p) => p.id === photoshootId) ?? null
     );
   }
 }

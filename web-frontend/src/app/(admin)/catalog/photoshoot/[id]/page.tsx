@@ -1,3 +1,4 @@
+import { getPhotoshootAction } from "@/actions/product-photoshoot";
 import { TitleBar } from "@/components/title-bar";
 import samples from "@/data/prebuilt_product_photoshoot_pairs.json";
 import Image from "next/image";
@@ -9,9 +10,9 @@ export default async function Page({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const photoshoot = id.startsWith("prebuilt")
-    ? samples.product_photoshoots.find((p) => p.id === id)
-    : null;
+  const photoshoot =
+    samples.product_photoshoots.find((p) => p.id === id) ??
+    (await getPhotoshootAction(id));
 
   if (!photoshoot) {
     notFound();
@@ -49,7 +50,7 @@ export default async function Page({
       </div>
       <div className="mt-8">
         <h2 className="text-2xl font-semibold mb-4">Prompt</h2>
-        <p className="text-muted-foreground">{photoshoot.prompt}</p>
+        <p className="text-muted-foreground">{photoshoot.prompt_used}</p>
         <h2 className="text-2xl font-semibold mt-8 mb-4">Aspect Ratio</h2>
         <p className="text-muted-foreground">{photoshoot.aspect_ratio}</p>
       </div>

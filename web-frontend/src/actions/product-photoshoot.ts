@@ -37,3 +37,14 @@ export async function listPhotoshootsAction() {
   }
   return api.productPhotoshoot.list(session.metadata.activeTeamId);
 }
+
+export async function getPhotoshootAction(photoshootId: string) {
+  const session = await auth();
+  if (!session?.metadata?.activeTeamId) {
+    throw new Error("No active team found");
+  }
+  return api.productPhotoshoot.getById(
+    session.metadata.activeTeamId,
+    photoshootId
+  );
+}

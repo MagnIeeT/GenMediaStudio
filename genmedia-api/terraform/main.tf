@@ -44,3 +44,10 @@ resource "google_artifact_registry_repository" "genmedia_api_repo" {
   description   = "Docker repository for GenMedia API"
   format        = "DOCKER"
 }
+
+resource "google_artifact_registry_repository" "genstudio_frontend_repo" {
+  location      = "asia-southeast1"
+  repository_id = "genstudio-frontend"
+  description   = "Docker repository for GenStudio Frontend"
+  format        = "DOCKER"
+}

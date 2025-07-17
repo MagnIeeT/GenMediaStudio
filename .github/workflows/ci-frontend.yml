@@ -63,7 +63,6 @@ jobs:
             ${{ runner.os }}-playwright-nodejs-
 
       - name: Install Playwright Browsers and Dependencies
-        if: steps.cache-playwright.outputs.cache-hit != 'true'
         run: npx playwright install --with-deps
 
       - name: Prepare environment variables

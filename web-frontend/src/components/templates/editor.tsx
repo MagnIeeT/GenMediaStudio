@@ -512,7 +512,7 @@ export default function Editor() {
         y: 100,
         width: 100,
         height: 100,
-        fill: "blue",
+        fill: "#0000ff",
         id: `shape${elements.length + 1}`,
         type: "shape",
         shapeType: "rect",

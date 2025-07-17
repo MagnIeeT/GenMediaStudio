@@ -49,7 +49,6 @@ async def main():
             print(f"Person Image Result: {json.dumps(person_image_data, indent=2)}")
             assert len(person_image_data) > 0
             assert "gcs_uri" in person_image_data[0]
-            person_gcs_uri = person_image_data[0]["gcs_uri"]
             person_filename = person_image_data[0]["image_url"].split("/")[-1]
 
             # Process product image result
@@ -69,9 +68,9 @@ async def main():
             vton_task = client.call_tool(
                 "virtual_try_on",
                 {
-                    "person_image": person_gcs_uri,
+                    "person_image": "https://images.pexels.com/photos/2787341/pexels-photo-2787341.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2",
                     "product_image": product_gcs_uri,
-                    "person_image_mime_type": "image/png",
+                    "person_image_mime_type": "image/jpeg",
                     "product_image_mime_type": "image/png",
                     "add_watermark": False,
                 },
@@ -92,7 +91,12 @@ async def main():
             )
 
             # --- Process and Assert Results from Parallel Tests ---
-            get_url_result, vton_result, suggestion_result, brand_info_result = results
+            (
+                get_url_result,
+                vton_result,
+                suggestion_result,
+                brand_info_result,
+            ) = results
 
             # Test 3 Result
             print("\n--- Test 3 Result (from parallel execution) ---")

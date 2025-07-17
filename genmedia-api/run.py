@@ -17,6 +17,12 @@ from app import photoshoot_service
 from app import brand_kit as brand_kit_service
 from app import ad_generation_service
 from app.db import get_db
+from app.brand_kit import BrandKitCreate
+import httpx
+from app.prompts import (
+    DEFAULT_AD_PROMPT_WITH_URL,
+    DEFAULT_AD_PROMPT_WITHOUT_URL,
+)
 from google.cloud import storage
 
 load_dotenv()
@@ -25,13 +31,68 @@ app = create_app()
 mcp: FastMCP = FastMCP(name="GenMediaAPI")
 
 
+def create_brand_kit_tool(
+    team_id: str,
+    name: str,
+    primary_color: str,
+    secondary_color: str,
+    accent_color: str,
+    primary_logo: str,
+    font_family: str,
+    secondary_logo: str = None,
+    web_source: str = None,
+):
+    """
+    Creates a new brand kit for a specified team, storing its assets and guidelines.
+
+    This tool is used to establish a new brand identity within the system, which can
+    then be used by other generative tools to ensure brand consistency.
+
+    Args:
+        team_id: The identifier for the team that will own the brand kit.
+        name: The name of the brand kit (e.g., "Summer Campaign", "Corporate Style").
+        primary_color: The primary color of the brand in hex format (e.g., "#FFFFFF").
+        secondary_color: The secondary color of the brand in hex format.
+        accent_color: The accent color for highlights and call-to-actions.
+        primary_logo: The filename or identifier for the primary logo.
+        font_family: The primary font family to be used (e.g., "Arial", "Roboto").
+        secondary_logo: Optional secondary logo filename or identifier.
+        web_source: Optional URL to a website to be used as a source for brand analysis.
+
+    Returns:
+        A dictionary containing the full details of the newly created brand kit,
+        including its unique ID.
+    """
+    # Get a Firestore client instance
+    db_client = next(get_db())
+
+    # Create a data object that matches the Pydantic model for validation
+    brand_kit_create = BrandKitCreate(
+        name=name,
+        colors={
+            "primary_color": primary_color,
+            "secondary_color": secondary_color,
+            "accent_color": accent_color,
+        },
+        logo_set={"primary_logo": primary_logo, "secondary_logo": secondary_logo},
+        font_family=font_family,
+        web_source=web_source,
+    )
+
+    # Call the service function to create the brand kit in the database
+    brand_kit = brand_kit_service.create_brand_kit(team_id, brand_kit_create, db_client)
+
+    # Return the created brand kit as a dictionary
+    return brand_kit.model_dump()
+
+
 async def suggest_ad_prompt_tool(
     prompt: str,
     team_id: str,
     brand_kit_id: str = None,
     gemini_model: str = "gemini-2.5-flash",
-    gemini_prompt_with_url: str = None,
-    gemini_prompt_without_url: str = None,
+    gemini_prompt_with_url: str = DEFAULT_AD_PROMPT_WITH_URL,
+    gemini_prompt_without_url: str = DEFAULT_AD_PROMPT_WITHOUT_URL,
 ):
     """
     Generate an enhanced ad prompt using brand kit guidelines and website analysis with Gemini AI.
@@ -58,8 +119,10 @@ async def suggest_ad_prompt_tool(
                 gemini_model_name=gemini_model,
                 project_id=gcp_project_id,
                 location=gcp_location,
-                prompt_template_with_url=gemini_prompt_with_url,
-                prompt_template_without_url=gemini_prompt_without_url,
+                prompt_template_with_url=gemini_prompt_with_url
+                or DEFAULT_AD_PROMPT_WITH_URL,
+                prompt_template_without_url=gemini_prompt_without_url
+                or DEFAULT_AD_PROMPT_WITHOUT_URL,
             )
         )
 
@@ -72,7 +135,7 @@ async def suggest_ad_prompt_tool(
         }
 
     except Exception as e:
-        raise ValueError(f"Failed to suggest ad prompt: {str(e)}")
+        return {"error": f"Failed to suggest ad prompt: {str(e)}"}
 
 
 def generate_ad_tool(prompt: str, brand_kit_id: str = None):
@@ -97,7 +160,7 @@ def _handle_image_input(
     default_folder: str,
 ) -> Tuple[str, Optional[bytes]]:
     """
-    Handles image input, which can be a GCS URI or a base64 encoded string.
+    Handles image input, which can be a GCS URI, a base64 encoded string, or an HTTP URL.
     """
     if image_input.startswith("gs://"):
         gcs_uri = image_input
@@ -108,6 +171,18 @@ def _handle_image_input(
         if not blob.exists():
             raise ValueError(f"Image not found in GCS at {gcs_uri}")
         image_bytes = blob.download_as_bytes()
+        return gcs_uri, image_bytes
+    elif image_input.startswith("http"):
+        response = httpx.get(image_input)
+        response.raise_for_status()
+        image_bytes = response.content
+        image_base64 = base64.b64encode(image_bytes).decode("utf-8")
+        _, gcs_uri = upload_base64_to_gcs(
+            bucket_name=bucket_name,
+            base64_string=image_base64,
+            default_folder=default_folder,
+            mime_type=mime_type,
+        )
         return gcs_uri, image_bytes
     else:
         if not mime_type:
@@ -499,6 +574,7 @@ mcp.tool(
 mcp.tool(extract_brand_info_tool, name="extract_brand_info_from_url")
 mcp.tool(suggest_ad_prompt_tool, name="suggest_ad_prompt")
 mcp.tool(generate_ad_tool, name="generate_ad")
+mcp.tool(create_brand_kit_tool, name="create_brand_kit")
 
 mcp_app = mcp.http_app(path="/mcp", stateless_http=True)
 app.mount("/mcp-server", mcp_app)

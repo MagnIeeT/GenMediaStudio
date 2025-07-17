@@ -36,9 +36,12 @@ def get_brand_kit_route(
 
 @router.get("/brand-kits/team/{team_id}", response_model=list[bk.BrandKit])
 def get_all_brand_kits_route(
-    team_id: str, db_client: firestore.Client = Depends(db.get_db)
+    team_id: str,
+    db_client: firestore.Client = Depends(db.get_db),
+    page: int = 1,
+    page_size: int = 10,
 ):
-    return bk.get_all_brand_kits(team_id, db_client)
+    return bk.get_all_brand_kits(team_id, db_client, page, page_size)
 
 
 @router.put(

@@ -124,12 +124,16 @@ def get_brand_kit(
 
 
 def get_all_brand_kits(
-    team_id: str, db: firestore.Client = Depends(db.get_db)
+    team_id: str,
+    db: firestore.Client = Depends(db.get_db),
+    page: int = 1,
+    page_size: int = 10,
 ) -> list[BrandKit]:
     brand_kits_collection = (
         db.collection("teams").document(team_id).collection("brand_kits")
     )
-    return [BrandKit(**doc.to_dict()) for doc in brand_kits_collection.stream()]
+    query = brand_kits_collection.limit(page_size).offset((page - 1) * page_size)
+    return [BrandKit(**doc.to_dict()) for doc in query.stream()]
 
 
 @firestore.transactional

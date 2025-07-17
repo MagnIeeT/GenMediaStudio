@@ -4,12 +4,23 @@ import { brandKitSchema } from "@/types/brand-kit";
 import { z } from "zod/v4";
 
 export const brandKitRouter = createTRPCRouter({
-  getBrandKits: privateProcedure.query(async ({ ctx }) => {
-    if (!ctx.session?.metadata?.activeTeamId) {
-      throw new Error("No active team found");
-    }
-    return await api.brandKits.list(ctx.session.metadata.activeTeamId);
-  }),
+  getBrandKits: privateProcedure
+    .input(
+      z.object({
+        page: z.number().optional(),
+        pageSize: z.number().optional(),
+      })
+    )
+    .query(async ({ ctx, input }) => {
+      if (!ctx.session?.metadata?.activeTeamId) {
+        throw new Error("No active team found");
+      }
+      return await api.brandKits.list(
+        ctx.session.metadata.activeTeamId,
+        input.page,
+        input.pageSize
+      );
+    }),
   getBrandKit: privateProcedure
     .input(z.object({ id: z.string() }))
     .query(async ({ ctx, input }) => {

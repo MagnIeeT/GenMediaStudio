@@ -132,9 +132,15 @@ class BrandKitService extends BaseApiService {
     return this.get<BrandKit>(`brand-kits/${brandKitId}/team/${teamId}`);
   }
 
-  async list(teamId: string): Promise<BrandKit[]> {
+  async list(
+    teamId: string,
+    page: number = 1,
+    pageSize: number = 10
+  ): Promise<BrandKit[]> {
     try {
-      const result = await this.get<BrandKit[]>(`brand-kits/team/${teamId}`);
+      const result = await this.get<BrandKit[]>(
+        `brand-kits/team/${teamId}?page=${page}&page_size=${pageSize}`
+      );
       return result ?? [];
     } catch (error) {
       console.error(error);

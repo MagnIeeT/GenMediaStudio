@@ -1,7 +1,106 @@
 {
   "products": [
     {
-      "id": "photoshoots-prebuilt-uuid-64784",
+      "id": "photoshoots-prebuilt-uuid-92609",
+      "name": "ekonomi-liquid",
+      "prompt": "",
+      "image": {
+        "gcs_uri": "gs://common-content/photoshoots/ekonomi-liquid/input/ekonomi-liquid.jpg",
+        "signed_url": "https://storage.googleapis.com/common-content/photoshoots/ekonomi-liquid/input/ekonomi-liquid.jpg"
+      },
+      "aspect_ratio": "1:1",
+      "created_at": "2025-07-14T10:30:00Z"
+    },
+    {
+      "id": "photoshoots-prebuilt-uuid-00912",
+      "name": "giv-soap",
+      "prompt": "",
+      "image": {
+        "gcs_uri": "gs://common-content/photoshoots/giv-soap/input/giv-soap.jpeg",
+        "signed_url": "https://storage.googleapis.com/common-content/photoshoots/giv-soap/input/giv-soap.jpeg"
+      },
+      "aspect_ratio": "1:1",
+      "created_at": "2025-07-14T10:30:00Z"
+    },
+    {
+      "id": "photoshoots-prebuilt-uuid-62587",
+      "name": "mama-lemon-portrait",
+      "prompt": "",
+      "image": {
+        "gcs_uri": "gs://common-content/photoshoots/mama-lemon/input/mama-lemon-portrait.png",
+        "signed_url": "https://storage.googleapis.com/common-content/photoshoots/mama-lemon/input/mama-lemon-portrait.png"
+      },
+      "aspect_ratio": "9:16",
+      "created_at": "2025-07-14T10:30:00Z"
+    },
+    {
+      "id": "photoshoots-prebuilt-uuid-08558",
+      "name": "mama-lemon",
+      "prompt": "",
+      "image": {
+        "gcs_uri": "gs://common-content/photoshoots/mama-lemon/input/mama-lemon.jpg",
+        "signed_url": "https://storage.googleapis.com/common-content/photoshoots/mama-lemon/input/mama-lemon.jpg"
+      },
+      "aspect_ratio": "1:1",
+      "created_at": "2025-07-14T10:30:00Z"
+    },
+    {
+      "id": "photoshoots-prebuilt-uuid-02356",
+      "name": "sedaap-instant",
+      "prompt": "",
+      "image": {
+        "gcs_uri": "gs://common-content/photoshoots/noodles/input/sedaap-instant.png",
+        "signed_url": "https://storage.googleapis.com/common-content/photoshoots/noodles/input/sedaap-instant.png"
+      },
+      "aspect_ratio": "1:1",
+      "created_at": "2025-07-14T10:30:00Z"
+    },
+    {
+      "id": "photoshoots-prebuilt-uuid-95357",
+      "name": "sedaap-korean-spicy",
+      "prompt": "",
+      "image": {
+        "gcs_uri": "gs://common-content/photoshoots/noodles/input/sedaap-korean-spicy.png",
+        "signed_url": "https://storage.googleapis.com/common-content/photoshoots/noodles/input/sedaap-korean-spicy.png"
+      },
+      "aspect_ratio": "1:1",
+      "created_at": "2025-07-14T10:30:00Z"
+    },
+    {
+      "id": "photoshoots-prebuilt-uuid-25672",
+      "name": "top-coffee",
+      "prompt": "",
+      "image": {
+        "gcs_uri": "gs://common-content/photoshoots/top-coffee/input/top-coffee.jpg",
+        "signed_url": "https://storage.googleapis.com/common-content/photoshoots/top-coffee/input/top-coffee.jpg"
+      },
+      "aspect_ratio": "1:1",
+      "created_at": "2025-07-14T10:30:00Z"
+    },
+    {
+      "id": "photoshoots-prebuilt-uuid-92793",
+      "name": "zinc-clean",
+      "prompt": "",
+      "image": {
+        "gcs_uri": "gs://common-content/photoshoots/zinc-clean/input/zinc-clean.jpeg",
+        "signed_url": "https://storage.googleapis.com/common-content/photoshoots/zinc-clean/input/zinc-clean.jpeg"
+      },
+      "aspect_ratio": "1:1",
+      "created_at": "2025-07-14T10:30:00Z"
+    },
+    {
+      "id": "photoshoots-prebuilt-uuid-52946",
+      "name": "zinc-cool",
+      "prompt": "",
+      "image": {
+        "gcs_uri": "gs://common-content/photoshoots/zinc-cool/input/zinc-cool.jpeg",
+        "signed_url": "https://storage.googleapis.com/common-content/photoshoots/zinc-cool/input/zinc-cool.jpeg"
+      },
+      "aspect_ratio": "1:1",
+      "created_at": "2025-07-14T10:30:00Z"
+    },
+    {
+      "id": "photoshoots-prebuilt-uuid-28099",
       "name": "ellips-shampoo",
       "prompt": "",
       "image": {
@@ -23,7 +122,7 @@
       "created_at": "2025-07-26T10:30:00Z"
     },
     {
-      "id": "photoshoots-prebuilt-uuid-57763",
+      "id": "photoshoots-prebuilt-uuid-61415",
       "name": "ellips-shampoo",
       "prompt": "",
       "image": {
@@ -34,7 +133,7 @@
       "created_at": "2025-07-26T10:30:00Z"
     },
     {
-      "id": "photoshoots-prebuilt-uuid-03805",
+      "id": "photoshoots-prebuilt-uuid-97358",
       "name": "ellips-shampoo",
       "prompt": "",
       "image": {
@@ -45,7 +144,7 @@
       "created_at": "2025-07-26T10:30:00Z"
     },
     {
-      "id": "photoshoots-prebuilt-uuid-78914",
+      "id": "photoshoots-prebuilt-uuid-81164",
       "name": "larutan",
       "prompt": "",
       "image": {
@@ -56,7 +155,7 @@
       "created_at": "2025-07-26T10:30:00Z"
     },
     {
-      "id": "photoshoots-prebuilt-uuid-68975",
+      "id": "photoshoots-prebuilt-uuid-76785",
       "name": "nastar",
       "prompt": "",
       "image": {
@@ -67,7 +166,7 @@
       "created_at": "2025-07-26T10:30:00Z"
     },
     {
-      "id": "photoshoots-prebuilt-uuid-16454",
+      "id": "photoshoots-prebuilt-uuid-37212",
       "name": "ovale-mask",
       "prompt": "",
       "image": {

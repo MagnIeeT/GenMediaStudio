@@ -5,12 +5,14 @@ import { useSession } from "next-auth/react";
 
 export function SessionProvider({ children }: { children: React.ReactNode }) {
   const { data: session } = useSession();
+  const userEmail = session?.user?.email;
+
   trpc.user.getMetadata.useQuery(
     {
-      email: session?.user?.email!,
+      email: userEmail!,
     },
     {
-      enabled: !!session?.user?.email,
+      enabled: !!userEmail,
     }
   );
 

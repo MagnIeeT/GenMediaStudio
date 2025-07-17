@@ -26,9 +26,16 @@ import { useState } from "react";
 
 export function TeamSwitcher() {
   const { data: session } = useSession();
-  const { data: metadata } = trpc.user.getMetadata.useQuery({
-    email: session?.user?.email!,
-  });
+  const userEmail = session?.user?.email;
+
+  const { data: metadata } = trpc.user.getMetadata.useQuery(
+    {
+      email: userEmail!,
+    },
+    {
+      enabled: !!userEmail,
+    }
+  );
   const { teams, activeTeamId } = metadata ?? {};
   const { isMobile } = useSidebar();
   const router = useRouter();

@@ -15,18 +15,15 @@ import {
   SidebarRail,
 } from "@/components/ui/sidebar";
 import { SIDEBAR_CONFIG } from "@/config/sidebar";
-import { Session } from "next-auth";
+import { useSession } from "next-auth/react";
 
-export function AppSidebar({
-  session,
-  ...props
-}: React.ComponentProps<typeof Sidebar> & {
-  session: Session | null;
-}) {
+export function AppSidebar(props: React.ComponentProps<typeof Sidebar>) {
+  const { data: session } = useSession();
+
   return (
     <Sidebar collapsible="icon" {...props}>
       <SidebarHeader>
-        <TeamSwitcher session={session} />
+        <TeamSwitcher />
       </SidebarHeader>
       <SidebarContent>
         <HomeNav />

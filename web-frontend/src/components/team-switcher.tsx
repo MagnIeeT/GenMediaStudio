@@ -18,14 +18,18 @@ import {
 import { trpc } from "@/trpc/client";
 import { Team } from "@/types/sidebar";
 import { Building2, ChevronsUpDown, Plus, Sparkles } from "lucide-react";
-import { Session } from "next-auth";
+import { useSession } from "next-auth/react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
-export function TeamSwitcher({ session }: { session: Session | null }) {
-  const { teams, activeTeamId } = session?.metadata ?? {};
+export function TeamSwitcher() {
+  const { data: session } = useSession();
+  const { data: metadata } = trpc.user.getMetadata.useQuery({
+    email: session?.user?.email!,
+  });
+  const { teams, activeTeamId } = metadata ?? {};
   const { isMobile } = useSidebar();
   const router = useRouter();
   const utils = trpc.useUtils();

@@ -6,7 +6,7 @@
       "prompt": "",
       "image": {
         "gcs_uri": "gs://common-content/models/female/1X1/1.jpg",
-        "signed_uri": "https://storage.googleapis.com/common-content/models/female/1X1/1.jpg"
+        "signed_url": "https://storage.googleapis.com/common-content/models/female/1X1/1.jpg"
       },
       "aspect_ratio": "1:1",
       "created_at": "2025-07-14T10:30:00Z"
@@ -17,7 +17,7 @@
       "prompt": "",
       "image": {
         "gcs_uri": "gs://common-content/models/female/1X1/2.jpg",
-        "signed_uri": "https://storage.googleapis.com/common-content/models/female/1X1/2.jpg"
+        "signed_url": "https://storage.googleapis.com/common-content/models/female/1X1/2.jpg"
       },
       "aspect_ratio": "1:1",
       "created_at": "2025-07-14T10:30:00Z"
@@ -28,7 +28,7 @@
       "prompt": "",
       "image": {
         "gcs_uri": "gs://common-content/models/female/1X1/3.jpg",
-        "signed_uri": "https://storage.googleapis.com/common-content/models/female/1X1/3.jpg"
+        "signed_url": "https://storage.googleapis.com/common-content/models/female/1X1/3.jpg"
       },
       "aspect_ratio": "1:1",
       "created_at": "2025-07-14T10:30:00Z"
@@ -39,7 +39,7 @@
       "prompt": "",
       "image": {
         "gcs_uri": "gs://common-content/models/female/1X1/4.jpg",
-        "signed_uri": "https://storage.googleapis.com/common-content/models/female/1X1/4.jpg"
+        "signed_url": "https://storage.googleapis.com/common-content/models/female/1X1/4.jpg"
       },
       "aspect_ratio": "1:1",
       "created_at": "2025-07-14T10:30:00Z"
@@ -50,7 +50,7 @@
       "prompt": "",
       "image": {
         "gcs_uri": "gs://common-content/models/female/3X4/1.jpg",
-        "signed_uri": "https://storage.googleapis.com/common-content/models/female/3X4/1.jpg"
+        "signed_url": "https://storage.googleapis.com/common-content/models/female/3X4/1.jpg"
       },
       "aspect_ratio": "3:4",
       "created_at": "2025-07-14T10:30:00Z"
@@ -61,7 +61,7 @@
       "prompt": "",
       "image": {
         "gcs_uri": "gs://common-content/models/female/3X4/2.jpg",
-        "signed_uri": "https://storage.googleapis.com/common-content/models/female/3X4/2.jpg"
+        "signed_url": "https://storage.googleapis.com/common-content/models/female/3X4/2.jpg"
       },
       "aspect_ratio": "3:4",
       "created_at": "2025-07-14T10:30:00Z"
@@ -72,7 +72,7 @@
       "prompt": "",
       "image": {
         "gcs_uri": "gs://common-content/models/female/3X4/3.jpg",
-        "signed_uri": "https://storage.googleapis.com/common-content/models/female/3X4/3.jpg"
+        "signed_url": "https://storage.googleapis.com/common-content/models/female/3X4/3.jpg"
       },
       "aspect_ratio": "3:4",
       "created_at": "2025-07-14T10:30:00Z"
@@ -83,7 +83,7 @@
       "prompt": "",
       "image": {
         "gcs_uri": "gs://common-content/models/female/3X4/4.jpg",
-        "signed_uri": "https://storage.googleapis.com/common-content/models/female/3X4/4.jpg"
+        "signed_url": "https://storage.googleapis.com/common-content/models/female/3X4/4.jpg"
       },
       "aspect_ratio": "3:4",
       "created_at": "2025-07-14T10:30:00Z"
@@ -94,7 +94,7 @@
       "prompt": "",
       "image": {
         "gcs_uri": "gs://common-content/models/female/3X4/5.jpg",
-        "signed_uri": "https://storage.googleapis.com/common-content/models/female/3X4/5.jpg"
+        "signed_url": "https://storage.googleapis.com/common-content/models/female/3X4/5.jpg"
       },
       "aspect_ratio": "3:4",
       "created_at": "2025-07-14T10:30:00Z"
@@ -105,7 +105,7 @@
       "prompt": "",
       "image": {
         "gcs_uri": "gs://common-content/models/female/3X4/6.jpg",
-        "signed_uri": "https://storage.googleapis.com/common-content/models/female/3X4/6.jpg"
+        "signed_url": "https://storage.googleapis.com/common-content/models/female/3X4/6.jpg"
       },
       "aspect_ratio": "3:4",
       "created_at": "2025-07-14T10:30:00Z"
@@ -116,7 +116,7 @@
       "prompt": "",
       "image": {
         "gcs_uri": "gs://common-content/models/female/3X4/7.jpg",
-        "signed_uri": "https://storage.googleapis.com/common-content/models/female/3X4/7.jpg"
+        "signed_url": "https://storage.googleapis.com/common-content/models/female/3X4/7.jpg"
       },
       "aspect_ratio": "3:4",
       "created_at": "2025-07-14T10:30:00Z"
@@ -127,7 +127,7 @@
       "prompt": "",
       "image": {
         "gcs_uri": "gs://common-content/models/female/3X4/8.jpg",
-        "signed_uri": "https://storage.googleapis.com/common-content/models/female/3X4/8.jpg"
+        "signed_url": "https://storage.googleapis.com/common-content/models/female/3X4/8.jpg"
       },
       "aspect_ratio": "3:4",
       "created_at": "2025-07-14T10:30:00Z"
@@ -138,7 +138,7 @@
       "prompt": "",
       "image": {
         "gcs_uri": "gs://common-content/models/female/3X4/9.jpg",
-        "signed_uri": "https://storage.googleapis.com/common-content/models/female/3X4/9.jpg"
+        "signed_url": "https://storage.googleapis.com/common-content/models/female/3X4/9.jpg"
       },
       "aspect_ratio": "3:4",
       "created_at": "2025-07-14T10:30:00Z"
@@ -149,7 +149,7 @@
       "prompt": "",
       "image": {
         "gcs_uri": "gs://common-content/models/female/9X16/1.jpg",
-        "signed_uri": "https://storage.googleapis.com/common-content/models/female/9X16/1.jpg"
+        "signed_url": "https://storage.googleapis.com/common-content/models/female/9X16/1.jpg"
       },
       "aspect_ratio": "9:16",
       "created_at": "2025-07-14T10:30:00Z"
@@ -160,7 +160,7 @@
       "prompt": "",
       "image": {
         "gcs_uri": "gs://common-content/models/female/9X16/10.jpg",
-        "signed_uri": "https://storage.googleapis.com/common-content/models/female/9X16/10.jpg"
+        "signed_url": "https://storage.googleapis.com/common-content/models/female/9X16/10.jpg"
       },
       "aspect_ratio": "9:16",
       "created_at": "2025-07-14T10:30:00Z"
@@ -171,7 +171,7 @@
       "prompt": "",
       "image": {
         "gcs_uri": "gs://common-content/models/female/9X16/11.jpg",
-        "signed_uri": "https://storage.googleapis.com/common-content/models/female/9X16/11.jpg"
+        "signed_url": "https://storage.googleapis.com/common-content/models/female/9X16/11.jpg"
       },
       "aspect_ratio": "9:16",
       "created_at": "2025-07-14T10:30:00Z"
@@ -182,7 +182,7 @@
       "prompt": "",
       "image": {
         "gcs_uri": "gs://common-content/models/female/9X16/2.jpg",
-        "signed_uri": "https://storage.googleapis.com/common-content/models/female/9X16/2.jpg"
+        "signed_url": "https://storage.googleapis.com/common-content/models/female/9X16/2.jpg"
       },
       "aspect_ratio": "9:16",
       "created_at": "2025-07-14T10:30:00Z"
@@ -193,7 +193,7 @@
       "prompt": "",
       "image": {
         "gcs_uri": "gs://common-content/models/female/9X16/3.jpg",
-        "signed_uri": "https://storage.googleapis.com/common-content/models/female/9X16/3.jpg"
+        "signed_url": "https://storage.googleapis.com/common-content/models/female/9X16/3.jpg"
       },
       "aspect_ratio": "9:16",
       "created_at": "2025-07-14T10:30:00Z"
@@ -204,7 +204,7 @@
       "prompt": "",
       "image": {
         "gcs_uri": "gs://common-content/models/female/9X16/4.jpg",
-        "signed_uri": "https://storage.googleapis.com/common-content/models/female/9X16/4.jpg"
+        "signed_url": "https://storage.googleapis.com/common-content/models/female/9X16/4.jpg"
       },
       "aspect_ratio": "9:16",
       "created_at": "2025-07-14T10:30:00Z"
@@ -215,7 +215,7 @@
       "prompt": "",
       "image": {
         "gcs_uri": "gs://common-content/models/female/9X16/5.jpg",
-        "signed_uri": "https://storage.googleapis.com/common-content/models/female/9X16/5.jpg"
+        "signed_url": "https://storage.googleapis.com/common-content/models/female/9X16/5.jpg"
       },
       "aspect_ratio": "9:16",
       "created_at": "2025-07-14T10:30:00Z"
@@ -226,7 +226,7 @@
       "prompt": "",
       "image": {
         "gcs_uri": "gs://common-content/models/female/9X16/6.jpg",
-        "signed_uri": "https://storage.googleapis.com/common-content/models/female/9X16/6.jpg"
+        "signed_url": "https://storage.googleapis.com/common-content/models/female/9X16/6.jpg"
       },
       "aspect_ratio": "9:16",
       "created_at": "2025-07-14T10:30:00Z"
@@ -237,7 +237,7 @@
       "prompt": "",
       "image": {
         "gcs_uri": "gs://common-content/models/female/9X16/7.jpg",
-        "signed_uri": "https://storage.googleapis.com/common-content/models/female/9X16/7.jpg"
+        "signed_url": "https://storage.googleapis.com/common-content/models/female/9X16/7.jpg"
       },
       "aspect_ratio": "9:16",
       "created_at": "2025-07-14T10:30:00Z"
@@ -248,7 +248,7 @@
       "prompt": "",
       "image": {
         "gcs_uri": "gs://common-content/models/female/9X16/8.jpg",
-        "signed_uri": "https://storage.googleapis.com/common-content/models/female/9X16/8.jpg"
+        "signed_url": "https://storage.googleapis.com/common-content/models/female/9X16/8.jpg"
       },
       "aspect_ratio": "9:16",
       "created_at": "2025-07-14T10:30:00Z"
@@ -259,7 +259,7 @@
       "prompt": "",
       "image": {
         "gcs_uri": "gs://common-content/models/female/9X16/9.jpg",
-        "signed_uri": "https://storage.googleapis.com/common-content/models/female/9X16/9.jpg"
+        "signed_url": "https://storage.googleapis.com/common-content/models/female/9X16/9.jpg"
       },
       "aspect_ratio": "9:16",
       "created_at": "2025-07-14T10:30:00Z"
@@ -270,7 +270,7 @@
       "prompt": "",
       "image": {
         "gcs_uri": "gs://common-content/models/male/1X1/1.jpg",
-        "signed_uri": "https://storage.googleapis.com/common-content/models/male/1X1/1.jpg"
+        "signed_url": "https://storage.googleapis.com/common-content/models/male/1X1/1.jpg"
       },
       "aspect_ratio": "1:1",
       "created_at": "2025-07-14T10:30:00Z"
@@ -281,7 +281,7 @@
       "prompt": "",
       "image": {
         "gcs_uri": "gs://common-content/models/male/1X1/2.jpg",
-        "signed_uri": "https://storage.googleapis.com/common-content/models/male/1X1/2.jpg"
+        "signed_url": "https://storage.googleapis.com/common-content/models/male/1X1/2.jpg"
       },
       "aspect_ratio": "1:1",
       "created_at": "2025-07-14T10:30:00Z"
@@ -292,7 +292,7 @@
       "prompt": "",
       "image": {
         "gcs_uri": "gs://common-content/models/male/1X1/3.jpg.jpg",
-        "signed_uri": "https://storage.googleapis.com/common-content/models/male/1X1/3.jpg.jpg"
+        "signed_url": "https://storage.googleapis.com/common-content/models/male/1X1/3.jpg.jpg"
       },
       "aspect_ratio": "1:1",
       "created_at": "2025-07-14T10:30:00Z"
@@ -303,7 +303,7 @@
       "prompt": "",
       "image": {
         "gcs_uri": "gs://common-content/models/male/1X1/4.jpg",
-        "signed_uri": "https://storage.googleapis.com/common-content/models/male/1X1/4.jpg"
+        "signed_url": "https://storage.googleapis.com/common-content/models/male/1X1/4.jpg"
       },
       "aspect_ratio": "1:1",
       "created_at": "2025-07-14T10:30:00Z"
@@ -314,7 +314,7 @@
       "prompt": "",
       "image": {
         "gcs_uri": "gs://common-content/models/male/1X1/5.jpg",
-        "signed_uri": "https://storage.googleapis.com/common-content/models/male/1X1/5.jpg"
+        "signed_url": "https://storage.googleapis.com/common-content/models/male/1X1/5.jpg"
       },
       "aspect_ratio": "1:1",
       "created_at": "2025-07-14T10:30:00Z"
@@ -325,7 +325,7 @@
       "prompt": "",
       "image": {
         "gcs_uri": "gs://common-content/models/male/1X1/6.jpg",
-        "signed_uri": "https://storage.googleapis.com/common-content/models/male/1X1/6.jpg"
+        "signed_url": "https://storage.googleapis.com/common-content/models/male/1X1/6.jpg"
       },
       "aspect_ratio": "1:1",
       "created_at": "2025-07-14T10:30:00Z"
@@ -336,7 +336,7 @@
       "prompt": "",
       "image": {
         "gcs_uri": "gs://common-content/models/male/1X1/7.jpg",
-        "signed_uri": "https://storage.googleapis.com/common-content/models/male/1X1/7.jpg"
+        "signed_url": "https://storage.googleapis.com/common-content/models/male/1X1/7.jpg"
       },
       "aspect_ratio": "1:1",
       "created_at": "2025-07-14T10:30:00Z"
@@ -347,7 +347,7 @@
       "prompt": "",
       "image": {
         "gcs_uri": "gs://common-content/models/male/1X1/8.jpg",
-        "signed_uri": "https://storage.googleapis.com/common-content/models/male/1X1/8.jpg"
+        "signed_url": "https://storage.googleapis.com/common-content/models/male/1X1/8.jpg"
       },
       "aspect_ratio": "1:1",
       "created_at": "2025-07-14T10:30:00Z"
@@ -358,7 +358,7 @@
       "prompt": "",
       "image": {
         "gcs_uri": "gs://common-content/models/male/3X4/1.jpg",
-        "signed_uri": "https://storage.googleapis.com/common-content/models/male/3X4/1.jpg"
+        "signed_url": "https://storage.googleapis.com/common-content/models/male/3X4/1.jpg"
       },
       "aspect_ratio": "3:4",
       "created_at": "2025-07-14T10:30:00Z"
@@ -369,7 +369,7 @@
       "prompt": "",
       "image": {
         "gcs_uri": "gs://common-content/models/male/3X4/10.jpg",
-        "signed_uri": "https://storage.googleapis.com/common-content/models/male/3X4/10.jpg"
+        "signed_url": "https://storage.googleapis.com/common-content/models/male/3X4/10.jpg"
       },
       "aspect_ratio": "3:4",
       "created_at": "2025-07-14T10:30:00Z"
@@ -380,7 +380,7 @@
       "prompt": "",
       "image": {
         "gcs_uri": "gs://common-content/models/male/3X4/2.jpg",
-        "signed_uri": "https://storage.googleapis.com/common-content/models/male/3X4/2.jpg"
+        "signed_url": "https://storage.googleapis.com/common-content/models/male/3X4/2.jpg"
       },
       "aspect_ratio": "3:4",
       "created_at": "2025-07-14T10:30:00Z"
@@ -391,7 +391,7 @@
       "prompt": "",
       "image": {
         "gcs_uri": "gs://common-content/models/male/3X4/3.jpg",
-        "signed_uri": "https://storage.googleapis.com/common-content/models/male/3X4/3.jpg"
+        "signed_url": "https://storage.googleapis.com/common-content/models/male/3X4/3.jpg"
       },
       "aspect_ratio": "3:4",
       "created_at": "2025-07-14T10:30:00Z"
@@ -402,7 +402,7 @@
       "prompt": "",
       "image": {
         "gcs_uri": "gs://common-content/models/male/3X4/4.jpg",
-        "signed_uri": "https://storage.googleapis.com/common-content/models/male/3X4/4.jpg"
+        "signed_url": "https://storage.googleapis.com/common-content/models/male/3X4/4.jpg"
       },
       "aspect_ratio": "3:4",
       "created_at": "2025-07-14T10:30:00Z"
@@ -413,7 +413,7 @@
       "prompt": "",
       "image": {
         "gcs_uri": "gs://common-content/models/male/3X4/5.jpg",
-        "signed_uri": "https://storage.googleapis.com/common-content/models/male/3X4/5.jpg"
+        "signed_url": "https://storage.googleapis.com/common-content/models/male/3X4/5.jpg"
       },
       "aspect_ratio": "3:4",
       "created_at": "2025-07-14T10:30:00Z"
@@ -424,7 +424,7 @@
       "prompt": "",
       "image": {
         "gcs_uri": "gs://common-content/models/male/3X4/6.jpg",
-        "signed_uri": "https://storage.googleapis.com/common-content/models/male/3X4/6.jpg"
+        "signed_url": "https://storage.googleapis.com/common-content/models/male/3X4/6.jpg"
       },
       "aspect_ratio": "3:4",
       "created_at": "2025-07-14T10:30:00Z"
@@ -435,7 +435,7 @@
       "prompt": "",
       "image": {
         "gcs_uri": "gs://common-content/models/male/3X4/7.jpg",
-        "signed_uri": "https://storage.googleapis.com/common-content/models/male/3X4/7.jpg"
+        "signed_url": "https://storage.googleapis.com/common-content/models/male/3X4/7.jpg"
       },
       "aspect_ratio": "3:4",
       "created_at": "2025-07-14T10:30:00Z"
@@ -446,7 +446,7 @@
       "prompt": "",
       "image": {
         "gcs_uri": "gs://common-content/models/male/3X4/8.jpg",
-        "signed_uri": "https://storage.googleapis.com/common-content/models/male/3X4/8.jpg"
+        "signed_url": "https://storage.googleapis.com/common-content/models/male/3X4/8.jpg"
       },
       "aspect_ratio": "3:4",
       "created_at": "2025-07-14T10:30:00Z"
@@ -457,7 +457,7 @@
       "prompt": "",
       "image": {
         "gcs_uri": "gs://common-content/models/male/3X4/9.jpg",
-        "signed_uri": "https://storage.googleapis.com/common-content/models/male/3X4/9.jpg"
+        "signed_url": "https://storage.googleapis.com/common-content/models/male/3X4/9.jpg"
       },
       "aspect_ratio": "3:4",
       "created_at": "2025-07-14T10:30:00Z"
@@ -468,7 +468,7 @@
       "prompt": "",
       "image": {
         "gcs_uri": "gs://common-content/models/male/9X16/1.jpg",
-        "signed_uri": "https://storage.googleapis.com/common-content/models/male/9X16/1.jpg"
+        "signed_url": "https://storage.googleapis.com/common-content/models/male/9X16/1.jpg"
       },
       "aspect_ratio": "9:16",
       "created_at": "2025-07-14T10:30:00Z"
@@ -479,7 +479,7 @@
       "prompt": "",
       "image": {
         "gcs_uri": "gs://common-content/models/male/9X16/2.jpg",
-        "signed_uri": "https://storage.googleapis.com/common-content/models/male/9X16/2.jpg"
+        "signed_url": "https://storage.googleapis.com/common-content/models/male/9X16/2.jpg"
       },
       "aspect_ratio": "9:16",
       "created_at": "2025-07-14T10:30:00Z"
@@ -490,7 +490,7 @@
       "prompt": "",
       "image": {
         "gcs_uri": "gs://common-content/models/male/9X16/3.jpg",
-        "signed_uri": "https://storage.googleapis.com/common-content/models/male/9X16/3.jpg"
+        "signed_url": "https://storage.googleapis.com/common-content/models/male/9X16/3.jpg"
       },
       "aspect_ratio": "9:16",
       "created_at": "2025-07-14T10:30:00Z"
@@ -501,7 +501,7 @@
       "prompt": "",
       "image": {
         "gcs_uri": "gs://common-content/models/male/9X16/4.jpg",
-        "signed_uri": "https://storage.googleapis.com/common-content/models/male/9X16/4.jpg"
+        "signed_url": "https://storage.googleapis.com/common-content/models/male/9X16/4.jpg"
       },
       "aspect_ratio": "9:16",
       "created_at": "2025-07-14T10:30:00Z"
@@ -512,7 +512,7 @@
       "prompt": "",
       "image": {
         "gcs_uri": "gs://common-content/models/male/9X16/5.jpg",
-        "signed_uri": "https://storage.googleapis.com/common-content/models/male/9X16/5.jpg"
+        "signed_url": "https://storage.googleapis.com/common-content/models/male/9X16/5.jpg"
       },
       "aspect_ratio": "9:16",
       "created_at": "2025-07-14T10:30:00Z"

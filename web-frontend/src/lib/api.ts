@@ -317,6 +317,13 @@ class ModelService extends BaseApiService {
   async list(teamId: string): Promise<GetSavedModelsResponse | null> {
     return this.get<GetSavedModelsResponse>(`models/team/${teamId}`);
   }
+
+  async getById(teamId: string, modelId: string): Promise<SavedModel | null> {
+    const models = await this.get<GetSavedModelsResponse>(
+      `models/team/${teamId}`
+    );
+    return models.models.find((m) => m.id === modelId) ?? null;
+  }
 }
 
 class VideoAdsService extends BaseApiService {

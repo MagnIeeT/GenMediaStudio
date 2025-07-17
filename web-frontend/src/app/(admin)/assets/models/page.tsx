@@ -67,7 +67,7 @@ export default async function Page() {
             <Link key={model.id} href={`/assets/models/${model.id}`}>
               <div className="aspect-square relative overflow-hidden rounded-lg">
                 <Image
-                  src={model.image.signed_uri}
+                  src={model.image.signed_url}
                   alt={model.name}
                   draggable={false}
                   fill

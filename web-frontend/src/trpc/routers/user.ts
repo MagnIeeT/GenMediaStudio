@@ -24,7 +24,7 @@ export const userRouter = createTRPCRouter({
     .query(async ({ input }) => {
       try {
         const metadata = await adapter.getUserByEmail(input.email);
-        const teams = await adapter.getTeams(metadata?.teams);
+        const teams = await adapter.getTeamsWithMembers(metadata?.teams);
         return {
           activeTeamId: metadata?.activeTeamId,
           firebaseUid: metadata?.id ?? "",

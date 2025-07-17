@@ -22,7 +22,7 @@ import { useSession } from "next-auth/react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 export function TeamSwitcher() {
   const { data: session } = useSession();
@@ -41,9 +41,11 @@ export function TeamSwitcher() {
   const router = useRouter();
   const utils = trpc.useUtils();
 
-  const [optimisticTeam, setOptimisticTeam] = useState(
-    teams?.find((team) => team.id === activeTeamId)
-  );
+  const [optimisticTeam, setOptimisticTeam] = useState<Team | undefined>();
+
+  useEffect(() => {
+    setOptimisticTeam(teams?.find((team) => team.id === activeTeamId));
+  }, [teams, activeTeamId]);
 
   const { mutate: setActiveTeam } = trpc.user.setActiveTeam.useMutation({
     onMutate: async (newTeam) => {

@@ -23,3 +23,11 @@ repos:
         files: ^genmedia-api/
     -   id: ruff-format
         files: ^genmedia-api/
+-   repo: local
+    hooks:
+    -   id: eslint
+        name: eslint
+        entry: npm run lint
+        language: node
+        files: ^web-frontend/src/.*\.(ts|tsx)$
+        working_dir: web-frontend

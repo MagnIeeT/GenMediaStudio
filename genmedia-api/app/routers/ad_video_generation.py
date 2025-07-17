@@ -1,12 +1,16 @@
 from fastapi import APIRouter, HTTPException, Depends
-from typing import Optional, List
+from typing import List
 from .. import ad_video_generation_service as ad_vgs
 from .. import db as firestore_db
 from google.cloud import firestore
 
 router = APIRouter()
 
-@router.post("/ad-video-generation/team/{team_id}", response_model=ad_vgs.AdVideoGenerationResponse)
+
+@router.post(
+    "/ad-video-generation/team/{team_id}",
+    response_model=ad_vgs.AdVideoGenerationResponse,
+)
 async def ad_video_generation_route(
     team_id: str,
     request: ad_vgs.AdVideoGenerationRequest,
@@ -23,7 +27,11 @@ async def ad_video_generation_route(
             status_code=500, detail=f"Failed to start ad video generation job: {str(e)}"
         )
 
-@router.get("/ad-video-generation/status/team/{team_id}/scene/{scene_id}", response_model=ad_vgs.AdVideoStatusResponse)
+
+@router.get(
+    "/ad-video-generation/status/team/{team_id}/scene/{scene_id}",
+    response_model=ad_vgs.AdVideoStatusResponse,
+)
 def get_ad_video_status_route(
     team_id: str,
     scene_id: str,
@@ -40,7 +48,11 @@ def get_ad_video_status_route(
             status_code=500, detail=f"Failed to get ad video status: {str(e)}"
         )
 
-@router.get("/ad-video-generation/status/team/{team_id}/ad/{ad_id}", response_model=List[ad_vgs.AdVideoStatusResponse])
+
+@router.get(
+    "/ad-video-generation/status/team/{team_id}/ad/{ad_id}",
+    response_model=List[ad_vgs.AdVideoStatusResponse],
+)
 def get_full_ad_status_route(
     team_id: str,
     ad_id: str,

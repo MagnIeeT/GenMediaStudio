@@ -6,7 +6,6 @@ from pydantic import BaseModel
 from typing import List, Optional
 from .utils import VertexAIError
 from .gcs_utils import upload_base64_to_gcs
-import uuid
 
 LYRIA_MODEL_ID = "lyria-002"
 
@@ -91,14 +90,14 @@ def generate_audio_lyria(
 
         # For simplicity, we'll take the first generated audio
         audio_base64 = api_response.predictions[0].bytesBase64Encoded
-        
+
         filename, gcs_uri = upload_base64_to_gcs(
             bucket_name=bucket_name,
             base64_string=audio_base64,
             default_folder="generated-music",
             mime_type="audio/wav",
         )
-        
+
         return filename, gcs_uri
 
     except requests.exceptions.HTTPError as http_err:

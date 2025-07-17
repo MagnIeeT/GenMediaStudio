@@ -1,16 +1,16 @@
-from pydantic import BaseModel, Field
-from typing import Dict, Optional
+from pydantic import BaseModel
+from typing import Optional
 import uuid
 from .audio_generation import generate_audio_tts
 from .lyria_api import generate_audio_lyria
-from .gcs_utils import generate_signed_url, upload_base64_to_gcs
+from .gcs_utils import generate_signed_url
 from google.cloud import firestore
-import os
-from . import db as firestore_db
+
 
 class AudioGenerationRequest(BaseModel):
     prompt: str
     style: str = "formal"
+
 
 class AudioGenerationJobResponse(BaseModel):
     id: str
@@ -18,8 +18,10 @@ class AudioGenerationJobResponse(BaseModel):
     gcs_uri: Optional[str] = None
     signed_url: Optional[str] = None
 
+
 def _get_audio_jobs_collection(db: firestore.Client, team_id: str):
     return db.collection("teams").document(team_id).collection("audio_generation_jobs")
+
 
 def create_audio_generation_job(
     team_id: str,
@@ -52,12 +54,14 @@ def create_audio_generation_job(
             gcs_path = f"generated-music/{filename}"
         else:
             filename, gcs_uri = generate_audio_tts(
-                text_to_speak=request.prompt, style=request.style, bucket_name=bucket_name
+                text_to_speak=request.prompt,
+                style=request.style,
+                bucket_name=bucket_name,
             )
             gcs_path = f"generated-audio/{filename}"
 
         signed_url = generate_signed_url(bucket_name, gcs_path)
-        
+
         # Update the job record with the final status
         update_data = {
             "state": "SUCCEEDED",

@@ -1,6 +1,7 @@
 import { TitleBar } from "@/components/title-bar";
 import ctx_products from "@/data/prebuilt_input_products_recontextualization.json";
 import clothing from "@/data/prebuilt_input_products_vton.json";
+import { trpc } from "@/trpc/server";
 import { Metadata } from "next";
 import Image from "next/image";
 import { notFound } from "next/navigation";
@@ -15,9 +16,9 @@ export default async function Page({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const product = id.startsWith("prebuilt-")
-    ? [...ctx_products.products, ...clothing.products].find((p) => p.id === id)
-    : null;
+  const product =
+    [...ctx_products.products, ...clothing.products].find((p) => p.id === id) ??
+    (await trpc.products.get({ id }));
 
   if (!product) notFound();
 

@@ -1,3 +1,4 @@
+import { Product } from "@/types/products";
 import type { DBUser } from "@/types/user";
 import { applicationDefault, getApps, initializeApp } from "firebase-admin/app";
 import {
@@ -78,6 +79,12 @@ export function FirestoreAdapter() {
       });
     },
 
+    async createProduct(teamId: string, product: Product) {
+      const productsColRef = C.teams.doc(teamId).collection("products");
+      const { id } = await productsColRef.add(product);
+      return id;
+    },
+
     async createTeam(team: { name: string; logo: string | null }) {
       const { id } = await C.teams.add({
         ...team,
@@ -93,6 +100,23 @@ export function FirestoreAdapter() {
       if (!user) throw new Error("[createUser] Failed to fetch created user");
 
       return user;
+    },
+
+    async getProducts(teamId: string) {
+      const productsColRef = C.teams
+        .doc(teamId)
+        .collection(
+          "products"
+        ) as FirebaseFirestore.CollectionReference<Product>;
+      return await getManyDocs(productsColRef);
+    },
+
+    async getProduct(teamId: string, productId: string) {
+      const productDocRef = C.teams
+        .doc(teamId)
+        .collection("products")
+        .doc(productId) as FirebaseFirestore.DocumentReference<Product>;
+      return await getDoc(productDocRef);
     },
 
     async getTeams(ids: string[]) {

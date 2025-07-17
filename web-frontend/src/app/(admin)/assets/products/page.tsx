@@ -1,8 +1,10 @@
+import ProductList from "@/components/products/product-list";
 import { TitleBar } from "@/components/title-bar";
 import { Fab } from "@/components/ui/fab";
 import { NonIdealState } from "@/components/ui/non-ideal-state";
 import ctx_products from "@/data/prebuilt_input_products_recontextualization.json";
 import clothing from "@/data/prebuilt_input_products_vton.json";
+import { trpc } from "@/trpc/server";
 import { Plus, ShoppingBag } from "lucide-react";
 import type { Metadata } from "next";
 import Image from "next/image";
@@ -12,8 +14,9 @@ export const metadata: Metadata = {
   title: "Products",
 };
 
-export default function Page() {
-  const hasProducts = false;
+export default async function Page() {
+  const products = await trpc.products.list();
+  const hasProducts = products.length > 0;
 
   return (
     <>
@@ -25,7 +28,9 @@ export default function Page() {
         <div className="mb-4">
           <h2 className="text-3xl font-semibold">Your Products</h2>
         </div>
-        {hasProducts ? null : (
+        {hasProducts ? (
+          <ProductList products={products} />
+        ) : (
           <div className="flex items-center justify-center h-full">
             <NonIdealState
               icon={<ShoppingBag className="w-16 h-16 text-muted-foreground" />}

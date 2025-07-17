@@ -11,19 +11,23 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { trpc } from "@/trpc/client";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { z } from "zod/v4";
+import { FileUploader } from "../ui/file-uploader";
 
 const newProductSchema = z.object({
   name: z.string().min(1, "Name is required"),
   description: z.string().optional(),
-  image: z.any().refine((file) => file?.length == 1, "Image is required."),
+  image: z.string(),
 });
 
 type NewProductDto = z.infer<typeof newProductSchema>;
 
 export default function NewProductForm() {
+  const router = useRouter();
   const form = useForm<NewProductDto>({
     resolver: zodResolver(newProductSchema),
     defaultValues: {
@@ -32,9 +36,14 @@ export default function NewProductForm() {
     },
   });
 
+  const { mutate, isPending } = trpc.products.create.useMutation({
+    onSuccess: () => {
+      router.push(`/assets/products`);
+    },
+  });
+
   function onSubmit(data: NewProductDto) {
-    console.log(data);
-    form.reset();
+    mutate(data);
   }
 
   return (
@@ -81,7 +90,10 @@ export default function NewProductForm() {
               <FormItem>
                 <FormLabel>Image</FormLabel>
                 <FormControl>
-                  <Input type="file" {...field} />
+                  <FileUploader
+                    onUpload={(file) => field.onChange(file)}
+                    value={field.value}
+                  />
                 </FormControl>
                 <FormMessage>{fieldState.error?.message ?? ""}</FormMessage>
               </FormItem>
@@ -92,11 +104,8 @@ export default function NewProductForm() {
           <Button variant="destructive" type="reset">
             Reset
           </Button>
-          <Button
-            disabled={!form.formState.isValid || form.formState.isSubmitting}
-            type="submit"
-          >
-            {form.formState.isSubmitting ? "Creating..." : "Create"}
+          <Button disabled={!form.formState.isValid || isPending} type="submit">
+            {isPending ? "Creating..." : "Create"}
           </Button>
         </div>
       </form>

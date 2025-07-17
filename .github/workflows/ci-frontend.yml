@@ -84,33 +84,38 @@ jobs:
   deploy:
     needs: e2e-tests
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: ./web-frontend
     if: github.ref == 'refs/heads/main'
 
     permissions:
-      contents: read
-      id-token: write
+      contents: 'read'
+      id-token: 'write'
 
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      - id: auth
-        name: Authenticate to Google Cloud
-        uses: google-github-actions/auth@v2
+      - id: 'auth'
+        name: 'Authenticate to Google Cloud'
+        uses: 'google-github-actions/auth@v2'
         with:
           workload_identity_provider: ${{ secrets.GCP_WORKLOAD_IDENTITY_PROVIDER }}
           service_account: ${{ secrets.GCP_SERVICE_ACCOUNT }}
 
-      - name: Set up Cloud SDK
-        uses: google-github-actions/setup-gcloud@v2
+      - name: 'Set up Cloud SDK'
+        uses: 'google-github-actions/setup-gcloud@v2'
 
-      - name: Deploy to Cloud Run
+      - name: 'Configure Docker'
+        run: gcloud auth configure-docker asia-southeast1-docker.pkg.dev
+
+      - name: 'Build and Push Docker Image'
+        run: |
+          docker build -t asia-southeast1-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/genstudio-frontend/genstudio-frontend:${{ github.sha }} ./web-frontend
+          docker push asia-southeast1-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/genstudio-frontend/genstudio-frontend:${{ github.sha }}
+
+      - name: 'Deploy to Cloud Run'
         run: |
           gcloud run deploy genstudio \
-            --source . \
+            --image asia-southeast1-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/genstudio-frontend/genstudio-frontend:${{ github.sha }} \
             --region asia-southeast1 \
             --project ${{ secrets.GCP_PROJECT_ID }} \
             --service-account "genstudio-app@${{ secrets.GCP_PROJECT_ID }}.iam.gserviceaccount.com" \

@@ -1,7 +1,7 @@
 import pytest
 from unittest.mock import patch
 import os
-from run import generate_image_tool, get_image_tool
+from app.mcp.tools import generate_image_tool, get_image_tool
 
 
 @pytest.fixture(autouse=True)
@@ -16,8 +16,8 @@ def set_env_vars():
         os.environ["GCS_BUCKET_NAME"] = original_value
 
 
-@patch("run.generate_image_imagen", autospec=True)
-@patch("run.generate_signed_url", autospec=True)
+@patch("app.mcp.tools.generate_image_imagen", autospec=True)
+@patch("app.mcp.tools.generate_signed_url", autospec=True)
 def test_generate_image_tool(mock_generate_url, mock_generate_imagen):
     # Arrange
     mock_generate_imagen.return_value = [
@@ -51,7 +51,7 @@ def test_generate_image_tool_no_bucket():
         generate_image_tool(prompt="a test")
 
 
-@patch("run.generate_signed_url", autospec=True)
+@patch("app.mcp.tools.generate_signed_url", autospec=True)
 def test_get_image_tool_success(mock_generate_url):
     # Arrange
     mock_generate_url.return_value = "https://example.com/signed-url"
@@ -66,7 +66,7 @@ def test_get_image_tool_success(mock_generate_url):
     )
 
 
-@patch("run.generate_signed_url", autospec=True)
+@patch("app.mcp.tools.generate_signed_url", autospec=True)
 def test_get_image_tool_not_found(mock_generate_url):
     # Arrange
     mock_generate_url.return_value = None

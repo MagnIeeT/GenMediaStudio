@@ -86,7 +86,28 @@ async def suggest_ad_prompt_tool(
     gemini_prompt_without_url: str = DEFAULT_AD_PROMPT_WITHOUT_URL,
 ):
     """
-    Generate an enhanced ad prompt using brand kit guidelines and website analysis with Gemini AI.
+    Generates an enhanced ad prompt using brand kit guidelines and optional website analysis.
+
+    This tool takes a user's initial prompt and refines it using a specified brand kit
+    and, if available, an analysis of the brand's website. It uses a Gemini model
+    to generate a more detailed and brand-consistent prompt suitable for ad creation.
+
+    Args:
+        prompt: The user's initial, high-level prompt for the advertisement.
+        team_id: The identifier for the team that owns the brand kit.
+        brand_kit_id: The unique ID of the brand kit to use for generating the prompt.
+                      If provided, the tool will use the brand's colors, fonts, and
+                      other assets to inform the prompt generation.
+        gemini_model: The Gemini model to use for prompt generation.
+        gemini_prompt_with_url: A custom prompt template to use when a brand kit with a
+                                web source is provided.
+        gemini_prompt_without_url: A custom prompt template to use when a brand kit
+                                   without a web source is provided.
+
+    Returns:
+        A dictionary containing the original prompt, the enhanced prompt, and details
+        about the brand kit and URL analyzed. If an error occurs, it returns a
+        dictionary with an "error" key.
     """
     brand_kit = None
     if brand_kit_id:

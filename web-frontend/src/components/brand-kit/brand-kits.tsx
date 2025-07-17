@@ -4,7 +4,7 @@ import { trpc } from "@/trpc/server";
 import { Frame } from "lucide-react";
 
 export default async function BrandKits() {
-  const brandKits = await trpc.brandKit.getBrandKits();
+  const brandKits = await trpc.brandKit.getBrandKits({});
 
   if (brandKits.length === 0) {
     return (

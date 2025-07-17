@@ -17,7 +17,15 @@ import {
 import Konva from "konva";
 import { Edit2Icon } from "lucide-react";
 import { useLayoutEffect, useRef, useState } from "react";
-import { Image, Layer, Rect, Stage, Text, Transformer } from "react-konva";
+import {
+  Image,
+  Layer,
+  Line,
+  Rect,
+  Stage,
+  Text,
+  Transformer,
+} from "react-konva";
 import useImage from "use-image";
 import { EditorHeader } from "./editor-header";
 
@@ -34,16 +42,37 @@ interface ShapeProps {
   shapeType?: "rect";
 }
 
+interface Guide {
+  points: number[];
+  stroke: string;
+}
+
+interface SnapGuide {
+  x?: number;
+  y?: number;
+  orientation: "V" | "H";
+  snap: "start" | "center" | "end";
+}
+
 const URLImage = ({
   shapeProps,
   isSelected,
   onSelect,
   onChange,
+  getGuides,
+  snapToGuides,
+  hideGuides,
 }: {
   shapeProps: ShapeProps;
   isSelected: boolean;
   onSelect: () => void;
   onChange: (props: ShapeProps) => void;
+  getGuides: (node: Konva.Node) => SnapGuide[];
+  snapToGuides: (
+    node: Konva.Node,
+    guides: SnapGuide[]
+  ) => { x: number; y: number };
+  hideGuides: () => void;
 }) => {
   const [img] = useImage(shapeProps.src || "");
   const shapeRef = useRef<Konva.Image>(null);
@@ -65,8 +94,14 @@ const URLImage = ({
         {...shapeProps}
         image={img}
         draggable
+        onDragMove={(e) => {
+          const { x, y } = snapToGuides(e.target, getGuides(e.target));
+          e.target.position({ x, y });
+        }}
         onDragEnd={(e) => {
-          onChange({ ...shapeProps, x: e.target.x(), y: e.target.y() });
+          const { x, y } = snapToGuides(e.target, getGuides(e.target));
+          onChange({ ...shapeProps, x, y });
+          hideGuides();
         }}
         onTransformEnd={() => {
           const node = shapeRef.current;
@@ -96,11 +131,20 @@ const TextNode = ({
   isSelected,
   onSelect,
   onChange,
+  getGuides,
+  snapToGuides,
+  hideGuides,
 }: {
   shapeProps: ShapeProps;
   isSelected: boolean;
   onSelect: () => void;
   onChange: (props: ShapeProps) => void;
+  getGuides: (node: Konva.Node) => SnapGuide[];
+  snapToGuides: (
+    node: Konva.Node,
+    guides: SnapGuide[]
+  ) => { x: number; y: number };
+  hideGuides: () => void;
 }) => {
   const shapeRef = useRef<Konva.Text>(null);
   const trRef = useRef<Konva.Transformer>(null);
@@ -119,8 +163,14 @@ const TextNode = ({
         ref={shapeRef}
         {...shapeProps}
         draggable
+        onDragMove={(e) => {
+          const { x, y } = snapToGuides(e.target, getGuides(e.target));
+          e.target.position({ x, y });
+        }}
         onDragEnd={(e) => {
-          onChange({ ...shapeProps, x: e.target.x(), y: e.target.y() });
+          const { x, y } = snapToGuides(e.target, getGuides(e.target));
+          onChange({ ...shapeProps, x, y });
+          hideGuides();
         }}
         onTransformEnd={() => {
           const node = shapeRef.current;
@@ -229,11 +279,20 @@ const ShapeNode = ({
   isSelected,
   onSelect,
   onChange,
+  getGuides,
+  snapToGuides,
+  hideGuides,
 }: {
   shapeProps: ShapeProps;
   isSelected: boolean;
   onSelect: () => void;
   onChange: (props: ShapeProps) => void;
+  getGuides: (node: Konva.Node) => SnapGuide[];
+  snapToGuides: (
+    node: Konva.Node,
+    guides: SnapGuide[]
+  ) => { x: number; y: number };
+  hideGuides: () => void;
 }) => {
   const shapeRef = useRef<Konva.Rect>(null);
   const trRef = useRef<Konva.Transformer>(null);
@@ -252,8 +311,14 @@ const ShapeNode = ({
         ref={shapeRef}
         {...shapeProps}
         draggable
+        onDragMove={(e) => {
+          const { x, y } = snapToGuides(e.target, getGuides(e.target));
+          e.target.position({ x, y });
+        }}
         onDragEnd={(e) => {
-          onChange({ ...shapeProps, x: e.target.x(), y: e.target.y() });
+          const { x, y } = snapToGuides(e.target, getGuides(e.target));
+          onChange({ ...shapeProps, x, y });
+          hideGuides();
         }}
         onTransformEnd={() => {
           const node = shapeRef.current;
@@ -285,10 +350,100 @@ export default function Editor() {
   const [images, setImages] = useState<ShapeProps[]>([]);
   const [shapes, setShapes] = useState<ShapeProps[]>([]);
   const [selectedId, _selectShape] = useState<string | null>(null);
-  const [aspectRatio, setAspectRatio] = useState(9 / 16);
+  const [aspectRatio, setAspectRatio] = useState(1);
+  const [guides, setGuides] = useState<Guide[]>([]);
 
   const selectShape = (id: string | null) => {
     _selectShape(id);
+  };
+
+  const getGuides = (node: Konva.Node): SnapGuide[] => {
+    const stage = node.getStage();
+    if (!stage) return [];
+
+    const box = node.getClientRect();
+    const vertical = [
+      { x: 0, snap: "start" as const },
+      { x: stage.width() / 2, snap: "center" as const },
+      { x: stage.width(), snap: "end" as const },
+    ];
+    const horizontal = [
+      { y: 0, snap: "start" as const },
+      { y: stage.height() / 2, snap: "center" as const },
+      { y: stage.height(), snap: "end" as const },
+    ];
+
+    return [
+      ...vertical.map((guide) => ({
+        ...guide,
+        orientation: "V" as const,
+      })),
+      ...horizontal.map((guide) => ({
+        ...guide,
+        orientation: "H" as const,
+      })),
+    ];
+  };
+
+  const snapToGuides = (node: Konva.Node, guides: SnapGuide[]) => {
+    let snappedX = node.x();
+    let snappedY = node.y();
+    const snappingThreshold = 10;
+    const newGuides: Guide[] = [];
+
+    guides.forEach((guide) => {
+      const box = node.getClientRect();
+      if (guide.orientation === "V" && guide.x !== undefined) {
+        const guideV = guide.x;
+        const nodeX =
+          guide.snap === "start"
+            ? node.x()
+            : guide.snap === "center"
+            ? node.x() + box.width / 2
+            : node.x() + box.width;
+
+        if (Math.abs(nodeX - guideV) < snappingThreshold) {
+          snappedX =
+            guide.snap === "start"
+              ? guideV
+              : guide.snap === "center"
+              ? guideV - box.width / 2
+              : guideV - box.width;
+          newGuides.push({
+            points: [guideV, 0, guideV, size.height],
+            stroke: "rgb(0, 161, 255)",
+          });
+        }
+      } else if (guide.orientation === "H" && guide.y !== undefined) {
+        const guideH = guide.y;
+        const nodeY =
+          guide.snap === "start"
+            ? node.y()
+            : guide.snap === "center"
+            ? node.y() + box.height / 2
+            : node.y() + box.height;
+
+        if (Math.abs(nodeY - guideH) < snappingThreshold) {
+          snappedY =
+            guide.snap === "start"
+              ? guideH
+              : guide.snap === "center"
+              ? guideH - box.height / 2
+              : guideH - box.height;
+          newGuides.push({
+            points: [0, guideH, size.width, guideH],
+            stroke: "rgb(0, 161, 255)",
+          });
+        }
+      }
+    });
+
+    setGuides(newGuides);
+    return { x: snappedX, y: snappedY };
+  };
+
+  const hideGuides = () => {
+    setGuides([]);
   };
 
   useLayoutEffect(() => {
@@ -493,6 +648,9 @@ export default function Editor() {
                       key={i}
                       shapeProps={text}
                       isSelected={text.id === selectedId}
+                      getGuides={getGuides}
+                      snapToGuides={snapToGuides}
+                      hideGuides={hideGuides}
                       onSelect={() => {
                         selectShape(text.id);
                       }}
@@ -508,6 +666,9 @@ export default function Editor() {
                       key={i}
                       shapeProps={image}
                       isSelected={image.id === selectedId}
+                      getGuides={getGuides}
+                      snapToGuides={snapToGuides}
+                      hideGuides={hideGuides}
                       onSelect={() => {
                         selectShape(image.id);
                       }}
@@ -523,6 +684,9 @@ export default function Editor() {
                       key={i}
                       shapeProps={shape}
                       isSelected={shape.id === selectedId}
+                      getGuides={getGuides}
+                      snapToGuides={snapToGuides}
+                      hideGuides={hideGuides}
                       onSelect={() => {
                         selectShape(shape.id);
                       }}
@@ -531,6 +695,17 @@ export default function Editor() {
                         shps[i] = newAttrs;
                         setShapes(shps);
                       }}
+                    />
+                  ))}
+                </Layer>
+                <Layer>
+                  {guides.map((guide, i) => (
+                    <Line
+                      key={i}
+                      points={guide.points}
+                      stroke={guide.stroke}
+                      strokeWidth={1}
+                      dash={[4, 6]}
                     />
                   ))}
                 </Layer>

@@ -1,5 +1,6 @@
 "use client";
 
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -15,7 +16,13 @@ import {
   SidebarProvider,
 } from "@/components/ui/sidebar";
 import Konva from "konva";
-import { Edit2Icon } from "lucide-react";
+import {
+  ArrowDownToLine,
+  ArrowUpToLine,
+  ChevronDown,
+  ChevronUp,
+  Edit2Icon,
+} from "lucide-react";
 import { useLayoutEffect, useRef, useState } from "react";
 import {
   Image,
@@ -39,6 +46,7 @@ interface ShapeProps {
   text?: string;
   fontSize?: number;
   fill?: string;
+  type: "text" | "image" | "shape";
   shapeType?: "rect";
 }
 
@@ -346,9 +354,7 @@ const ShapeNode = ({
 export default function Editor() {
   const containerRef = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ width: 1, height: 1 });
-  const [texts, setTexts] = useState<ShapeProps[]>([]);
-  const [images, setImages] = useState<ShapeProps[]>([]);
-  const [shapes, setShapes] = useState<ShapeProps[]>([]);
+  const [elements, setElements] = useState<ShapeProps[]>([]);
   const [selectedId, _selectShape] = useState<string | null>(null);
   const [aspectRatio, setAspectRatio] = useState(1);
   const [guides, setGuides] = useState<Guide[]>([]);
@@ -469,71 +475,105 @@ export default function Editor() {
   }, [aspectRatio]);
 
   const addText = () => {
-    setTexts([
-      ...texts,
+    setElements([
+      ...elements,
       {
         x: 50,
         y: 50,
         text: "New Text",
-        id: `text${texts.length + 1}`,
+        id: `text${elements.length + 1}`,
         fill: "#000000",
         fontSize: 20,
+        type: "text",
       },
     ]);
   };
 
   const addImage = () => {
-    setImages([
-      ...images,
+    setElements([
+      ...elements,
       {
         x: 150,
         y: 150,
         width: 100,
         height: 100,
         src: "https://konvajs.org/assets/yoda.jpg",
-        id: `image${images.length + 1}`,
+        id: `image${elements.length + 1}`,
+        type: "image",
       },
     ]);
   };
 
   const addShape = () => {
-    setShapes([
-      ...shapes,
+    setElements([
+      ...elements,
       {
         x: 100,
         y: 100,
         width: 100,
         height: 100,
         fill: "blue",
-        id: `shape${shapes.length + 1}`,
+        id: `shape${elements.length + 1}`,
+        type: "shape",
         shapeType: "rect",
       },
     ]);
   };
 
   const selectedShape =
-    [...texts, ...images, ...shapes].find((shape) => shape.id === selectedId) ||
-    null;
+    elements.find((shape) => shape.id === selectedId) || null;
 
   const updateShape = (newProps: Partial<ShapeProps>) => {
     if (!selectedShape) return;
+    const index = elements.findIndex((s) => s.id === selectedId);
+    if (index !== -1) {
+      const newElements = [...elements];
+      newElements[index] = { ...newElements[index], ...newProps };
+      setElements(newElements);
+    }
+  };
 
-    const update = (items: ShapeProps[]) => {
-      const index = items.findIndex((s) => s.id === selectedId);
-      if (index !== -1) {
-        const newItems = [...items];
-        newItems[index] = { ...newItems[index], ...newProps };
-        return newItems;
-      }
-      return items;
-    };
+  const moveForward = () => {
+    if (!selectedShape) return;
+    const index = elements.findIndex((s) => s.id === selectedId);
+    if (index < elements.length - 1) {
+      const newElements = [...elements];
+      const [item] = newElements.splice(index, 1);
+      newElements.splice(index + 1, 0, item);
+      setElements(newElements);
+    }
+  };
 
-    if (selectedShape.text !== undefined) {
-      setTexts(update(texts));
-    } else if (selectedShape.src !== undefined) {
-      setImages(update(images));
-    } else {
-      setShapes(update(shapes));
+  const moveBackward = () => {
+    if (!selectedShape) return;
+    const index = elements.findIndex((s) => s.id === selectedId);
+    if (index > 0) {
+      const newElements = [...elements];
+      const [item] = newElements.splice(index, 1);
+      newElements.splice(index - 1, 0, item);
+      setElements(newElements);
+    }
+  };
+
+  const moveToFront = () => {
+    if (!selectedShape) return;
+    const index = elements.findIndex((s) => s.id === selectedId);
+    if (index < elements.length - 1) {
+      const newElements = [...elements];
+      const [item] = newElements.splice(index, 1);
+      newElements.push(item);
+      setElements(newElements);
+    }
+  };
+
+  const moveToBack = () => {
+    if (!selectedShape) return;
+    const index = elements.findIndex((s) => s.id === selectedId);
+    if (index > 0) {
+      const newElements = [...elements];
+      const [item] = newElements.splice(index, 1);
+      newElements.unshift(item);
+      setElements(newElements);
     }
   };
 
@@ -581,6 +621,39 @@ export default function Editor() {
             <SidebarMenu className="p-2">
               {selectedShape ? (
                 <div className="space-y-4">
+                  <div>
+                    <Label>Layer</Label>
+                    <div className="flex items-center gap-2 mt-1">
+                      <Button
+                        size="icon"
+                        variant="outline"
+                        onClick={moveToBack}
+                      >
+                        <ArrowDownToLine />
+                      </Button>
+                      <Button
+                        size="icon"
+                        variant="outline"
+                        onClick={moveBackward}
+                      >
+                        <ChevronDown />
+                      </Button>
+                      <Button
+                        size="icon"
+                        variant="outline"
+                        onClick={moveForward}
+                      >
+                        <ChevronUp />
+                      </Button>
+                      <Button
+                        size="icon"
+                        variant="outline"
+                        onClick={moveToFront}
+                      >
+                        <ArrowUpToLine />
+                      </Button>
+                    </div>
+                  </div>
                   {selectedShape.text !== undefined && (
                     <div>
                       <Label>Font Size</Label>
@@ -643,60 +716,57 @@ export default function Editor() {
                 }}
               >
                 <Layer>
-                  {texts.map((text, i) => (
-                    <TextNode
-                      key={i}
-                      shapeProps={text}
-                      isSelected={text.id === selectedId}
-                      getGuides={getGuides}
-                      snapToGuides={snapToGuides}
-                      hideGuides={hideGuides}
-                      onSelect={() => {
-                        selectShape(text.id);
-                      }}
-                      onChange={(newAttrs) => {
-                        const txts = texts.slice();
-                        txts[i] = newAttrs;
-                        setTexts(txts);
-                      }}
-                    />
-                  ))}
-                  {images.map((image, i) => (
-                    <URLImage
-                      key={i}
-                      shapeProps={image}
-                      isSelected={image.id === selectedId}
-                      getGuides={getGuides}
-                      snapToGuides={snapToGuides}
-                      hideGuides={hideGuides}
-                      onSelect={() => {
-                        selectShape(image.id);
-                      }}
-                      onChange={(newAttrs) => {
-                        const imgs = images.slice();
-                        imgs[i] = newAttrs;
-                        setImages(imgs);
-                      }}
-                    />
-                  ))}
-                  {shapes.map((shape, i) => (
-                    <ShapeNode
-                      key={i}
-                      shapeProps={shape}
-                      isSelected={shape.id === selectedId}
-                      getGuides={getGuides}
-                      snapToGuides={snapToGuides}
-                      hideGuides={hideGuides}
-                      onSelect={() => {
-                        selectShape(shape.id);
-                      }}
-                      onChange={(newAttrs) => {
-                        const shps = shapes.slice();
-                        shps[i] = newAttrs;
-                        setShapes(shps);
-                      }}
-                    />
-                  ))}
+                  {elements.map((element, i) => {
+                    const isSelected = element.id === selectedId;
+                    const onChange = (newAttrs: ShapeProps) => {
+                      const newElements = [...elements];
+                      newElements[i] = newAttrs;
+                      setElements(newElements);
+                    };
+                    if (element.type === "text") {
+                      return (
+                        <TextNode
+                          key={element.id}
+                          shapeProps={element}
+                          isSelected={isSelected}
+                          getGuides={getGuides}
+                          snapToGuides={snapToGuides}
+                          hideGuides={hideGuides}
+                          onSelect={() => selectShape(element.id)}
+                          onChange={onChange}
+                        />
+                      );
+                    }
+                    if (element.type === "image") {
+                      return (
+                        <URLImage
+                          key={element.id}
+                          shapeProps={element}
+                          isSelected={isSelected}
+                          getGuides={getGuides}
+                          snapToGuides={snapToGuides}
+                          hideGuides={hideGuides}
+                          onSelect={() => selectShape(element.id)}
+                          onChange={onChange}
+                        />
+                      );
+                    }
+                    if (element.type === "shape") {
+                      return (
+                        <ShapeNode
+                          key={element.id}
+                          shapeProps={element}
+                          isSelected={isSelected}
+                          getGuides={getGuides}
+                          snapToGuides={snapToGuides}
+                          hideGuides={hideGuides}
+                          onSelect={() => selectShape(element.id)}
+                          onChange={onChange}
+                        />
+                      );
+                    }
+                    return null;
+                  })}
                 </Layer>
                 <Layer>
                   {guides.map((guide, i) => (

@@ -16,7 +16,7 @@ import { Input } from "@/components/ui/input";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import models from "@/data/prebuilt_input_models_vton.json";
 import clothes from "@/data/prebuilt_input_products_vton.json";
-import { getMimeTypeFromUri } from "@/lib/utils";
+import { getMimeTypeFromUri, processDataURL } from "@/lib/utils";
 import { GenerateVtonResponse } from "@/types/vton";
 import { zodResolver } from "@hookform/resolvers/zod";
 import Image from "next/image";
@@ -94,11 +94,10 @@ export default function VtonForm() {
         mime_type: getMimeTypeFromUri(data.model_gcs_uri),
       };
     } else if (data.model_source === "upload") {
-      const base64 = data.model_image;
-      const mime_type = base64.split(";")[0].split(":")[1];
+      const { mimeType, base64 } = processDataURL(data.model_image);
       person_image = {
-        base64: base64.split(",")[1],
-        mime_type,
+        base64,
+        mime_type: mimeType,
       };
     }
 
@@ -109,11 +108,10 @@ export default function VtonForm() {
         mime_type: getMimeTypeFromUri(data.clothing_gcs_uri),
       };
     } else if (data.clothing_source === "upload") {
-      const base64 = data.clothing_image;
-      const mime_type = base64.split(";")[0].split(":")[1];
+      const { mimeType, base64 } = processDataURL(data.clothing_image);
       product_image = {
-        base64: base64.split(",")[1],
-        mime_type,
+        base64,
+        mime_type: mimeType,
       };
     }
 

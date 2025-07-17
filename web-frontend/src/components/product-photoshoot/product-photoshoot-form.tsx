@@ -17,6 +17,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { FileUploader } from "@/components/ui/file-uploader";
 import {
   Form,
   FormControl,
@@ -26,6 +27,7 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Textarea } from "@/components/ui/textarea";
 import prebuiltProducts from "@/data/prebuilt_input_products_photoshoot.json";
 import { GenerateProductPhotoshootImageResponse } from "@/types/product-photoshoot";
@@ -35,16 +37,31 @@ import { useState } from "react";
 import { toast } from "sonner";
 import SuggestPromptBtn from "./suggest-prompt-btn";
 
-export const productPhotoshootFormSchema = z.object({
+const baseSchema = z.object({
   name: z.string().min(1, "Please enter a name for the photoshoot."),
-  input_image_gcs_uri: z.string().min(1, {
-    message: "Please select a product.",
-  }),
   prompt: z.string().min(1, {
     message: "Please enter a prompt for the background.",
   }),
   aspect_ratio: z.string(),
 });
+
+export const productPhotoshootFormSchema = z
+  .discriminatedUnion("product_source", [
+    z.object({
+      product_source: z.literal("sample"),
+      input_image_gcs_uri: z.string().min(1, {
+        message: "Please select a product.",
+      }),
+    }),
+    z.object({
+      product_source: z.literal("upload"),
+      product_image: z.string().min(1, {
+        message: "Please upload a product image.",
+      }),
+    }),
+  ])
+  .and(baseSchema);
+
 export type ProductPhotoshootFormSchema = z.infer<
   typeof productPhotoshootFormSchema
 >;
@@ -63,11 +80,13 @@ export function ProductPhotoshootForm() {
     resolver: zodResolver(productPhotoshootFormSchema),
     defaultValues: {
       name: "",
-      input_image_gcs_uri: "",
       prompt: "",
       aspect_ratio: "1:1",
+      product_source: "sample",
     },
   });
+
+  const productSource = form.watch("product_source");
 
   async function onSubmit(values: z.infer<typeof productPhotoshootFormSchema>) {
     if (!suggestedGcsUri) {
@@ -99,18 +118,12 @@ export function ProductPhotoshootForm() {
     if (selectedImage && generationRequest) {
       setIsSaving(true);
       try {
-        const product = prebuiltProducts.products.find(
-          (p) => p.image.gcs_uri === form.getValues("input_image_gcs_uri")
-        );
-        if (!product) {
-          throw new Error("Product not found");
-        }
         await savePhotoshootAction({
           name: form.getValues("name"),
           prompt_used: generationRequest.prompt_used,
           generated_image_uri: selectedImage,
           input_product_image_uri: generationRequest.input_image_gcs_uri,
-          aspect_ratio: product.aspect_ratio,
+          aspect_ratio: form.getValues("aspect_ratio"),
           output_mime_type: "image/png",
         });
         setIsDialogOpen(false);
@@ -183,39 +196,102 @@ export function ProductPhotoshootForm() {
           />
           <FormField
             control={form.control}
-            name="input_image_gcs_uri"
+            name="product_source"
             render={({ field }) => (
-              <FormItem>
+              <FormItem className="space-y-3">
                 <FormLabel>Product</FormLabel>
-                <div className="grid grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-4">
-                  {prebuiltProducts.products.map((product, index) => (
-                    <div key={index}>
-                      <Card
-                        className={`cursor-pointer py-0 overflow-hidden ${
-                          field.value === product.image.gcs_uri
-                            ? "border-primary opacity-100"
-                            : "opacity-50"
-                        }`}
-                        onClick={() => {
-                          field.onChange(product.image.gcs_uri);
-                        }}
+                <FormControl>
+                  <RadioGroup
+                    onValueChange={field.onChange}
+                    defaultValue={field.value}
+                    className="flex items-center space-x-4"
+                  >
+                    <div className="flex items-center space-x-2">
+                      <RadioGroupItem
+                        value="sample"
+                        id="product_source_sample"
+                      />
+                      <label
+                        htmlFor="product_source_sample"
+                        className="font-normal cursor-pointer"
                       >
-                        <div className="relative aspect-square">
-                          <Image
-                            src={product.image.signed_url}
-                            alt={product.name}
-                            fill
-                            className="object-cover"
-                          />
-                        </div>
-                      </Card>
+                        Sample products
+                      </label>
                     </div>
-                  ))}
-                </div>
+                    <div className="flex items-center space-x-2">
+                      <RadioGroupItem
+                        value="upload"
+                        id="product_source_upload"
+                      />
+                      <label
+                        htmlFor="product_source_upload"
+                        className="font-normal cursor-pointer"
+                      >
+                        Upload
+                      </label>
+                    </div>
+                  </RadioGroup>
+                </FormControl>
                 <FormMessage />
               </FormItem>
             )}
           />
+          {productSource === "sample" && (
+            <FormField
+              control={form.control}
+              name="input_image_gcs_uri"
+              render={({ field }) => (
+                <FormItem>
+                  <div className="grid grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-4">
+                    {prebuiltProducts.products.map((product, index) => (
+                      <div key={index}>
+                        <Card
+                          className={`cursor-pointer py-0 overflow-hidden ${
+                            field.value === product.image.gcs_uri
+                              ? "border-primary opacity-100"
+                              : "opacity-50"
+                          }`}
+                          onClick={() => {
+                            field.onChange(product.image.gcs_uri);
+                            form.setValue("product_image", "");
+                          }}
+                        >
+                          <div className="relative aspect-square">
+                            <Image
+                              src={product.image.signed_url}
+                              alt={product.name}
+                              fill
+                              className="object-cover"
+                            />
+                          </div>
+                        </Card>
+                      </div>
+                    ))}
+                  </div>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+          )}
+          {productSource === "upload" && (
+            <FormField
+              control={form.control}
+              name="product_image"
+              render={({ field }) => (
+                <FormItem>
+                  <FormControl>
+                    <FileUploader
+                      onUpload={(base64) => {
+                        field.onChange(base64);
+                        form.setValue("input_image_gcs_uri", "");
+                      }}
+                      value={field.value}
+                    />
+                  </FormControl>
+                </FormItem>
+              )}
+            />
+          )}
           <FormField
             control={form.control}
             name="prompt"

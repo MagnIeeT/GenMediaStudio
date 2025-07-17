@@ -22,3 +22,13 @@ export function getMimeTypeFromUri(uri: string): string {
   }
   return "application/octet-stream";
 }
+
+export function processDataURL(dataURL: string) {
+  const [metadata, base64Data] = dataURL.split(",");
+  const mimeType = metadata.split(";")[0].split(":")[1];
+
+  return {
+    mimeType,
+    base64: base64Data,
+  };
+}

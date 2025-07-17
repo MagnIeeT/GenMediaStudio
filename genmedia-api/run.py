@@ -15,12 +15,79 @@ from app.gcs_utils import generate_signed_url, upload_base64_to_gcs
 from app.utils import VertexAIError
 from app import photoshoot_service
 from app import brand_kit as brand_kit_service
+from app import ad_generation_service
+from app.db import get_db
 from google.cloud import storage
 
 load_dotenv()
 
 app = create_app()
 mcp: FastMCP = FastMCP(name="GenMediaAPI")
+
+
+async def suggest_ad_prompt_tool(
+    prompt: str,
+    team_id: str,
+    brand_kit_id: str = None,
+    gemini_model: str = "gemini-2.5-flash",
+    gemini_prompt_with_url: str = None,
+    gemini_prompt_without_url: str = None,
+):
+    """
+    Generate an enhanced ad prompt using brand kit guidelines and website analysis with Gemini AI.
+    """
+    brand_kit = None
+    if brand_kit_id:
+        # Assuming get_db creates a firestore client instance
+        db_client = next(get_db())
+        brand_kit = brand_kit_service.get_brand_kit(team_id, brand_kit_id, db_client)
+        if not brand_kit:
+            raise ValueError(f"Brand kit with ID '{brand_kit_id}' not found")
+
+    gcp_project_id = os.environ.get("GCP_PROJECT_ID")
+    gcp_location = os.environ.get("GCP_LOCATION")
+
+    if not gcp_project_id or not gcp_location:
+        raise ValueError("GCP_PROJECT_ID or GCP_LOCATION not configured for Gemini.")
+
+    try:
+        enhanced_prompt = (
+            ad_generation_service.generate_ad_prompt_with_brand_guidelines(
+                user_prompt=prompt,
+                brand_kit=brand_kit,
+                gemini_model_name=gemini_model,
+                project_id=gcp_project_id,
+                location=gcp_location,
+                prompt_template_with_url=gemini_prompt_with_url,
+                prompt_template_without_url=gemini_prompt_without_url,
+            )
+        )
+
+        return {
+            "brand_kit_id": brand_kit_id,
+            "url_analyzed": brand_kit.web_source if brand_kit else None,
+            "original_prompt": prompt,
+            "enhanced_prompt": enhanced_prompt,
+            "brand_kit_name": brand_kit.name if brand_kit else None,
+        }
+
+    except Exception as e:
+        raise ValueError(f"Failed to suggest ad prompt: {str(e)}")
+
+
+def generate_ad_tool(prompt: str, brand_kit_id: str = None):
+    """
+    Generates an ad based on a prompt and an optional brand kit.
+
+    Args:
+        prompt: The prompt to generate the ad from.
+        brand_kit_id: Optional ID of the brand kit to use for the ad.
+
+    Returns:
+        A dictionary with a message, as this feature is not yet implemented.
+    """
+    # Placeholder for ad generation logic
+    return {"message": "Ad generation not yet implemented."}
 
 
 def _handle_image_input(
@@ -430,6 +497,8 @@ mcp.tool(
     generate_product_photoshoot_image_tool, name="generate_product_photoshoot_image"
 )
 mcp.tool(extract_brand_info_tool, name="extract_brand_info_from_url")
+mcp.tool(suggest_ad_prompt_tool, name="suggest_ad_prompt")
+mcp.tool(generate_ad_tool, name="generate_ad")
 
 mcp_app = mcp.http_app(path="/mcp", stateless_http=True)
 app.mount("/mcp-server", mcp_app)

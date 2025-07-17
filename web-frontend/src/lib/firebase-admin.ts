@@ -133,18 +133,24 @@ export function FirestoreAdapter() {
 
     async getTeamsWithMembers(ids: string[]) {
       if (!ids || ids.length === 0) return [];
-      const teams = await getManyDocs(
-        C.teams.where(FieldPath.documentId(), "in", ids)
-      );
+      const teamsSnapshot = await C.teams
+        .where(FieldPath.documentId(), "in", ids)
+        .get();
+
       const teamsWithMemberCount = await Promise.all(
-        teams.map(async (team) => {
+        teamsSnapshot.docs.map(async (doc) => {
+          const teamData = doc.data();
           const membersSnapshot = await C.users
-            .where("teams", "array-contains", team.id)
+            .where("teams", "array-contains", doc.id)
             .get();
           return {
-            ...team,
+            id: doc.id,
+            name: teamData.name,
+            logo: teamData.logo,
             members_count: membersSnapshot.size,
-            created_at: (team.created_at as Timestamp).toDate().toISOString(),
+            created_at: (teamData.created_at as Timestamp)
+              .toDate()
+              .toISOString(),
           };
         })
       );

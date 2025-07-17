@@ -3,6 +3,7 @@
 import { suggestPromptAction } from "@/actions/product-contextualization";
 import { Button } from "@/components/ui/button";
 import sampleCtxResults from "@/data/prebuilt_product_recontextualization_pairs.json";
+import { processDataURL } from "@/lib/utils";
 import { Sparkles } from "lucide-react";
 import { useState } from "react";
 import { UseFormReturn } from "react-hook-form";
@@ -39,9 +40,10 @@ export default function SuggestPromptBtn({
     }
     setIsLoading(true);
     try {
+      const { mimeType, base64 } = processDataURL(product_image);
       const result = await suggestPromptAction({
-        image_base64: product_image,
-        mime_type: "image/png",
+        image_base64: base64,
+        mime_type: mimeType,
       });
       if (result) {
         form.setValue("prompt", result.suggested_prompt, {

@@ -30,6 +30,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import prebuiltProducts from "@/data/prebuilt_input_products_recontextualization.json";
+import { getMimeTypeFromUri, processDataURL } from "@/lib/utils";
 import { GenerateProductContextualizationImageResponse } from "@/types/product-contextualization";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
@@ -102,16 +103,15 @@ export function ProductContextualizationForm() {
       product_images = [
         {
           gcs_uri: values.product_image_gcs_uri,
-          mime_type: "image/jpeg", // Assuming jpeg for now
+          mime_type: getMimeTypeFromUri(values.product_image_gcs_uri),
         },
       ];
     } else if (values.product_source === "upload") {
-      const base64 = values.product_image;
-      const mime_type = base64.split(";")[0].split(":")[1];
+      const { mimeType, base64 } = processDataURL(values.product_image);
       product_images = [
         {
-          base64: base64.split(",")[1],
-          mime_type,
+          base64,
+          mime_type: mimeType,
         },
       ];
     }

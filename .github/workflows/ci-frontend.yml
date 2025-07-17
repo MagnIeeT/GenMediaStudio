@@ -97,4 +97,5 @@ jobs:
             --region asia-southeast1 \
             --project ${{ secrets.GCP_PROJECT_ID }} \
             --service-account "genstudio-app@${{ secrets.GCP_PROJECT_ID }}.iam.gserviceaccount.com" \
-            --allow-unauthenticated
+            --allow-unauthenticated \
+            --set-env-vars "AGENT_ID=${{ secrets.AGENT_ID }}"

@@ -16,6 +16,7 @@ import { Input } from "@/components/ui/input";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import models from "@/data/prebuilt_input_models_vton.json";
 import clothes from "@/data/prebuilt_input_products_vton.json";
+import { getMimeTypeFromUri } from "@/lib/utils";
 import { GenerateVtonResponse } from "@/types/vton";
 import { zodResolver } from "@hookform/resolvers/zod";
 import Image from "next/image";
@@ -26,7 +27,6 @@ import { VtonResultsDialog } from "./vton-results-dialog";
 
 const baseSchema = z.object({
   name: z.string().min(1, "Please enter a name for the VTON session."),
-  model: z.string().min(1, "Please select a model"),
 });
 
 const formSchema = z
@@ -42,6 +42,18 @@ const formSchema = z
       clothing_image: z.string().min(1, "Please upload a clothing image."),
     }),
   ])
+  .and(
+    z.discriminatedUnion("model_source", [
+      z.object({
+        model_source: z.literal("sample"),
+        model_gcs_uri: z.string().min(1, "Please select a sample model."),
+      }),
+      z.object({
+        model_source: z.literal("upload"),
+        model_image: z.string().min(1, "Please upload a model image."),
+      }),
+    ])
+  )
   .and(baseSchema);
 type FormSchema = z.infer<typeof formSchema>;
 
@@ -64,26 +76,37 @@ export default function VtonForm() {
     resolver: zodResolver(formSchema),
     defaultValues: {
       name: "",
-      model: "",
       clothing_source: "sample",
+      model_source: "sample",
     },
   });
 
   const clothingSource = form.watch("clothing_source");
+  const modelSource = form.watch("model_source");
 
   async function onSubmit(data: FormSchema) {
     setIsGenerating(true);
 
-    const person_image = {
-      gcs_uri: data.model,
-      mime_type: "image/jpeg",
-    };
+    let person_image;
+    if (data.model_source === "sample") {
+      person_image = {
+        gcs_uri: data.model_gcs_uri,
+        mime_type: getMimeTypeFromUri(data.model_gcs_uri),
+      };
+    } else if (data.model_source === "upload") {
+      const base64 = data.model_image;
+      const mime_type = base64.split(";")[0].split(":")[1];
+      person_image = {
+        base64: base64.split(",")[1],
+        mime_type,
+      };
+    }
 
     let product_image;
     if (data.clothing_source === "sample") {
       product_image = {
         gcs_uri: data.clothing_gcs_uri,
-        mime_type: "image/jpeg",
+        mime_type: getMimeTypeFromUri(data.clothing_gcs_uri),
       };
     } else if (data.clothing_source === "upload") {
       const base64 = data.clothing_image;
@@ -94,7 +117,7 @@ export default function VtonForm() {
       };
     }
 
-    if (!product_image) {
+    if (!person_image || !product_image) {
       setIsGenerating(false);
       return;
     }
@@ -104,6 +127,8 @@ export default function VtonForm() {
         person_image,
         product_image,
       });
+      // Fix: original_product_image is null
+      console.log({ result });
       if (result) {
         setGenerationRequest(result);
         setIsDialogOpen(true);
@@ -139,39 +164,102 @@ export default function VtonForm() {
             />
             <FormField
               control={form.control}
-              name="model"
+              name="model_source"
               render={({ field }) => (
-                <FormItem>
+                <FormItem className="space-y-3">
                   <FormLabel>Model</FormLabel>
-                  <div className="grid grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-4">
-                    {randomModels.map((model, index) => (
-                      <div key={index}>
-                        <Card
-                          className={`cursor-pointer py-0 overflow-hidden ${
-                            field.value === model.image.gcs_uri
-                              ? "border-primary opacity-100"
-                              : "opacity-50"
-                          }`}
-                          onClick={() => {
-                            field.onChange(model.image.gcs_uri);
-                          }}
+                  <FormControl>
+                    <RadioGroup
+                      onValueChange={field.onChange}
+                      defaultValue={field.value}
+                      className="flex items-center space-x-4"
+                    >
+                      <div className="flex items-center space-x-2">
+                        <RadioGroupItem
+                          value="sample"
+                          id="model_source_sample"
+                        />
+                        <label
+                          htmlFor="model_source_sample"
+                          className="font-normal cursor-pointer"
                         >
-                          <div className="relative aspect-square">
-                            <Image
-                              src={model.image.signed_url}
-                              alt={model.name}
-                              fill
-                              className="object-cover"
-                            />
-                          </div>
-                        </Card>
+                          Sample models
+                        </label>
                       </div>
-                    ))}
-                  </div>
+                      <div className="flex items-center space-x-2">
+                        <RadioGroupItem
+                          value="upload"
+                          id="model_source_upload"
+                        />
+                        <label
+                          htmlFor="model_source_upload"
+                          className="font-normal cursor-pointer"
+                        >
+                          Upload
+                        </label>
+                      </div>
+                    </RadioGroup>
+                  </FormControl>
                   <FormMessage />
                 </FormItem>
               )}
             />
+            {modelSource === "sample" && (
+              <FormField
+                control={form.control}
+                name="model_gcs_uri"
+                render={({ field }) => (
+                  <FormItem>
+                    <div className="grid grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-4">
+                      {randomModels.map((model, index) => (
+                        <div key={index}>
+                          <Card
+                            className={`cursor-pointer py-0 overflow-hidden ${
+                              field.value === model.image.gcs_uri
+                                ? "border-primary opacity-100"
+                                : "opacity-50"
+                            }`}
+                            onClick={() => {
+                              field.onChange(model.image.gcs_uri);
+                              form.setValue("model_image", "");
+                            }}
+                          >
+                            <div className="relative aspect-square">
+                              <Image
+                                src={model.image.signed_url}
+                                alt={model.name}
+                                fill
+                                className="object-cover"
+                              />
+                            </div>
+                          </Card>
+                        </div>
+                      ))}
+                    </div>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            )}
+            {modelSource === "upload" && (
+              <FormField
+                control={form.control}
+                name="model_image"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormControl>
+                      <FileUploader
+                        onUpload={(base64) => {
+                          field.onChange(base64);
+                          form.setValue("model_gcs_uri", "");
+                        }}
+                        value={field.value}
+                      />
+                    </FormControl>
+                  </FormItem>
+                )}
+              />
+            )}
             <FormField
               control={form.control}
               name="clothing_source"

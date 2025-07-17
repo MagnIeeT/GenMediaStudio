@@ -39,8 +39,8 @@ export function VtonResultsDialog({
         await saveVtonAction({
           name,
           generated_image_uri: selectedImage,
-          person_image_uri: results.original_person_image.gcs_uri,
-          product_image_uri: results.original_product_image.gcs_uri,
+          person_image_uri: results.original_person_image?.gcs_uri,
+          product_image_uri: results.original_product_image?.gcs_uri,
         });
         onOpenChange(false);
         router.push("/catalog/vton");

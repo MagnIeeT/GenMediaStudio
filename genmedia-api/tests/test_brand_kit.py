@@ -127,12 +127,18 @@ class TestBrandKit(unittest.TestCase):
     def test_get_all_brand_kits(self):
         mock_doc_snapshot = MagicMock()
         mock_doc_snapshot.to_dict.return_value = self.brand_kit.model_dump()
-        self.mock_collection.stream.return_value = [mock_doc_snapshot]
+
+        # Mock the chained calls for pagination
+        mock_query = self.mock_collection.limit.return_value
+        mock_query_offset = mock_query.offset.return_value
+        mock_query_offset.stream.return_value = [mock_doc_snapshot]
 
         result = get_all_brand_kits(team_id=self.team_id, db=self.mock_db_client)
 
         self.assertIsInstance(result, list)
         self.assertEqual(len(result), 1)
+        self.mock_collection.limit.assert_called_with(10)  # Default page_size
+        mock_query.offset.assert_called_with(0)  # Default page=1
 
     @patch("app.brand_kit.get_brand_kit")
     @patch("app.brand_kit.update_brand_kit_transaction")

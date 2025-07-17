@@ -6,7 +6,7 @@
       "prompt": "",
       "image": {
         "gcs_uri": "gs://common-content/products-fashion/men/black-chinos.jpeg",
-        "signed_uri": "https://storage.googleapis.com/common-content/products-fashion/men/black-chinos.jpeg"
+        "signed_url": "https://storage.googleapis.com/common-content/products-fashion/men/black-chinos.jpeg"
       },
       "aspect_ratio": "1:1",
       "created_at": "2025-07-14T10:30:00Z"
@@ -17,7 +17,7 @@
       "prompt": "",
       "image": {
         "gcs_uri": "gs://common-content/products-fashion/men/black-hoodie.jpeg",
-        "signed_uri": "https://storage.googleapis.com/common-content/products-fashion/men/black-hoodie.jpeg"
+        "signed_url": "https://storage.googleapis.com/common-content/products-fashion/men/black-hoodie.jpeg"
       },
       "aspect_ratio": "1:1",
       "created_at": "2025-07-14T10:30:00Z"
@@ -28,7 +28,7 @@
       "prompt": "",
       "image": {
         "gcs_uri": "gs://common-content/products-fashion/men/black-tee.jpeg",
-        "signed_uri": "https://storage.googleapis.com/common-content/products-fashion/men/black-tee.jpeg"
+        "signed_url": "https://storage.googleapis.com/common-content/products-fashion/men/black-tee.jpeg"
       },
       "aspect_ratio": "1:1",
       "created_at": "2025-07-14T10:30:00Z"
@@ -39,7 +39,7 @@
       "prompt": "",
       "image": {
         "gcs_uri": "gs://common-content/products-fashion/men/blue-denims.jpeg",
-        "signed_uri": "https://storage.googleapis.com/common-content/products-fashion/men/blue-denims.jpeg"
+        "signed_url": "https://storage.googleapis.com/common-content/products-fashion/men/blue-denims.jpeg"
       },
       "aspect_ratio": "1:1",
       "created_at": "2025-07-14T10:30:00Z"
@@ -50,7 +50,7 @@
       "prompt": "",
       "image": {
         "gcs_uri": "gs://common-content/products-fashion/men/blue-shirt.jpeg",
-        "signed_uri": "https://storage.googleapis.com/common-content/products-fashion/men/blue-shirt.jpeg"
+        "signed_url": "https://storage.googleapis.com/common-content/products-fashion/men/blue-shirt.jpeg"
       },
       "aspect_ratio": "1:1",
       "created_at": "2025-07-14T10:30:00Z"
@@ -61,7 +61,7 @@
       "prompt": "",
       "image": {
         "gcs_uri": "gs://common-content/products-fashion/men/dark-denims.jpeg",
-        "signed_uri": "https://storage.googleapis.com/common-content/products-fashion/men/dark-denims.jpeg"
+        "signed_url": "https://storage.googleapis.com/common-content/products-fashion/men/dark-denims.jpeg"
       },
       "aspect_ratio": "1:1",
       "created_at": "2025-07-14T10:30:00Z"
@@ -72,7 +72,7 @@
       "prompt": "",
       "image": {
         "gcs_uri": "gs://common-content/products-fashion/men/denim-shorts.jpeg",
-        "signed_uri": "https://storage.googleapis.com/common-content/products-fashion/men/denim-shorts.jpeg"
+        "signed_url": "https://storage.googleapis.com/common-content/products-fashion/men/denim-shorts.jpeg"
       },
       "aspect_ratio": "1:1",
       "created_at": "2025-07-14T10:30:00Z"
@@ -83,7 +83,7 @@
       "prompt": "",
       "image": {
         "gcs_uri": "gs://common-content/products-fashion/men/khakhi-shorts.jpeg",
-        "signed_uri": "https://storage.googleapis.com/common-content/products-fashion/men/khakhi-shorts.jpeg"
+        "signed_url": "https://storage.googleapis.com/common-content/products-fashion/men/khakhi-shorts.jpeg"
       },
       "aspect_ratio": "1:1",
       "created_at": "2025-07-14T10:30:00Z"
@@ -94,7 +94,7 @@
       "prompt": "",
       "image": {
         "gcs_uri": "gs://common-content/products-fashion/men/red-sneakers.jpeg",
-        "signed_uri": "https://storage.googleapis.com/common-content/products-fashion/men/red-sneakers.jpeg"
+        "signed_url": "https://storage.googleapis.com/common-content/products-fashion/men/red-sneakers.jpeg"
       },
       "aspect_ratio": "1:1",
       "created_at": "2025-07-14T10:30:00Z"
@@ -105,7 +105,7 @@
       "prompt": "",
       "image": {
         "gcs_uri": "gs://common-content/products-fashion/men/red-tee.jpeg",
-        "signed_uri": "https://storage.googleapis.com/common-content/products-fashion/men/red-tee.jpeg"
+        "signed_url": "https://storage.googleapis.com/common-content/products-fashion/men/red-tee.jpeg"
       },
       "aspect_ratio": "1:1",
       "created_at": "2025-07-14T10:30:00Z"
@@ -116,7 +116,7 @@
       "prompt": "",
       "image": {
         "gcs_uri": "gs://common-content/products-fashion/men/white-tee.jpeg",
-        "signed_uri": "https://storage.googleapis.com/common-content/products-fashion/men/white-tee.jpeg"
+        "signed_url": "https://storage.googleapis.com/common-content/products-fashion/men/white-tee.jpeg"
       },
       "aspect_ratio": "1:1",
       "created_at": "2025-07-14T10:30:00Z"
@@ -127,7 +127,7 @@
       "prompt": "",
       "image": {
         "gcs_uri": "gs://common-content/products-fashion/women/brown-sandals.jpeg",
-        "signed_uri": "https://storage.googleapis.com/common-content/products-fashion/women/brown-sandals.jpeg"
+        "signed_url": "https://storage.googleapis.com/common-content/products-fashion/women/brown-sandals.jpeg"
       },
       "aspect_ratio": "1:1",
       "created_at": "2025-07-14T10:30:00Z"
@@ -138,7 +138,7 @@
       "prompt": "",
       "image": {
         "gcs_uri": "gs://common-content/products-fashion/women/brown-skirt.jpeg",
-        "signed_uri": "https://storage.googleapis.com/common-content/products-fashion/women/brown-skirt.jpeg"
+        "signed_url": "https://storage.googleapis.com/common-content/products-fashion/women/brown-skirt.jpeg"
       },
       "aspect_ratio": "1:1",
       "created_at": "2025-07-14T10:30:00Z"
@@ -149,7 +149,7 @@
       "prompt": "",
       "image": {
         "gcs_uri": "gs://common-content/products-fashion/women/dark-bootcut-denim.jpeg",
-        "signed_uri": "https://storage.googleapis.com/common-content/products-fashion/women/dark-bootcut-denim.jpeg"
+        "signed_url": "https://storage.googleapis.com/common-content/products-fashion/women/dark-bootcut-denim.jpeg"
       },
       "aspect_ratio": "1:1",
       "created_at": "2025-07-14T10:30:00Z"
@@ -160,7 +160,7 @@
       "prompt": "",
       "image": {
         "gcs_uri": "gs://common-content/products-fashion/women/dark-brown-sandals.jpeg",
-        "signed_uri": "https://storage.googleapis.com/common-content/products-fashion/women/dark-brown-sandals.jpeg"
+        "signed_url": "https://storage.googleapis.com/common-content/products-fashion/women/dark-brown-sandals.jpeg"
       },
       "aspect_ratio": "1:1",
       "created_at": "2025-07-14T10:30:00Z"
@@ -171,7 +171,7 @@
       "prompt": "",
       "image": {
         "gcs_uri": "gs://common-content/products-fashion/women/denim-shorts.jpeg",
-        "signed_uri": "https://storage.googleapis.com/common-content/products-fashion/women/denim-shorts.jpeg"
+        "signed_url": "https://storage.googleapis.com/common-content/products-fashion/women/denim-shorts.jpeg"
       },
       "aspect_ratio": "1:1",
       "created_at": "2025-07-14T10:30:00Z"
@@ -182,7 +182,7 @@
       "prompt": "",
       "image": {
         "gcs_uri": "gs://common-content/products-fashion/women/denim-skirt-mini.jpeg",
-        "signed_uri": "https://storage.googleapis.com/common-content/products-fashion/women/denim-skirt-mini.jpeg"
+        "signed_url": "https://storage.googleapis.com/common-content/products-fashion/women/denim-skirt-mini.jpeg"
       },
       "aspect_ratio": "1:1",
       "created_at": "2025-07-14T10:30:00Z"
@@ -193,7 +193,7 @@
       "prompt": "",
       "image": {
         "gcs_uri": "gs://common-content/products-fashion/women/gym-shorts.jpeg",
-        "signed_uri": "https://storage.googleapis.com/common-content/products-fashion/women/gym-shorts.jpeg"
+        "signed_url": "https://storage.googleapis.com/common-content/products-fashion/women/gym-shorts.jpeg"
       },
       "aspect_ratio": "1:1",
       "created_at": "2025-07-14T10:30:00Z"
@@ -204,7 +204,7 @@
       "prompt": "",
       "image": {
         "gcs_uri": "gs://common-content/products-fashion/women/maxi-skirt.jpeg",
-        "signed_uri": "https://storage.googleapis.com/common-content/products-fashion/women/maxi-skirt.jpeg"
+        "signed_url": "https://storage.googleapis.com/common-content/products-fashion/women/maxi-skirt.jpeg"
       },
       "aspect_ratio": "1:1",
       "created_at": "2025-07-14T10:30:00Z"
@@ -215,7 +215,7 @@
       "prompt": "",
       "image": {
         "gcs_uri": "gs://common-content/products-fashion/women/pink-puff-sleeve-square-neck-top.jpeg",
-        "signed_uri": "https://storage.googleapis.com/common-content/products-fashion/women/pink-puff-sleeve-square-neck-top.jpeg"
+        "signed_url": "https://storage.googleapis.com/common-content/products-fashion/women/pink-puff-sleeve-square-neck-top.jpeg"
       },
       "aspect_ratio": "1:1",
       "created_at": "2025-07-14T10:30:00Z"
@@ -226,7 +226,7 @@
       "prompt": "",
       "image": {
         "gcs_uri": "gs://common-content/products-fashion/women/pink-round-neck-top.jpeg",
-        "signed_uri": "https://storage.googleapis.com/common-content/products-fashion/women/pink-round-neck-top.jpeg"
+        "signed_url": "https://storage.googleapis.com/common-content/products-fashion/women/pink-round-neck-top.jpeg"
       },
       "aspect_ratio": "1:1",
       "created_at": "2025-07-14T10:30:00Z"
@@ -237,7 +237,7 @@
       "prompt": "",
       "image": {
         "gcs_uri": "gs://common-content/products-fashion/women/sleeveless-floral-top-1.jpeg",
-        "signed_uri": "https://storage.googleapis.com/common-content/products-fashion/women/sleeveless-floral-top-1.jpeg"
+        "signed_url": "https://storage.googleapis.com/common-content/products-fashion/women/sleeveless-floral-top-1.jpeg"
       },
       "aspect_ratio": "1:1",
       "created_at": "2025-07-14T10:30:00Z"
@@ -248,7 +248,7 @@
       "prompt": "",
       "image": {
         "gcs_uri": "gs://common-content/products-fashion/women/sleeveless-floral-top.jpeg",
-        "signed_uri": "https://storage.googleapis.com/common-content/products-fashion/women/sleeveless-floral-top.jpeg"
+        "signed_url": "https://storage.googleapis.com/common-content/products-fashion/women/sleeveless-floral-top.jpeg"
       },
       "aspect_ratio": "1:1",
       "created_at": "2025-07-14T10:30:00Z"
@@ -259,7 +259,7 @@
       "prompt": "",
       "image": {
         "gcs_uri": "gs://common-content/products-fashion/women/sports-tee.jpeg",
-        "signed_uri": "https://storage.googleapis.com/common-content/products-fashion/women/sports-tee.jpeg"
+        "signed_url": "https://storage.googleapis.com/common-content/products-fashion/women/sports-tee.jpeg"
       },
       "aspect_ratio": "1:1",
       "created_at": "2025-07-14T10:30:00Z"
@@ -270,7 +270,7 @@
       "prompt": "",
       "image": {
         "gcs_uri": "gs://common-content/products-fashion/women/white-puff-sleeve-square-neck-top.jpeg",
-        "signed_uri": "https://storage.googleapis.com/common-content/products-fashion/women/white-puff-sleeve-square-neck-top.jpeg"
+        "signed_url": "https://storage.googleapis.com/common-content/products-fashion/women/white-puff-sleeve-square-neck-top.jpeg"
       },
       "aspect_ratio": "1:1",
       "created_at": "2025-07-14T10:30:00Z"
@@ -281,7 +281,7 @@
       "prompt": "",
       "image": {
         "gcs_uri": "gs://common-content/products-fashion/women/white-shorts.jpeg",
-        "signed_uri": "https://storage.googleapis.com/common-content/products-fashion/women/white-shorts.jpeg"
+        "signed_url": "https://storage.googleapis.com/common-content/products-fashion/women/white-shorts.jpeg"
       },
       "aspect_ratio": "1:1",
       "created_at": "2025-07-14T10:30:00Z"
@@ -292,7 +292,7 @@
       "prompt": "",
       "image": {
         "gcs_uri": "gs://common-content/products-fashion/women/yellow-round-neck-top.jpeg",
-        "signed_uri": "https://storage.googleapis.com/common-content/products-fashion/women/yellow-round-neck-top.jpeg"
+        "signed_url": "https://storage.googleapis.com/common-content/products-fashion/women/yellow-round-neck-top.jpeg"
       },
       "aspect_ratio": "1:1",
       "created_at": "2025-07-14T10:30:00Z"

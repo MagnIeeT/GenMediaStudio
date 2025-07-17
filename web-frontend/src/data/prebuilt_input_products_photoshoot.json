@@ -6,7 +6,7 @@
       "prompt": "",
       "image": {
         "gcs_uri": "gs://common-content/photoshoots/ellips-shampoo/16X9/input/1.png",
-        "signed_uri": "https://storage.googleapis.com/common-content/photoshoots/ellips-shampoo/16X9/input/1.png"
+        "signed_url": "https://storage.googleapis.com/common-content/photoshoots/ellips-shampoo/16X9/input/1.png"
       },
       "aspect_ratio": "16:9",
       "created_at": "2025-07-26T10:30:00Z"
@@ -17,7 +17,7 @@
       "prompt": "",
       "image": {
         "gcs_uri": "gs://common-content/photoshoots/ellips-shampoo/1X1-slant/input/1.png",
-        "signed_uri": "https://storage.googleapis.com/common-content/photoshoots/ellips-shampoo/1X1-slant/input/1.png"
+        "signed_url": "https://storage.googleapis.com/common-content/photoshoots/ellips-shampoo/1X1-slant/input/1.png"
       },
       "aspect_ratio": "1:1",
       "created_at": "2025-07-26T10:30:00Z"
@@ -28,7 +28,7 @@
       "prompt": "",
       "image": {
         "gcs_uri": "gs://common-content/photoshoots/ellips-shampoo/1X1/input/1.jpeg",
-        "signed_uri": "https://storage.googleapis.com/common-content/photoshoots/ellips-shampoo/1X1/input/1.jpeg"
+        "signed_url": "https://storage.googleapis.com/common-content/photoshoots/ellips-shampoo/1X1/input/1.jpeg"
       },
       "aspect_ratio": "1:1",
       "created_at": "2025-07-26T10:30:00Z"
@@ -39,7 +39,7 @@
       "prompt": "",
       "image": {
         "gcs_uri": "gs://common-content/photoshoots/ellips-shampoo/9X16/input/1.png",
-        "signed_uri": "https://storage.googleapis.com/common-content/photoshoots/ellips-shampoo/9X16/input/1.png"
+        "signed_url": "https://storage.googleapis.com/common-content/photoshoots/ellips-shampoo/9X16/input/1.png"
       },
       "aspect_ratio": "9:16",
       "created_at": "2025-07-26T10:30:00Z"
@@ -50,7 +50,7 @@
       "prompt": "",
       "image": {
         "gcs_uri": "gs://common-content/photoshoots/larutan/1X1/input/1.jpg",
-        "signed_uri": "https://storage.googleapis.com/common-content/photoshoots/larutan/1X1/input/1.jpg"
+        "signed_url": "https://storage.googleapis.com/common-content/photoshoots/larutan/1X1/input/1.jpg"
       },
       "aspect_ratio": "1:1",
       "created_at": "2025-07-26T10:30:00Z"
@@ -61,7 +61,7 @@
       "prompt": "",
       "image": {
         "gcs_uri": "gs://common-content/photoshoots/nastar/1X1/input/1.png",
-        "signed_uri": "https://storage.googleapis.com/common-content/photoshoots/nastar/1X1/input/1.png"
+        "signed_url": "https://storage.googleapis.com/common-content/photoshoots/nastar/1X1/input/1.png"
       },
       "aspect_ratio": "1:1",
       "created_at": "2025-07-26T10:30:00Z"
@@ -72,7 +72,7 @@
       "prompt": "",
       "image": {
         "gcs_uri": "gs://common-content/photoshoots/ovale-mask/1X1/input/1.jpeg",
-        "signed_uri": "https://storage.googleapis.com/common-content/photoshoots/ovale-mask/1X1/input/1.jpeg"
+        "signed_url": "https://storage.googleapis.com/common-content/photoshoots/ovale-mask/1X1/input/1.jpeg"
       },
       "aspect_ratio": "1:1",
       "created_at": "2025-07-26T10:30:00Z"

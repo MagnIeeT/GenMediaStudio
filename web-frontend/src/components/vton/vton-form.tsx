@@ -236,7 +236,7 @@ export default function VtonForm() {
                           >
                             <div className="relative aspect-square">
                               <Image
-                                src={clothing.image.signed_uri}
+                                src={clothing.image.signed_url}
                                 alt={clothing.name}
                                 fill
                                 className="object-cover"

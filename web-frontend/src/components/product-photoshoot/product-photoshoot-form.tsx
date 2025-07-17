@@ -202,7 +202,7 @@ export function ProductPhotoshootForm() {
                       >
                         <div className="relative aspect-square">
                           <Image
-                            src={product.image.signed_uri}
+                            src={product.image.signed_url}
                             alt={product.name}
                             fill
                             className="object-cover"

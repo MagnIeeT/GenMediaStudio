@@ -27,7 +27,7 @@ export default async function Page({
       <div className="px-4 sm:px-0">
         <div className="relative aspect-square">
           <Image
-            src={product.image.signed_uri}
+            src={product.image.signed_url}
             alt={product.name}
             fill
             className="object-contain rounded-md"

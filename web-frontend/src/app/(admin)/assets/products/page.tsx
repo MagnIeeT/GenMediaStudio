@@ -48,7 +48,7 @@ export default function Page() {
             <Link key={product.id} href={`/assets/products/${product.id}`}>
               <div className="aspect-square relative overflow-hidden rounded-lg">
                 <Image
-                  src={product.image.signed_uri}
+                  src={product.image.signed_url}
                   alt={product.name}
                   draggable={false}
                   fill

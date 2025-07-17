@@ -18,13 +18,12 @@ jobs:
     permissions:
       actions: write
     steps:
-      - name: Delete old Playwright reports
+      - name: Delete all Playwright reports
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cutoff_date=$(date -d "2 days ago" +%Y-%m-%dT%H:%M:%SZ)
           gh api --paginate repos/pauldatta/GenMediaStudio/actions/artifacts | \
-            jq -r --arg cutoff_date "$cutoff_date" '.artifacts[] | select(.name == "playwright-report" and .created_at < $cutoff_date) | .id' | \
+            jq -r '.artifacts[] | select(.name == "playwright-report") | .id' | \
             xargs -I {} gh api repos/pauldatta/GenMediaStudio/actions/artifacts/{} -X DELETE
 
   e2e-tests:
@@ -63,7 +62,7 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-playwright-nodejs-
 
-      - name: Install Playwright Browsers
+      - name: Install Playwright Browsers and Dependencies
         if: steps.cache-playwright.outputs.cache-hit != 'true'
         run: npx playwright install --with-deps
 
@@ -73,13 +72,14 @@ jobs:
       - name: Run E2E tests
         run: npm test
 
-      - name: Upload Playwright report
-        if: failure() && github.ref == 'refs/heads/main'
-        uses: actions/upload-artifact@v4
-        with:
-          name: playwright-report
-          path: web-frontend/playwright-report/
-          retention-days: 2
+      # TODO: Fix this upload report step after demo
+      # - name: Upload Playwright report
+      #   if: failure() && github.ref == 'refs/heads/main'
+      #   uses: actions/upload-artifact@v4
+      #   with:
+      #     name: playwright-report
+      #     path: web-frontend/playwright-report/
+      #     retention-days: 2
 
   deploy:
     needs: e2e-tests

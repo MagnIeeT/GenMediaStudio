@@ -13,7 +13,22 @@ on:
   workflow_dispatch:
 
 jobs:
+  cleanup-artifacts:
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - name: Delete old Playwright reports
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cutoff_date=$(date -d "2 days ago" +%Y-%m-%dT%H:%M:%SZ)
+          gh api --paginate repos/pauldatta/GenMediaStudio/actions/artifacts | \
+            jq -r --arg cutoff_date "$cutoff_date" '.artifacts[] | select(.name == "playwright-report" and .created_at < $cutoff_date) | .id' | \
+            xargs -I {} gh api repos/pauldatta/GenMediaStudio/actions/artifacts/{} -X DELETE
+
   e2e-tests:
+    needs: cleanup-artifacts
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -32,7 +47,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.npm
-          key: ${{ runner.os }}-node-22-${{ hashFiles('**/package-lock.json') }}
+          key: ${{ runner.os }}-node-22-${{ hashFiles('web-frontend/package-lock.json') }}
           restore-keys: |
             ${{ runner.os }}-node-22-
 
@@ -44,7 +59,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.cache/ms-playwright/
-          key: ${{ runner.os }}-playwright-nodejs-${{ hashFiles('**/package-lock.json') }}
+          key: ${{ runner.os }}-playwright-nodejs-${{ hashFiles('web-frontend/package-lock.json') }}
           restore-keys: |
             ${{ runner.os }}-playwright-nodejs-
 
@@ -64,7 +79,7 @@ jobs:
         with:
           name: playwright-report
           path: web-frontend/playwright-report/
-          retention-days: 5
+          retention-days: 2
 
   deploy:
     needs: e2e-tests

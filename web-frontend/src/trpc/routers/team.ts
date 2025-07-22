@@ -30,10 +30,10 @@ export const teamRouter = createTRPCRouter({
     }),
   list: privateProcedure.query(async ({ ctx }) => {
     const { session } = ctx;
-    const userId = session!.metadata.firebaseUid;
+    const userId = session?.metadata.firebaseUid;
+    if (!userId) return [];
     const user = await adapter.getUser(userId);
     if (!user || !user.teams) return [];
-    const teams = await adapter.getTeamsWithMembers(user.teams);
-    return teams;
+    return adapter.getTeamsWithMembers(user.teams);
   }),
 });

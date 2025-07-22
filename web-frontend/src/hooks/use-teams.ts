@@ -3,11 +3,11 @@ import type { Team } from "@/types/sidebar";
 import {
   collection,
   doc,
-  DocumentData,
   documentId,
   query,
   Timestamp,
   where,
+  type DocumentData,
   type QueryDocumentSnapshot,
 } from "firebase/firestore";
 import { useSession } from "next-auth/react";
@@ -34,7 +34,7 @@ export default function useTeams() {
   const id = session?.metadata?.firebaseUid ?? "";
 
   const [userDoc, userLoading, userError] = useDocumentData(
-    doc(clientDb, "users", id)
+    id ? doc(clientDb, "users", id) : null
   );
   const teamIds = userDoc?.teams;
 

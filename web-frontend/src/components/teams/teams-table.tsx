@@ -19,10 +19,9 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { trpc } from "@/trpc/client";
-import { Team } from "@/types/sidebar";
 
 export function TeamsTable() {
-  const { data: teams } = trpc.team.list.useQuery<Team[]>();
+  const { data: teams } = trpc.team.list.useQuery();
 
   return (
     <Table>
@@ -39,7 +38,7 @@ export function TeamsTable() {
           <TableRow key={team.id}>
             <TableCell>{team.name}</TableCell>
             <TableCell>{team.members_count}</TableCell>
-            <TableCell>{new Date(team.created_at).toLocaleString()}</TableCell>
+            <TableCell>{team.created_at.toLocaleString()}</TableCell>
             <TableCell>
               <Dialog>
                 <DialogTrigger asChild>

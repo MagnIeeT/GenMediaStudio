@@ -15,50 +15,21 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from "@/components/ui/sidebar";
+import useTeams from "@/hooks/use-teams";
 import { trpc } from "@/trpc/client";
 import { Team } from "@/types/sidebar";
 import { Building2, ChevronsUpDown, Plus, Sparkles } from "lucide-react";
-import { useSession } from "next-auth/react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
 
 export function TeamSwitcher() {
-  const { data: session } = useSession();
-  const userEmail = session?.user?.email;
-
-  const { data: metadata } = trpc.user.getMetadata.useQuery(
-    {
-      email: userEmail!,
-    },
-    {
-      enabled: !!userEmail,
-    }
-  );
-  const { teams, activeTeamId } = metadata ?? {};
+  const { activeTeam, teams } = useTeams();
   const { isMobile } = useSidebar();
   const router = useRouter();
-  const utils = trpc.useUtils();
-
-  const [optimisticTeam, setOptimisticTeam] = useState<Team | undefined>();
-
-  useEffect(() => {
-    setOptimisticTeam(teams?.find((team) => team.id === activeTeamId));
-  }, [teams, activeTeamId]);
 
   const { mutate: setActiveTeam } = trpc.user.setActiveTeam.useMutation({
-    onMutate: async (newTeam) => {
-      await utils.user.getMetadata.cancel();
-      const previousTeam = optimisticTeam;
-      setOptimisticTeam(teams?.find((team) => team.id === newTeam.teamId));
-      return { previousTeam };
-    },
-    onError: (err, newTeam, context) => {
-      setOptimisticTeam(context?.previousTeam);
-    },
     onSettled: () => {
-      utils.user.getMetadata.invalidate();
       router.refresh();
     },
   });
@@ -66,8 +37,6 @@ export function TeamSwitcher() {
   const handleTeamChange = (team: Team) => {
     setActiveTeam({ teamId: team.id });
   };
-
-  const activeTeam = optimisticTeam;
 
   if (!activeTeam) {
     return (

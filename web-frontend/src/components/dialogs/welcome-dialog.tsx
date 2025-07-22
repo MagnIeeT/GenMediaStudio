@@ -9,6 +9,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { signOut } from "next-auth/react";
 import Link from "next/link";
 
 export function WelcomeDialog() {
@@ -25,6 +26,9 @@ export function WelcomeDialog() {
         <DialogFooter>
           <Button asChild>
             <Link href="/teams/new">Create a team</Link>
+          </Button>
+          <Button variant="destructive" onClick={() => signOut()}>
+            Log Out
           </Button>
         </DialogFooter>
       </DialogContent>

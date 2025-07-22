@@ -1,7 +1,6 @@
 import { AppSidebar } from "@/components/app-sidebar";
 import { WelcomeDialogWrapper } from "@/components/dialogs/welcome-dialog-wrapper";
 import { Header } from "@/components/header";
-import { SessionProvider } from "@/components/session-provider";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { auth } from "@/lib/auth";
 import { cookies } from "next/headers";
@@ -16,15 +15,13 @@ export default async function RootLayout({
   const isSidebarOpen = sidebarState?.value !== "false";
   const hasNoTeams = (session?.metadata?.teamsCount ?? 0) === 0;
   return (
-    <SessionProvider>
-      <SidebarProvider defaultOpen={isSidebarOpen}>
-        <AppSidebar />
-        <SidebarInset>
-          <Header />
-          {children}
-          <WelcomeDialogWrapper hasNoTeams={hasNoTeams} />
-        </SidebarInset>
-      </SidebarProvider>
-    </SessionProvider>
+    <SidebarProvider defaultOpen={isSidebarOpen}>
+      <AppSidebar />
+      <SidebarInset>
+        <Header />
+        {children}
+        <WelcomeDialogWrapper hasNoTeams={hasNoTeams} />
+      </SidebarInset>
+    </SidebarProvider>
   );
 }

@@ -1,5 +1,4 @@
 import { trpc } from "@/trpc/proxy";
-import type { Team } from "@/types/sidebar";
 import NextAuth, { type DefaultSession } from "next-auth";
 import Google from "next-auth/providers/google";
 
@@ -8,7 +7,7 @@ declare module "next-auth" {
     metadata: {
       activeTeamId: string;
       firebaseUid: string;
-      teams: Team[];
+      teamsCount: number;
     };
   }
 }
@@ -24,6 +23,9 @@ export const { auth, handlers, signIn, signOut } = NextAuth({
       clientSecret: process.env.GOOGLE_CLIENT_SECRET!,
     }),
   ],
+  session: {
+    strategy: "jwt",
+  },
   callbacks: {
     authorized({ auth }) {
       return !!auth && !!auth.user;
@@ -47,18 +49,30 @@ export const { auth, handlers, signIn, signOut } = NextAuth({
         return false;
       }
     },
-    session: async ({ session }) => {
-      if (!session.user?.email) return session;
-
+    jwt: async ({ token, user }) => {
+      if (!user?.email) return token;
       try {
         const metadata = await trpc.user.getMetadata.query({
-          email: session.user.email,
+          email: user.email,
         });
-        return { ...session, metadata };
+        token.activeTeamId = metadata.activeTeamId;
+        token.firebaseUid = metadata.firebaseUid;
+        token.teamsCount = metadata.teamsCount;
+        return token;
       } catch (error) {
-        console.error("tRPC call failed during session callback:", error);
-        return session;
+        console.error("tRPC call failed during jwt callback:", error);
+        return token;
       }
+    },
+    session: async ({ session, token }) => {
+      if (token) {
+        session.metadata = {
+          activeTeamId: token.activeTeamId as string,
+          firebaseUid: token.firebaseUid as string,
+          teamsCount: token.teamsCount as number,
+        };
+      }
+      return session;
     },
   },
 });

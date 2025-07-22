@@ -14,7 +14,7 @@ export default async function RootLayout({
   const session = await auth();
   const sidebarState = (await cookies()).get("sidebar_state");
   const isSidebarOpen = sidebarState?.value !== "false";
-  const hasNoTeams = (session?.metadata.teams.length ?? 0) === 0;
+  const hasNoTeams = (session?.metadata?.teamsCount ?? 0) === 0;
   return (
     <SessionProvider>
       <SidebarProvider defaultOpen={isSidebarOpen}>

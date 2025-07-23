@@ -6,7 +6,6 @@ import {
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
-  DropdownMenuShortcut,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import {
@@ -17,7 +16,7 @@ import {
 } from "@/components/ui/sidebar";
 import useTeams from "@/hooks/use-teams";
 import { trpc } from "@/trpc/client";
-import { Team } from "@/types/sidebar";
+import type { Team } from "@/types/sidebar";
 import { Building2, ChevronsUpDown, Plus, Sparkles } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
@@ -93,7 +92,7 @@ export function TeamSwitcher() {
             <DropdownMenuLabel className="text-muted-foreground text-xs">
               Teams
             </DropdownMenuLabel>
-            {teams?.map((team, index) => (
+            {teams?.map((team) => (
               <DropdownMenuItem
                 key={team.id}
                 onClick={() => handleTeamChange(team)}
@@ -113,7 +112,6 @@ export function TeamSwitcher() {
                   </div>
                 )}
                 {team.name}
-                <DropdownMenuShortcut>⌘{index + 1}</DropdownMenuShortcut>
               </DropdownMenuItem>
             ))}
             <DropdownMenuSeparator />

@@ -367,7 +367,7 @@ export default function Editor() {
     const stage = node.getStage();
     if (!stage) return [];
 
-    const box = node.getClientRect();
+    // const box = node.getClientRect();
     const vertical = [
       { x: 0, snap: "start" as const },
       { x: stage.width() / 2, snap: "center" as const },

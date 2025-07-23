@@ -41,6 +41,6 @@ def mount_mcp_app(app: FastAPI):
     )
     mcp.tool(product_recontextualisation_tool, name="product_recontextualisation")
 
-    mcp_app = mcp.http_app(path="/mcp", stateless_http=True)
-    app.mount("/mcp-server", mcp_app)
+    mcp_app = mcp.http_app(path="/", stateless_http=True)
+    app.mount("/mcp-server/mcp", mcp_app)
     app.router.lifespan_context = mcp_app.lifespan

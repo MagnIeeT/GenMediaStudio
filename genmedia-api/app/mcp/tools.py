@@ -2,6 +2,8 @@ from typing import Optional, Tuple
 import os
 import base64
 import httpx
+import google.auth
+import google.auth.transport.requests
 from app.audio_generation import generate_audio_tts, DEFAULT_TTS_VOICE
 from app.image_generation import (
     generate_image_imagen,
@@ -569,4 +571,136 @@ async def generate_product_photoshoot_image_tool(
         response_images.append({"gcs_uri": gcs_uri, "signed_url": signed_url})
     if not response_images:
         raise ValueError("Image generation failed to produce any images.")
+    return {"generated_images": response_images}
+
+
+def _get_mime_type_from_bytes(image_bytes: bytes) -> Optional[str]:
+    """
+    Determines the mime type of an image from its raw bytes by checking magic numbers.
+    """
+    if image_bytes.startswith(b'\x89PNG\r\n\x1a\n'):
+        return 'image/png'
+    if image_bytes.startswith(b'\xff\xd8'):
+        return 'image/jpeg'
+    return None
+
+
+async def product_recontextualisation_tool(
+    image: str,
+    prompt: str,
+    mime_type: str = "image/png",
+):
+    """
+    Generates a new image by placing a product in a new scene based on a prompt.
+
+    Args:
+        image: The product image, either as a GCS URI (gs://...) or a base64 encoded string.
+        prompt: The descriptive prompt for the new background or scene.
+        mime_type: The MIME type of the image (e.g., "image/png"). Required for base64 input.
+
+    Returns:
+        A dictionary containing the list of generated images with their GCS URIs and signed URLs.
+    """
+    gcp_project_id = os.environ.get("GCP_PROJECT_ID")
+    gcp_location = os.environ.get("GCP_LOCATION")
+    if not gcp_project_id or not gcp_location:
+        raise ValueError(
+            "GCP_PROJECT_ID or GCP_LOCATION not configured for Vertex AI."
+        )
+
+    bucket_name = os.getenv("GCS_BUCKET_NAME")
+    if not bucket_name:
+        raise ValueError("GCS_BUCKET_NAME environment variable not set")
+
+    input_image_gcs_uri, _ = _handle_image_input(
+        image, mime_type, bucket_name, "recontext-inputs"
+    )
+
+    endpoint_path = f"projects/{gcp_project_id}/locations/{gcp_location}/publishers/google/models/imagen-product-recontext-preview-06-30"
+
+    product_images_payload = [
+        {
+            "image": {"gcsUri": input_image_gcs_uri},
+            "mimeType": mime_type,
+        }
+    ]
+
+    instances_payload = [
+        {
+            "prompt": prompt,
+            "productImages": product_images_payload,
+        }
+    ]
+
+    parameters = {
+        "sampleCount": 1,
+        "baseSteps": 32,
+        "enhancePrompt": True,
+        "safetySetting": "block_medium_and_above",
+        "personGeneration": "allow_adult",
+        "addWatermark": False,
+    }
+
+    try:
+        creds, _ = google.auth.default(
+            scopes=["https://www.googleapis.com/auth/cloud-platform"]
+        )
+        auth_req = google.auth.transport.requests.Request()
+        creds.refresh(auth_req)
+        access_token = creds.token
+    except Exception as e:
+        raise VertexAIError(
+            "Failed to get application default credentials for Vertex AI.",
+            details=str(e),
+        )
+
+    api_url = f"https://{gcp_location}-aiplatform.googleapis.com/v1/{endpoint_path}:predict"
+
+    headers = {
+        "Authorization": f"Bearer {access_token}",
+        "Content-Type": "application/json",
+    }
+
+    payload = {"instances": instances_payload, "parameters": parameters}
+
+    api_response = httpx.post(api_url, headers=headers, json=payload, timeout=300)
+    api_response.raise_for_status()
+    prediction_response_json = api_response.json()
+
+    response_images = []
+    predictions = prediction_response_json.get("predictions", [])
+    if predictions:
+        for prediction in predictions:
+            generated_gcs_uri = None
+            if "bytesBase64Encoded" in prediction and "mimeType" in prediction:
+                generated_base64 = prediction["bytesBase64Encoded"]
+                generated_mime_type = prediction["mimeType"]
+
+                _, generated_gcs_uri = upload_base64_to_gcs(
+                    bucket_name=bucket_name,
+                    base64_string=generated_base64,
+                    mime_type=generated_mime_type,
+                    default_folder="product-recontext-generated",
+                )
+            elif "storageUri" in prediction:
+                generated_gcs_uri = prediction["storageUri"]
+
+            if generated_gcs_uri:
+                uri_parts = generated_gcs_uri[len("gs://") :].split("/", 1)
+                if len(uri_parts) == 2:
+                    gcs_bucket, gcs_blob = uri_parts
+                else:
+                    gcs_bucket = uri_parts[0]
+                    gcs_blob = ""
+
+                generated_signed_url = generate_signed_url(gcs_bucket, gcs_blob)
+                response_images.append(
+                    {"gcs_uri": generated_gcs_uri, "signed_url": generated_signed_url}
+                )
+
+    if not response_images:
+        raise ValueError(
+            "Product Recontextualization model returned no generated images."
+        )
+
     return {"generated_images": response_images}

@@ -12,6 +12,7 @@ from .tools import (
     virtual_try_on_tool,
     suggest_product_photoshoot_prompt_tool,
     generate_product_photoshoot_image_tool,
+    product_recontextualisation_tool,
 )
 
 mcp: FastMCP = FastMCP(name="GenMediaAPI")
@@ -38,6 +39,7 @@ def mount_mcp_app(app: FastAPI):
         generate_product_photoshoot_image_tool,
         name="generate_product_photoshoot_image",
     )
+    mcp.tool(product_recontextualisation_tool, name="product_recontextualisation")
 
     mcp_app = mcp.http_app(path="/mcp", stateless_http=True)
     app.mount("/mcp-server", mcp_app)

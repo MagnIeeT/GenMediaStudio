@@ -1,3 +1,4 @@
+import { getProductCtxAction } from "@/actions/product-contextualization";
 import { TitleBar } from "@/components/title-bar";
 import samples from "@/data/prebuilt_product_recontextualization_pairs.json";
 import Image from "next/image";
@@ -9,9 +10,9 @@ export default async function Page({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const contextualization = samples.product_contextualizations.find(
-    (p) => p.id === id
-  );
+  const contextualization =
+    samples.product_contextualizations.find((p) => p.id === id) ??
+    (await getProductCtxAction(id));
 
   if (!contextualization) notFound();
 
@@ -19,12 +20,12 @@ export default async function Page({
     <>
       <TitleBar
         title={contextualization.name}
-        description="Product Contextualization Details"
+        description="Product Contextualization"
       />
       <div>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
           <div>
-            <h2 className="text-2xl font-bold mb-4">Generated Image</h2>
+            <h2 className="text-2xl font-semibold mb-4">Generated Image</h2>
             <div className="aspect-square relative">
               <Image
                 src={contextualization.generated_image.signed_url}
@@ -35,7 +36,7 @@ export default async function Page({
             </div>
           </div>
           <div>
-            <h2 className="text-2xl font-bold mb-4">Input Image</h2>
+            <h2 className="text-2xl font-semibold mb-4">Input Image</h2>
             <div className="aspect-square relative">
               <Image
                 src={contextualization.input_product_images[0].signed_url}
@@ -49,15 +50,15 @@ export default async function Page({
         <div className="mt-8">
           {contextualization.prompt && (
             <>
-              <h2 className="text-2xl font-bold mb-4">Prompt</h2>
+              <h2 className="text-2xl font-semibold mb-4">Prompt</h2>
               <p className="text-muted-foreground">
                 {contextualization.prompt}
               </p>
             </>
           )}
-          <h2 className="text-2xl font-bold mt-8 mb-4">Aspect Ratio</h2>
+          <h2 className="text-2xl font-semibold mt-8 mb-4">Aspect Ratio</h2>
           <p className="text-muted-foreground">
-            {contextualization.aspect_ratio}
+            {contextualization.aspect_ratio ?? "1:1"}
           </p>
         </div>
       </div>

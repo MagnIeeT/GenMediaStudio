@@ -69,6 +69,7 @@ export type ProductContextualization = {
   safety_setting: SafetySetting;
   person_generation: PersonGeneration;
   add_watermark: boolean;
+  aspect_ratio: string;
   created_at: string;
 };
 

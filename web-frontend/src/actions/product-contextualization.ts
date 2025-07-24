@@ -56,3 +56,14 @@ export async function listResultsAction() {
   }
   return api.productContextualization.list(session.metadata.activeTeamId);
 }
+
+export async function getProductCtxAction(ctxId: string) {
+  const session = await auth();
+  if (!session?.metadata?.activeTeamId) {
+    throw new Error("No active team found");
+  }
+  return api.productContextualization.getById(
+    session.metadata.activeTeamId,
+    ctxId
+  );
+}

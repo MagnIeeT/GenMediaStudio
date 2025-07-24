@@ -10,6 +10,7 @@ import {
   GenerateProductContextualizationImageRequest,
   GenerateProductContextualizationImageResponse,
   GetProductContextualizationsResponse,
+  ProductContextualization,
   SaveProductContextualizationRequest,
   SavedProductContextualization,
 } from "@/types/product-contextualization";
@@ -211,6 +212,18 @@ class ProductContextualizationService extends BaseApiService {
   ): Promise<GetProductContextualizationsResponse | null> {
     return this.get<GetProductContextualizationsResponse>(
       `product-recontext/team/${teamId}`
+    );
+  }
+
+  async getById(
+    teamId: string,
+    ctxId: string
+  ): Promise<ProductContextualization | null> {
+    const products = await this.get<GetProductContextualizationsResponse>(
+      `product-recontext/team/${teamId}`
+    );
+    return (
+      products.product_contextualizations.find((p) => p.id === ctxId) ?? null
     );
   }
 }

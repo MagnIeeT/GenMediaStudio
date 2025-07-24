@@ -18,12 +18,13 @@ import {
   SidebarMenuSubButton,
   SidebarMenuSubItem,
 } from "@/components/ui/sidebar";
+import { SIDEBAR_CONFIG } from "@/config/sidebar";
 import { NavItem } from "@/types/sidebar";
 
-export function NavMain({ items }: { items: NavItem[] }) {
+export function NavMain() {
   const pathname = usePathname();
 
-  const menus: NavItem[] = items.map((item) => ({
+  const menus: NavItem[] = SIDEBAR_CONFIG.navMain.map((item) => ({
     ...item,
     isActive: pathname.startsWith(item.url),
     items: item.items?.map((subItem) => ({

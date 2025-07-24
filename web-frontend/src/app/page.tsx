@@ -43,11 +43,7 @@ export default function Home() {
     <div className="flex min-h-screen flex-col place-content-center items-center justify-center bg-white text-sm text-black antialiased dark:bg-black dark:text-white sm:text-base">
       <div className="flex flex-1 flex-col gap-y-16 py-14">
         <div className="mb-4 flex flex-col items-center justify-center gap-y-4">
-          <GoogleLogo
-            className="mb-4"
-            width={64}
-            height={64}
-          />
+          <GoogleLogo className="mb-4" width={64} height={64} />
           <h1 className="text-center text-4xl font-semibold text-black dark:text-white sm:text-5xl">
             Welcome to GenStudio!
           </h1>
@@ -69,7 +65,8 @@ export default function Home() {
                 </h2>
                 <p className="text-center">
                   This demo consists of user journeys that are powered by Google
-                  Cloud AI products. You can try out each User Journey in the real time demonstration.
+                  Cloud AI products. You can try out each User Journey in the
+                  real time demonstration.
                 </p>
               </div>
               <div className="flex w-full gap-2 justify-center">

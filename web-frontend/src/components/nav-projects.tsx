@@ -18,16 +18,16 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from "@/components/ui/sidebar";
-import { ProjectItem } from "@/types/sidebar";
+import { SIDEBAR_CONFIG } from "@/config/sidebar";
 
-export function NavProjects({ projects }: { projects: ProjectItem[] }) {
+export function NavProjects() {
   const { isMobile } = useSidebar();
 
   return (
     <SidebarGroup className="group-data-[collapsible=icon]:hidden">
       <SidebarGroupLabel>Projects</SidebarGroupLabel>
       <SidebarMenu>
-        {projects.map((item) => (
+        {SIDEBAR_CONFIG.projects.map((item) => (
           <SidebarMenuItem key={item.name}>
             <SidebarMenuButton asChild>
               <a href={item.url}>

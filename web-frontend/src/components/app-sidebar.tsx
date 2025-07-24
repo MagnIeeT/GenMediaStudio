@@ -1,5 +1,3 @@
-"use client";
-
 import * as React from "react";
 
 import { HomeNav } from "@/components/home-nav";
@@ -14,11 +12,10 @@ import {
   SidebarHeader,
   SidebarRail,
 } from "@/components/ui/sidebar";
-import { SIDEBAR_CONFIG } from "@/config/sidebar";
-import { useSession } from "next-auth/react";
+import { auth } from "@/lib/auth";
 
-export function AppSidebar(props: React.ComponentProps<typeof Sidebar>) {
-  const { data: session } = useSession();
+export async function AppSidebar(props: React.ComponentProps<typeof Sidebar>) {
+  const session = await auth();
 
   return (
     <Sidebar collapsible="icon" {...props}>
@@ -27,8 +24,8 @@ export function AppSidebar(props: React.ComponentProps<typeof Sidebar>) {
       </SidebarHeader>
       <SidebarContent>
         <HomeNav />
-        <NavMain items={SIDEBAR_CONFIG.navMain} />
-        <NavProjects projects={SIDEBAR_CONFIG.projects} />
+        <NavMain />
+        <NavProjects />
       </SidebarContent>
       <SidebarFooter>
         <NavUser user={session?.user} />

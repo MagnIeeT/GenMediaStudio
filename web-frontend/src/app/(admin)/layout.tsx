@@ -1,9 +1,9 @@
+import { getSidebarState } from "@/actions/cookie";
 import { AppSidebar } from "@/components/app-sidebar";
 import { WelcomeDialogWrapper } from "@/components/dialogs/welcome-dialog-wrapper";
 import { Header } from "@/components/header";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { auth } from "@/lib/auth";
-import { cookies } from "next/headers";
 
 export default async function RootLayout({
   children,
@@ -11,8 +11,7 @@ export default async function RootLayout({
   children: React.ReactNode;
 }>) {
   const session = await auth();
-  const sidebarState = (await cookies()).get("sidebar_state");
-  const isSidebarOpen = sidebarState?.value !== "false";
+  const { isSidebarOpen } = await getSidebarState();
   const hasNoTeams = (session?.metadata?.teamsCount ?? 0) === 0;
   return (
     <SidebarProvider defaultOpen={isSidebarOpen}>

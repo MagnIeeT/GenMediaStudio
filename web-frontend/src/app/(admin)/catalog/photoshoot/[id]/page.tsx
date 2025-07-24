@@ -20,10 +20,7 @@ export default async function Page({
 
   return (
     <>
-      <TitleBar
-        title={photoshoot.name}
-        description="Product Photoshoot Details"
-      />
+      <TitleBar title={photoshoot.name} description="Product Photoshoot" />
       <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
         <div>
           <h2 className="text-2xl font-semibold mb-4">Generated Image</h2>

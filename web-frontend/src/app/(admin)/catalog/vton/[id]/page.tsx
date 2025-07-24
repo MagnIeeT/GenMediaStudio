@@ -17,7 +17,7 @@ export default async function Page({
 
   return (
     <>
-      <TitleBar title={vton.name} description="Virtual Try-on Details" />
+      <TitleBar title={vton.name} description="Virtual Try-on" />
       <div>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
           <div>

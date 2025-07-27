@@ -29,6 +29,7 @@ export function EditScenesTab() {
           ...scene,
           scene_id: res.scene_responses[index].scene_id,
         }));
+        console.log({ newScenes });
         setScenes(newScenes);
         setActiveTab("view-generated");
       }

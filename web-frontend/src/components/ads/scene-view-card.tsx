@@ -21,7 +21,7 @@ export function SceneViewCard({ status, index }: SceneViewCardProps) {
         {video_job?.signed_url ? (
           <video src={video_job.signed_url} controls className="w-full" />
         ) : (
-          <div className="flex items-center justify-center h-48 bg-muted rounded-md">
+          <div className="flex items-center justify-center h-48 bg-muted">
             <p className="text-muted-foreground">Generating video...</p>
           </div>
         )}

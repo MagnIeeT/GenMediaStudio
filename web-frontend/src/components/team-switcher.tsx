@@ -15,9 +15,10 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar";
 import useTeams from "@/hooks/use-teams";
+import { cn } from "@/lib/utils";
 import { useTeam } from "@/providers/team-provider";
 import type { Team } from "@/types/sidebar";
-import { Building2, ChevronsUpDown, Plus } from "lucide-react";
+import { Building2, Check, ChevronsUpDown, Plus } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -78,7 +79,10 @@ export function TeamSwitcher() {
               <DropdownMenuItem
                 key={team.id}
                 onClick={() => handleTeamChange(team)}
-                className="gap-2 p-2"
+                className={cn(
+                  "gap-2 p-2 cursor-pointer",
+                  activeTeam?.id === team.id && "bg-accent"
+                )}
               >
                 {team.logo ? (
                   <Image
@@ -94,6 +98,9 @@ export function TeamSwitcher() {
                   </div>
                 )}
                 {team.name}
+                {activeTeam?.id === team.id && (
+                  <Check className="ml-auto h-4 w-4 text-blue-400" />
+                )}
               </DropdownMenuItem>
             ))}
             <DropdownMenuSeparator />

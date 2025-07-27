@@ -79,7 +79,10 @@ export function TeamSelector() {
               )}
               <div className="flex flex-col gap-1">
                 <CardTitle>{team.name}</CardTitle>
-                <CardDescription>{team.members_count} members</CardDescription>
+                <CardDescription>
+                  {team.members_count} members &middot; Created{" "}
+                  {team.created_at.toLocaleDateString()}
+                </CardDescription>
               </div>
             </div>
           </CardHeader>

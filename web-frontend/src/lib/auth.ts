@@ -1,5 +1,5 @@
 import { trpc } from "@/trpc/proxy";
-import NextAuth, { type DefaultSession } from "next-auth";
+import NextAuth, { type DefaultSession, type NextAuthConfig } from "next-auth";
 import Google from "next-auth/providers/google";
 
 declare module "next-auth" {
@@ -11,7 +11,7 @@ declare module "next-auth" {
   }
 }
 
-export const { auth, handlers, signIn, signOut } = NextAuth({
+export const authConfig: NextAuthConfig = {
   pages: {
     signIn: "/auth",
     error: "/auth/error",
@@ -72,4 +72,6 @@ export const { auth, handlers, signIn, signOut } = NextAuth({
       return session;
     },
   },
-});
+};
+
+export const { auth, handlers, signIn, signOut } = NextAuth(authConfig);

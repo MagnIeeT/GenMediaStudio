@@ -19,7 +19,7 @@ export type ProjectItem = {
 };
 
 export type Team = {
-  created_at: Date;
+  created_at: string;
   id: string;
   logo: string | null;
   members_count: number;

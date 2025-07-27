@@ -51,7 +51,6 @@ export default function useTeams() {
   );
   return {
     teams: teams || [],
-    activeTeam: teams?.find((team) => team.id === userDoc?.activeTeamId),
     loading: loading || userLoading,
     error: error || userError,
   };

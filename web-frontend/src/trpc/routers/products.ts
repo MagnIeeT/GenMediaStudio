@@ -13,7 +13,7 @@ export const productsRouter = createTRPCRouter({
       })
     )
     .mutation(async ({ ctx, input }) => {
-      if (!ctx.session?.metadata?.activeTeamId) {
+      if (!ctx.teamId) {
         throw new Error("No active team ID");
       }
       const db = FirestoreAdapter();
@@ -26,31 +26,25 @@ export const productsRouter = createTRPCRouter({
         },
         aspect_ratio: "1:1",
       };
-      const productId = await db.createProduct(
-        ctx.session.metadata.activeTeamId,
-        product
-      );
+      const productId = await db.createProduct(ctx.teamId, product);
       return productId;
     }),
   list: privateProcedure.query(async ({ ctx }) => {
-    if (!ctx.session?.metadata?.activeTeamId) {
+    if (!ctx.teamId) {
       throw new Error("No active team ID");
     }
     const db = FirestoreAdapter();
-    const products = await db.getProducts(ctx.session.metadata.activeTeamId);
+    const products = await db.getProducts(ctx.teamId);
     return products;
   }),
   get: privateProcedure
     .input(z.object({ id: z.string() }))
     .query(async ({ ctx, input }) => {
-      if (!ctx.session?.metadata?.activeTeamId) {
+      if (!ctx.teamId) {
         throw new Error("No active team ID");
       }
       const db = FirestoreAdapter();
-      const product = await db.getProduct(
-        ctx.session.metadata.activeTeamId,
-        input.id
-      );
+      const product = await db.getProduct(ctx.teamId, input.id);
       return product;
     }),
 });

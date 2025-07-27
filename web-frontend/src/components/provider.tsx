@@ -1,16 +1,19 @@
 "use client";
 
+import { TeamProvider } from "@/providers/team-provider";
 import { TRPCProvider } from "@/trpc/client";
+import type { TeamState } from "@/types/team";
 import { ProgressProvider } from "@bprogress/next/app";
 import type { Session } from "next-auth";
 import { SessionProvider } from "next-auth/react";
 
 type Props = {
+  initialTeam: TeamState | null;
   children: React.ReactNode;
   session: Session | null;
 };
 
-export default function Provider({ children, session }: Props) {
+export default function Provider({ initialTeam, children, session }: Props) {
   return (
     <SessionProvider session={session}>
       <ProgressProvider
@@ -19,7 +22,9 @@ export default function Provider({ children, session }: Props) {
         options={{ showSpinner: false }}
         shallowRouting
       >
-        <TRPCProvider>{children}</TRPCProvider>
+        <TRPCProvider>
+          <TeamProvider initialTeam={initialTeam}>{children}</TeamProvider>
+        </TRPCProvider>
       </ProgressProvider>
     </SessionProvider>
   );

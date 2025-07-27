@@ -5,7 +5,6 @@ import Google from "next-auth/providers/google";
 declare module "next-auth" {
   interface Session extends DefaultSession {
     metadata: {
-      activeTeamId: string;
       firebaseUid: string;
       teamsCount: number;
     };
@@ -55,7 +54,6 @@ export const { auth, handlers, signIn, signOut } = NextAuth({
         const metadata = await trpc.user.getMetadata.query({
           email: user.email,
         });
-        token.activeTeamId = metadata.activeTeamId;
         token.firebaseUid = metadata.firebaseUid;
         token.teamsCount = metadata.teamsCount;
         return token;
@@ -67,7 +65,6 @@ export const { auth, handlers, signIn, signOut } = NextAuth({
     session: async ({ session, token }) => {
       if (token) {
         session.metadata = {
-          activeTeamId: token.activeTeamId as string,
           firebaseUid: token.firebaseUid as string,
           teamsCount: token.teamsCount as number,
         };

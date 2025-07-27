@@ -1,7 +1,7 @@
 "use server";
 
+import { getActiveTeamId } from "@/actions/cookie";
 import { api } from "@/lib/api";
-import { auth } from "@/lib/auth";
 import { SaveModelRequest, saveModelSchema } from "@/types/model";
 
 export async function saveModelAction(dto: SaveModelRequest) {
@@ -9,25 +9,16 @@ export async function saveModelAction(dto: SaveModelRequest) {
   if (!validated.success) {
     throw new Error("Invalid input");
   }
-  const session = await auth();
-  if (!session?.metadata?.activeTeamId) {
-    throw new Error("No active team found");
-  }
-  return api.models.save(session.metadata.activeTeamId, validated.data);
+  const activeTeamId = await getActiveTeamId();
+  return api.models.save(activeTeamId, validated.data);
 }
 
 export async function listModelsAction() {
-  const session = await auth();
-  if (!session?.metadata?.activeTeamId) {
-    throw new Error("No active team found");
-  }
-  return api.models.list(session.metadata.activeTeamId);
+  const activeTeamId = await getActiveTeamId();
+  return api.models.list(activeTeamId);
 }
 
 export async function getModelByIdAction(modelId: string) {
-  const session = await auth();
-  if (!session?.metadata?.activeTeamId) {
-    throw new Error("No active team found");
-  }
-  return api.models.getById(session.metadata.activeTeamId, modelId);
+  const activeTeamId = await getActiveTeamId();
+  return api.models.getById(activeTeamId, modelId);
 }

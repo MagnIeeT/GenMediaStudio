@@ -15,43 +15,23 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar";
 import useTeams from "@/hooks/use-teams";
-import { trpc } from "@/trpc/client";
+import { useTeam } from "@/providers/team-provider";
 import type { Team } from "@/types/sidebar";
-import { Building2, ChevronsUpDown, Plus, Sparkles } from "lucide-react";
+import { Building2, ChevronsUpDown, Plus } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 export function TeamSwitcher() {
-  const { activeTeam, teams } = useTeams();
+  const { activeTeam: activeTeamState, onTeamChange } = useTeam();
+  const { teams } = useTeams();
+  const activeTeam = teams.find((team) => team.id === activeTeamState?.id);
   const { isMobile } = useSidebar();
   const router = useRouter();
 
-  const { mutate: setActiveTeam } = trpc.user.setActiveTeam.useMutation({
-    onSettled: () => {
-      router.refresh();
-    },
-  });
-
-  const handleTeamChange = (team: Team) => {
-    setActiveTeam({ teamId: team.id });
-  };
-
-  if (!activeTeam) {
-    return (
-      <SidebarMenuButton
-        size="lg"
-        className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
-      >
-        <div className="bg-sidebar-primary text-sidebar-primary-foreground flex aspect-square size-8 items-center justify-center rounded-lg">
-          <Sparkles className="size-4" />
-        </div>
-        <div className="grid flex-1 text-left text-sm leading-tight">
-          <span className="truncate font-medium">GenStudio</span>
-          <span className="truncate text-xs">Google Cloud Vertex AI</span>
-        </div>
-      </SidebarMenuButton>
-    );
+  function handleTeamChange(team: Team) {
+    onTeamChange({ id: team.id, name: team.name });
+    router.refresh();
   }
 
   return (
@@ -77,7 +57,9 @@ export function TeamSwitcher() {
                 </div>
               )}
               <div className="grid flex-1 text-left text-sm leading-tight">
-                <span className="truncate font-medium">{activeTeam.name}</span>
+                <span className="truncate font-medium">
+                  {(activeTeam ?? activeTeamState)?.name ?? "No team selected"}
+                </span>
                 <span className="truncate text-xs">GenStudio</span>
               </div>
               <ChevronsUpDown className="ml-auto" />

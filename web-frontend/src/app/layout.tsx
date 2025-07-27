@@ -3,6 +3,7 @@ import { Toaster } from "@/components/ui/sonner";
 import { auth } from "@/lib/auth";
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
+import { cookies } from "next/headers";
 
 import "./globals.css";
 
@@ -27,10 +28,12 @@ export default async function RootLayout({
   modal: React.ReactNode;
 }>) {
   const session = await auth();
+  const teamStateCookie = (await cookies()).get("team_state")?.value;
+  const initialTeam = teamStateCookie ? JSON.parse(teamStateCookie) : null;
   return (
     <html lang="en">
       <body className={`${inter.variable} antialiased dark`}>
-        <Provider session={session}>
+        <Provider initialTeam={initialTeam} session={session}>
           {children}
           {modal}
           <div id="modal-root" />

@@ -1,9 +1,12 @@
 import { auth } from "@/lib/auth";
 import { initTRPC, TRPCError } from "@trpc/server";
+import { cookies } from "next/headers";
 
 export async function createContext() {
   const session = await auth();
-  return { session };
+  const teamStateCookie = (await cookies()).get("team_state")?.value;
+  const teamId = teamStateCookie ? JSON.parse(teamStateCookie).id : null;
+  return { session, teamId };
 }
 export type Context = Awaited<ReturnType<typeof createContext>>;
 

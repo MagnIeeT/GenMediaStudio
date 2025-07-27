@@ -1,7 +1,7 @@
 "use server";
 
+import { getActiveTeamId } from "@/actions/cookie";
 import { api } from "@/lib/api";
-import { auth } from "@/lib/auth";
 import {
   GenerateProductContextualizationImageRequest,
   SaveProductContextualizationRequest,
@@ -30,14 +30,8 @@ export async function generateImageAction(
 export async function saveResultAction(
   dto: SaveProductContextualizationRequest
 ) {
-  const session = await auth();
-  if (!session?.metadata?.activeTeamId) {
-    throw new Error("No active team found");
-  }
-  return api.productContextualization.saveResult(
-    session.metadata.activeTeamId,
-    dto
-  );
+  const activeTeamId = await getActiveTeamId();
+  return api.productContextualization.saveResult(activeTeamId, dto);
 }
 
 export async function suggestPromptAction(
@@ -50,20 +44,11 @@ export async function suggestPromptAction(
 }
 
 export async function listResultsAction() {
-  const session = await auth();
-  if (!session?.metadata?.activeTeamId) {
-    throw new Error("No active team found");
-  }
-  return api.productContextualization.list(session.metadata.activeTeamId);
+  const activeTeamId = await getActiveTeamId();
+  return api.productContextualization.list(activeTeamId);
 }
 
 export async function getProductCtxAction(ctxId: string) {
-  const session = await auth();
-  if (!session?.metadata?.activeTeamId) {
-    throw new Error("No active team found");
-  }
-  return api.productContextualization.getById(
-    session.metadata.activeTeamId,
-    ctxId
-  );
+  const activeTeamId = await getActiveTeamId();
+  return api.productContextualization.getById(activeTeamId, ctxId);
 }

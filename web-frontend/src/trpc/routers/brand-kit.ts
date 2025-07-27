@@ -12,62 +12,45 @@ export const brandKitRouter = createTRPCRouter({
       })
     )
     .query(async ({ ctx, input }) => {
-      if (!ctx.session?.metadata?.activeTeamId) {
+      if (!ctx.teamId) {
         throw new Error("No active team found");
       }
-      return await api.brandKits.list(
-        ctx.session.metadata.activeTeamId,
-        input.page,
-        input.pageSize
-      );
+      return await api.brandKits.list(ctx.teamId, input.page, input.pageSize);
     }),
   getBrandKit: privateProcedure
     .input(z.object({ id: z.string() }))
     .query(async ({ ctx, input }) => {
-      if (!ctx.session?.metadata?.activeTeamId) {
+      if (!ctx.teamId) {
         throw new Error("No active team found");
       }
-      return await api.brandKits.getById(
-        ctx.session.metadata.activeTeamId,
-        input.id
-      );
+      return await api.brandKits.getById(ctx.teamId, input.id);
     }),
   createBrandKit: privateProcedure
     .input(brandKitSchema)
     .mutation(async ({ ctx, input }) => {
-      if (!ctx.session?.metadata?.activeTeamId) {
+      if (!ctx.teamId) {
         throw new Error("No active team found");
       }
-      return await api.brandKits.create(
-        ctx.session.metadata.activeTeamId,
-        input
-      );
+      return await api.brandKits.create(ctx.teamId, input);
     }),
   updateBrandKit: privateProcedure
     .input(z.object({ id: z.string(), data: brandKitSchema }))
     .mutation(async ({ ctx, input }) => {
-      if (!ctx.session?.metadata?.activeTeamId) {
+      if (!ctx.teamId) {
         throw new Error("No active team found");
       }
-      return await api.brandKits.update(
-        ctx.session.metadata.activeTeamId,
-        input.id,
-        {
-          id: input.id,
-          ...input.data,
-        }
-      );
+      return await api.brandKits.update(ctx.teamId, input.id, {
+        id: input.id,
+        ...input.data,
+      });
     }),
   deleteBrandKit: privateProcedure
     .input(z.object({ id: z.string() }))
     .mutation(async ({ ctx, input }) => {
-      if (!ctx.session?.metadata?.activeTeamId) {
+      if (!ctx.teamId) {
         throw new Error("No active team found");
       }
-      await api.brandKits.deleteById(
-        ctx.session.metadata.activeTeamId,
-        input.id
-      );
+      await api.brandKits.deleteById(ctx.teamId, input.id);
       return { success: true };
     }),
   extractFromUrl: privateProcedure

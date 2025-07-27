@@ -24,6 +24,9 @@ type AddUserSchema = z.infer<typeof addUserSchema>;
 export function AddUserForm({ teamId }: { teamId: string }) {
   const form = useForm<AddUserSchema>({
     resolver: zodResolver(addUserSchema),
+    defaultValues: {
+      email: "",
+    },
   });
   const addUserMutation = trpc.team.addUser.useMutation();
 

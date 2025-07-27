@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { z } from "zod/v4";
 
+import { setTeamState } from "@/actions/cookie";
 import { Button } from "@/components/ui/button";
 import { FileUploader } from "@/components/ui/file-uploader";
 import {
@@ -36,7 +37,8 @@ export function NewTeamForm() {
   });
 
   const createTeam = trpc.team.create.useMutation({
-    onSuccess: () => {
+    onSuccess: async (data) => {
+      await setTeamState(data.teamId, form.getValues("name"));
       router.push("/home");
     },
   });

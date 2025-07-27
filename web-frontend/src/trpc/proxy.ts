@@ -1,5 +1,6 @@
 import { AppRouter } from "@/trpc/router";
 import { createTRPCProxyClient, httpBatchLink } from "@trpc/client";
+import SuperJSON from "superjson";
 
 function getBaseUrl() {
   if (typeof window !== "undefined") return "";
@@ -11,6 +12,7 @@ export const trpc = createTRPCProxyClient<AppRouter>({
   links: [
     httpBatchLink({
       url: `${getBaseUrl()}/api/trpc`,
+      transformer: SuperJSON,
     }),
   ],
 });

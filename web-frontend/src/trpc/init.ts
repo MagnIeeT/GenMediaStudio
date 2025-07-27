@@ -1,6 +1,7 @@
 import { auth } from "@/lib/auth";
 import { initTRPC, TRPCError } from "@trpc/server";
 import { cookies } from "next/headers";
+import SuperJSON from "superjson";
 
 export async function createContext() {
   const session = await auth();
@@ -10,7 +11,9 @@ export async function createContext() {
 }
 export type Context = Awaited<ReturnType<typeof createContext>>;
 
-const t = initTRPC.context<Context>().create();
+const t = initTRPC.context<Context>().create({
+  transformer: SuperJSON,
+});
 export const middleware = t.middleware;
 export const createTRPCRouter = t.router;
 export const createCallerFactory = t.createCallerFactory;

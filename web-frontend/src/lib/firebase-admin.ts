@@ -1,4 +1,5 @@
 import { Product } from "@/types/products";
+import type { Team } from "@/types/sidebar";
 import type { DBUser } from "@/types/user";
 import { applicationDefault, getApps, initializeApp } from "firebase-admin/app";
 import {
@@ -137,7 +138,7 @@ export function FirestoreAdapter() {
         .where(FieldPath.documentId(), "in", ids)
         .get();
 
-      const teamsWithMemberCount = await Promise.all(
+      const teamsWithMemberCount: Team[] = await Promise.all(
         teamsSnapshot.docs.map(async (doc) => {
           const teamData = doc.data();
           const membersSnapshot = await C.users
@@ -148,9 +149,7 @@ export function FirestoreAdapter() {
             name: teamData.name,
             logo: teamData.logo,
             members_count: membersSnapshot.size,
-            created_at: (teamData.created_at as Timestamp)
-              .toDate()
-              .toISOString(),
+            created_at: (teamData.created_at as Timestamp).toDate(),
           };
         })
       );

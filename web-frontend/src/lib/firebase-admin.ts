@@ -1,5 +1,6 @@
 import { Product } from "@/types/products";
 import type { Team } from "@/types/sidebar";
+import { Template } from "@/types/template";
 import type { DBUser } from "@/types/user";
 import { applicationDefault, getApps, initializeApp } from "firebase-admin/app";
 import {
@@ -23,6 +24,8 @@ export function collectionsFactory(db: FirebaseFirestore.Firestore) {
   return {
     users: db.collection("users"),
     teams: db.collection("teams"),
+    templates: (teamId: string) =>
+      db.collection("teams").doc(teamId).collection("templates"),
   };
 }
 
@@ -86,6 +89,14 @@ export function FirestoreAdapter() {
       return id;
     },
 
+    async createTemplate(
+      teamId: string,
+      template: Omit<Template, "id" | "createdAt" | "updatedAt">
+    ) {
+      const { id } = await C.templates(teamId).add(template);
+      return id;
+    },
+
     async createTeam(team: { name: string; logo: string | null }) {
       const { id } = await C.teams.add({
         ...team,
@@ -118,6 +129,20 @@ export function FirestoreAdapter() {
         .collection("products")
         .doc(productId) as FirebaseFirestore.DocumentReference<Product>;
       return await getDoc(productDocRef);
+    },
+
+    async getTemplates(teamId: string) {
+      const templatesColRef = C.templates(
+        teamId
+      ) as FirebaseFirestore.CollectionReference<Template>;
+      return await getManyDocs(templatesColRef);
+    },
+
+    async getTemplate(teamId: string, templateId: string) {
+      const templateDocRef = C.templates(teamId).doc(
+        templateId
+      ) as FirebaseFirestore.DocumentReference<Template>;
+      return await getDoc(templateDocRef);
     },
 
     async getTeams(ids: string[]) {

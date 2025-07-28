@@ -55,61 +55,51 @@ class BaseApiService {
     return baseUrl;
   }
 
-  protected async get<U>(endpoint: string): Promise<U> {
-    const response = await fetch(`${this.getApiUrl()}/${endpoint}`);
+  private async _fetch<T, U>(
+    method: "GET" | "POST" | "PUT" | "DELETE",
+    endpoint: string,
+    data?: T
+  ): Promise<U> {
+    const headers: HeadersInit = {};
+    let body: string | undefined;
+
+    if (data) {
+      headers["Content-Type"] = "application/json";
+      body = JSON.stringify(data);
+    }
+
+    const response = await fetch(`${this.getApiUrl()}/${endpoint}`, {
+      method,
+      headers,
+      body,
+    });
+
     if (!response.ok) {
-      console.error(await response.text());
+      const errorText = await response.text();
+      console.error(errorText);
       throw new Error(
-        `[ApiService] GET /${endpoint} failed with status: ${response.status}`
+        `[ApiService] ${method} /${endpoint} failed with status: ${response.status}`
       );
     }
+
+    if (method === "DELETE") return undefined as U;
     return response.json();
+  }
+
+  protected async get<U>(endpoint: string): Promise<U> {
+    return this._fetch("GET", endpoint);
   }
 
   protected async post<T, U>(endpoint: string, data: T): Promise<U> {
-    const response = await fetch(`${this.getApiUrl()}/${endpoint}`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(data),
-    });
-    if (!response.ok) {
-      console.error(await response.text());
-      throw new Error(
-        `[ApiService] POST /${endpoint} failed with status: ${response.status}`
-      );
-    }
-    return response.json();
+    return this._fetch("POST", endpoint, data);
   }
 
   protected async put<T, U>(endpoint: string, data: T): Promise<U> {
-    const response = await fetch(`${this.getApiUrl()}/${endpoint}`, {
-      method: "PUT",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(data),
-    });
-    if (!response.ok) {
-      console.error(await response.text());
-      throw new Error(
-        `[ApiService] PUT /${endpoint} failed with status: ${response.status}`
-      );
-    }
-    return response.json();
+    return this._fetch("PUT", endpoint, data);
   }
 
   protected async delete(endpoint: string): Promise<void> {
-    const response = await fetch(`${this.getApiUrl()}/${endpoint}`, {
-      method: "DELETE",
-    });
-    if (!response.ok) {
-      console.error(await response.text());
-      throw new Error(
-        `[ApiService] DELETE /${endpoint} failed with status: ${response.status}`
-      );
-    }
+    await this._fetch("DELETE", endpoint);
   }
 }
 

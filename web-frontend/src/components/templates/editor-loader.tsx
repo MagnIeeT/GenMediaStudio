@@ -7,6 +7,12 @@ const Editor = dynamic(() => import("@/components/templates/editor"), {
   ssr: false,
 });
 
-export default function EditorLoader({ template }: { template?: Template }) {
-  return <Editor template={template} />;
+export default function EditorLoader({
+  id,
+  template,
+}: {
+  id?: string;
+  template?: Template;
+}) {
+  return <Editor id={id} template={template} />;
 }

@@ -1,5 +1,13 @@
 import { getTemplates } from "@/actions/template";
+import TemplatePreviewLoader from "@/components/templates/template-preview-loader";
 import { TitleBar } from "@/components/title-bar";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { Fab } from "@/components/ui/fab";
 import { NonIdealState } from "@/components/ui/non-ideal-state";
 import { LayoutTemplate, Plus } from "lucide-react";
@@ -23,12 +31,20 @@ export default async function Page() {
       {hasTemplates ? (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {templates.map((template) => (
-            <Link
-              href={`/templates/${template.id}`}
-              key={template.id}
-              className="p-4 border rounded-lg hover:bg-gray-100"
-            >
-              <h2 className="text-lg font-semibold">{template.name}</h2>
+            <Link href={`/templates/${template.id}`} key={template.id}>
+              <Card className="pb-0 overflow-hidden">
+                <CardHeader>
+                  <CardTitle>{template.name}</CardTitle>
+                  <CardDescription>
+                    {new Date(template.createdAt).toLocaleDateString()}
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="p-0">
+                  <div className="aspect-video bg-gray-200">
+                    <TemplatePreviewLoader template={template} />
+                  </div>
+                </CardContent>
+              </Card>
             </Link>
           ))}
         </div>

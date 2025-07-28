@@ -23,3 +23,12 @@ export async function getTemplate(templateId: string) {
   const db = FirestoreAdapter();
   return await db.getTemplate(teamId, templateId);
 }
+
+export async function updateTemplate(
+  templateId: string,
+  template: Omit<Template, "id" | "createdAt" | "updatedAt">
+) {
+  const teamId = await getActiveTeamId();
+  const db = FirestoreAdapter();
+  return await db.updateTemplate(teamId, templateId, template);
+}

@@ -7,13 +7,18 @@ export const metadata: Metadata = {
   title: "View Template",
 };
 
-export default async function Page({ params }: { params: { id: string } }) {
-  const template = await getTemplate(params.id);
+export default async function Page({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const { id } = await params;
+  const template = await getTemplate(id);
   if (!template) notFound();
 
   return (
     <>
-      <EditorLoader template={template} />
+      <EditorLoader id={id} template={template} />
     </>
   );
 }

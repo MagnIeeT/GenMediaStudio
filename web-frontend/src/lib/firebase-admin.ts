@@ -93,8 +93,25 @@ export function FirestoreAdapter() {
       teamId: string,
       template: Omit<Template, "id" | "createdAt" | "updatedAt">
     ) {
-      const { id } = await C.templates(teamId).add(template);
+      const { id } = await C.templates(teamId).add({
+        ...template,
+        createdAt: FieldValue.serverTimestamp(),
+        updatedAt: FieldValue.serverTimestamp(),
+      });
       return id;
+    },
+
+    async updateTemplate(
+      teamId: string,
+      templateId: string,
+      template: Omit<Template, "id" | "createdAt" | "updatedAt">
+    ) {
+      await C.templates(teamId)
+        .doc(templateId)
+        .update({
+          ...template,
+          updatedAt: FieldValue.serverTimestamp(),
+        });
     },
 
     async createTeam(team: { name: string; logo: string | null }) {
@@ -132,17 +149,30 @@ export function FirestoreAdapter() {
     },
 
     async getTemplates(teamId: string) {
-      const templatesColRef = C.templates(
-        teamId
-      ) as FirebaseFirestore.CollectionReference<Template>;
-      return await getManyDocs(templatesColRef);
+      const templatesColRef = C.templates(teamId);
+      return await getManyDocs(templatesColRef).then((templates) => {
+        return templates.map(
+          (template) =>
+            ({
+              ...template,
+              createdAt: (template.createdAt as Timestamp).toDate(),
+              updatedAt: (template.updatedAt as Timestamp).toDate(),
+            } as Template)
+        );
+      });
     },
 
     async getTemplate(teamId: string, templateId: string) {
-      const templateDocRef = C.templates(teamId).doc(
-        templateId
-      ) as FirebaseFirestore.DocumentReference<Template>;
-      return await getDoc(templateDocRef);
+      const templateDocRef = C.templates(teamId).doc(templateId);
+      return await getDoc(templateDocRef).then((template) => {
+        return template
+          ? ({
+              ...template,
+              createdAt: (template.createdAt as Timestamp).toDate(),
+              updatedAt: (template.updatedAt as Timestamp).toDate(),
+            } as Template)
+          : null;
+      });
     },
 
     async getTeams(ids: string[]) {

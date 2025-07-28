@@ -1,6 +1,6 @@
 "use client";
 
-import { createTemplate } from "@/actions/template";
+import { createTemplate, updateTemplate } from "@/actions/template";
 import { EditorHeader } from "@/components/templates/editor-header";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -342,7 +342,13 @@ const ShapeNode = ({
 
 import { Template } from "@/types/template";
 
-export default function Editor({ template }: { template?: Template }) {
+export default function Editor({
+  id,
+  template,
+}: {
+  id?: string;
+  template?: Template;
+}) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ width: 1, height: 1 });
   const [elements, setElements] = useState<ShapeProps[]>(
@@ -779,11 +785,11 @@ export default function Editor({ template }: { template?: Template }) {
           name={name}
           onNameChange={setName}
           onSave={async () => {
-            await createTemplate({
-              name,
-              elements,
-              aspectRatio,
-            });
+            if (id && template) {
+              await updateTemplate(id, { name, elements, aspectRatio });
+            } else {
+              await createTemplate({ name, elements, aspectRatio });
+            }
           }}
           disabled={elements.length === 0}
         />

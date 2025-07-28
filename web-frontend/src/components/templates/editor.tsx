@@ -1,5 +1,7 @@
 "use client";
 
+import { createTemplate } from "@/actions/template";
+import { EditorHeader } from "@/components/templates/editor-header";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -15,6 +17,7 @@ import {
   SidebarMenuItem,
   SidebarProvider,
 } from "@/components/ui/sidebar";
+import type { ShapeProps } from "@/types/template";
 import Konva from "konva";
 import {
   ArrowDownToLine,
@@ -22,6 +25,7 @@ import {
   ChevronDown,
   ChevronUp,
   Edit2Icon,
+  Trash2,
 } from "lucide-react";
 import { useLayoutEffect, useRef, useState } from "react";
 import {
@@ -34,21 +38,6 @@ import {
   Transformer,
 } from "react-konva";
 import useImage from "use-image";
-import { EditorHeader } from "./editor-header";
-
-interface ShapeProps {
-  id: string;
-  x: number;
-  y: number;
-  width?: number;
-  height?: number;
-  src?: string;
-  text?: string;
-  fontSize?: number;
-  fill?: string;
-  type: "text" | "image" | "shape";
-  shapeType?: "rect";
-}
 
 interface Guide {
   points: number[];
@@ -351,13 +340,18 @@ const ShapeNode = ({
   );
 };
 
-export default function Editor() {
+import { Template } from "@/types/template";
+
+export default function Editor({ template }: { template?: Template }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ width: 1, height: 1 });
-  const [elements, setElements] = useState<ShapeProps[]>([]);
+  const [elements, setElements] = useState<ShapeProps[]>(
+    template?.elements ?? []
+  );
   const [selectedId, _selectShape] = useState<string | null>(null);
-  const [aspectRatio, setAspectRatio] = useState(1);
+  const [aspectRatio, setAspectRatio] = useState(template?.aspectRatio ?? 1);
   const [guides, setGuides] = useState<Guide[]>([]);
+  const [name, setName] = useState(template?.name ?? "Untitled template");
 
   const selectShape = (id: string | null) => {
     _selectShape(id);
@@ -489,7 +483,9 @@ export default function Editor() {
     ]);
   };
 
-  const addImage = () => {
+  const imageInputRef = useRef<HTMLInputElement>(null);
+
+  const addImage = (src: string) => {
     setElements([
       ...elements,
       {
@@ -497,7 +493,7 @@ export default function Editor() {
         y: 150,
         width: 100,
         height: 100,
-        src: "https://konvajs.org/assets/yoda.jpg",
+        src,
         id: `image${elements.length + 1}`,
         type: "image",
       },
@@ -577,6 +573,13 @@ export default function Editor() {
     }
   };
 
+  const deleteShape = () => {
+    if (!selectedShape) return;
+    const newElements = elements.filter((el) => el.id !== selectedId);
+    setElements(newElements);
+    selectShape(null);
+  };
+
   return (
     <SidebarProvider className="flex h-full items-start">
       <Sidebar collapsible="none" variant="inset">
@@ -605,7 +608,26 @@ export default function Editor() {
                 </SidebarMenuButton>
               </SidebarMenuItem>
               <SidebarMenuItem>
-                <SidebarMenuButton onClick={addImage}>
+                <input
+                  type="file"
+                  accept="image/*"
+                  onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    if (file) {
+                      const reader = new FileReader();
+                      reader.onload = () => {
+                        addImage(reader.result as string);
+                      };
+                      reader.readAsDataURL(file);
+                    }
+                  }}
+                  style={{ display: "none" }}
+                  ref={imageInputRef}
+                />
+                <SidebarMenuButton
+                  onClick={() => imageInputRef.current?.click()}
+                  className="w-full"
+                >
                   Add Image
                 </SidebarMenuButton>
               </SidebarMenuItem>
@@ -680,6 +702,68 @@ export default function Editor() {
                       />
                     </div>
                   )}
+                  <div>
+                    <Label>Opacity</Label>
+                    <Input
+                      type="number"
+                      min="0"
+                      max="1"
+                      step="0.1"
+                      value={selectedShape.opacity || 1}
+                      onChange={(e) =>
+                        updateShape({ opacity: parseFloat(e.target.value) })
+                      }
+                    />
+                  </div>
+                  <div>
+                    <Label>Stroke Color</Label>
+                    <Input
+                      type="color"
+                      className="w-full p-1 h-10 border rounded mt-1"
+                      value={selectedShape.stroke || "#000000"}
+                      onChange={(e) => updateShape({ stroke: e.target.value })}
+                    />
+                  </div>
+                  <div>
+                    <Label>Stroke Width</Label>
+                    <Input
+                      type="number"
+                      value={selectedShape.strokeWidth || 0}
+                      onChange={(e) =>
+                        updateShape({ strokeWidth: parseInt(e.target.value) })
+                      }
+                    />
+                  </div>
+                  <div>
+                    <Label>Shadow Color</Label>
+                    <Input
+                      type="color"
+                      className="w-full p-1 h-10 border rounded mt-1"
+                      value={selectedShape.shadowColor || "#000000"}
+                      onChange={(e) =>
+                        updateShape({ shadowColor: e.target.value })
+                      }
+                    />
+                  </div>
+                  <div>
+                    <Label>Shadow Blur</Label>
+                    <Input
+                      type="number"
+                      value={selectedShape.shadowBlur || 0}
+                      onChange={(e) =>
+                        updateShape({ shadowBlur: parseInt(e.target.value) })
+                      }
+                    />
+                  </div>
+                  <Button
+                    variant="destructive"
+                    size="sm"
+                    onClick={deleteShape}
+                    className="w-full"
+                  >
+                    <Trash2 className="w-4 h-4 -mt-0.5" />
+                    Delete
+                  </Button>
                 </div>
               ) : (
                 <p className="text-sm text-gray-500">No element selected</p>
@@ -692,6 +776,16 @@ export default function Editor() {
         <EditorHeader
           aspectRatio={aspectRatio}
           setAspectRatio={setAspectRatio}
+          name={name}
+          onNameChange={setName}
+          onSave={async () => {
+            await createTemplate({
+              name,
+              elements,
+              aspectRatio,
+            });
+          }}
+          disabled={elements.length === 0}
         />
         <div className="h-full bg-zinc-800 flex flex-col">
           <div

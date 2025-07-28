@@ -1,4 +1,5 @@
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import {
   Select,
   SelectContent,
@@ -11,13 +12,26 @@ import { Save } from "lucide-react";
 export function EditorHeader({
   aspectRatio,
   setAspectRatio,
+  onSave,
+  name,
+  onNameChange,
+  disabled,
 }: {
   aspectRatio: number;
   setAspectRatio: (value: number) => void;
+  onSave: () => void;
+  name: string;
+  onNameChange: (name: string) => void;
+  disabled: boolean;
 }) {
   return (
     <header className="flex justify-between h-16 shrink-0 items-center gap-2 transition-[width,height] ease-linear border-b w-full p-4">
-      <div>
+      <div className="flex items-center gap-2">
+        <Input
+          value={name}
+          placeholder="Name"
+          onChange={(e) => onNameChange(e.target.value)}
+        />
         <Select
           value={aspectRatio?.toString()}
           onValueChange={(value) => setAspectRatio(parseFloat(value))}
@@ -38,7 +52,7 @@ export function EditorHeader({
       </div>
 
       <div>
-        <Button>
+        <Button onClick={onSave} disabled={disabled}>
           <Save /> Save
         </Button>
       </div>

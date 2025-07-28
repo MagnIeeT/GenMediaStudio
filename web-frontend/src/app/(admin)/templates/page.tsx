@@ -29,7 +29,7 @@ export default async function Page() {
         description="Create templates to guide your AI generations, ensuring consistent style and content."
       />
       {hasTemplates ? (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
           {templates.map((template) => (
             <Link href={`/templates/${template.id}`} key={template.id}>
               <Card className="pb-0 overflow-hidden">

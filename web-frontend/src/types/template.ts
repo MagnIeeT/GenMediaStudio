@@ -27,3 +27,15 @@ export interface Template {
   createdAt: Date;
   updatedAt: Date;
 }
+
+export interface SnapGuide {
+  x?: number;
+  y?: number;
+  orientation: "V" | "H";
+  snap: "start" | "center" | "end";
+}
+
+export interface Guide {
+  points: number[];
+  stroke: string;
+}

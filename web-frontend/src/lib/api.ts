@@ -60,6 +60,7 @@ class BaseApiService {
     endpoint: string,
     data?: T
   ): Promise<U> {
+    const start = performance.now();
     const headers: HeadersInit = {};
     let body: string | undefined;
 
@@ -73,6 +74,11 @@ class BaseApiService {
       headers,
       body,
     });
+
+    const end = performance.now();
+    console.log(
+      `[ApiService] ${method} /${endpoint} took ${(end - start).toFixed(2)}ms`
+    );
 
     if (!response.ok) {
       const errorText = await response.text();

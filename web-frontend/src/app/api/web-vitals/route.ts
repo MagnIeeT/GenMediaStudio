@@ -61,11 +61,12 @@ export async function POST(request: NextRequest) {
 
   if (process.env.NODE_ENV === "production") {
     await sendToCloudMonitoring({ ...metric, pathname });
+  } else {
+    const metricName = METRIC_NAMES[metric.name] || metric.name;
+    console.log(
+      `[Web Vitals] ${metricName} on ${pathname}: ${Math.round(metric.value)}ms`
+    );
   }
-  const metricName = METRIC_NAMES[metric.name] || metric.name;
-  console.log(
-    `[Web Vitals] ${metricName} on ${pathname}: ${Math.round(metric.value)}ms`
-  );
 
   return NextResponse.json({ status: "ok" });
 }

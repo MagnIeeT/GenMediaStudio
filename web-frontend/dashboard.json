@@ -1,0 +1,738 @@
+{
+  "displayName": "Web Vitals Dashboard",
+  "dashboardFilters": [],
+  "labels": {},
+  "mosaicLayout": {
+    "columns": 48,
+    "tiles": [
+      {
+        "height": 8,
+        "width": 48,
+        "widget": {
+          "title": "Average Web Vitals (Site-Wide)",
+          "collapsibleGroup": {
+            "collapsed": false
+          },
+          "id": ""
+        }
+      },
+      {
+        "height": 8,
+        "width": 8,
+        "widget": {
+          "title": "Avg LCP",
+          "scorecard": {
+            "sparkChartView": {
+              "sparkChartType": "SPARK_LINE"
+            },
+            "thresholds": [
+              {
+                "color": "YELLOW",
+                "direction": "ABOVE",
+                "targetAxis": "Y1",
+                "value": 2500
+              },
+              {
+                "color": "RED",
+                "direction": "ABOVE",
+                "targetAxis": "Y1",
+                "value": 4000
+              }
+            ],
+            "timeSeriesQuery": {
+              "outputFullDuration": true,
+              "timeSeriesFilter": {
+                "aggregation": {
+                  "alignmentPeriod": "60s",
+                  "crossSeriesReducer": "REDUCE_MEAN",
+                  "groupByFields": [],
+                  "perSeriesAligner": "ALIGN_MEAN"
+                },
+                "filter": "metric.type=\"custom.googleapis.com/web-vitals/lcp\" resource.type=\"global\""
+              }
+            }
+          }
+        }
+      },
+      {
+        "xPos": 8,
+        "height": 8,
+        "width": 8,
+        "widget": {
+          "title": "Avg INP",
+          "scorecard": {
+            "sparkChartView": {
+              "sparkChartType": "SPARK_LINE"
+            },
+            "thresholds": [
+              {
+                "color": "YELLOW",
+                "direction": "ABOVE",
+                "targetAxis": "Y1",
+                "value": 200
+              },
+              {
+                "color": "RED",
+                "direction": "ABOVE",
+                "targetAxis": "Y1",
+                "value": 500
+              }
+            ],
+            "timeSeriesQuery": {
+              "outputFullDuration": true,
+              "timeSeriesFilter": {
+                "aggregation": {
+                  "alignmentPeriod": "60s",
+                  "crossSeriesReducer": "REDUCE_MEAN",
+                  "groupByFields": [],
+                  "perSeriesAligner": "ALIGN_MEAN"
+                },
+                "filter": "metric.type=\"custom.googleapis.com/web-vitals/inp\" resource.type=\"global\""
+              }
+            }
+          }
+        }
+      },
+      {
+        "xPos": 16,
+        "height": 8,
+        "width": 8,
+        "widget": {
+          "title": "Avg CLS",
+          "scorecard": {
+            "sparkChartView": {
+              "sparkChartType": "SPARK_LINE"
+            },
+            "thresholds": [
+              {
+                "color": "YELLOW",
+                "direction": "ABOVE",
+                "targetAxis": "Y1",
+                "value": 0.1
+              },
+              {
+                "color": "RED",
+                "direction": "ABOVE",
+                "targetAxis": "Y1",
+                "value": 0.25
+              }
+            ],
+            "timeSeriesQuery": {
+              "outputFullDuration": true,
+              "timeSeriesFilter": {
+                "aggregation": {
+                  "alignmentPeriod": "60s",
+                  "crossSeriesReducer": "REDUCE_MEAN",
+                  "groupByFields": [],
+                  "perSeriesAligner": "ALIGN_MEAN"
+                },
+                "filter": "metric.type=\"custom.googleapis.com/web-vitals/cls\" resource.type=\"global\""
+              }
+            }
+          }
+        }
+      },
+      {
+        "xPos": 24,
+        "height": 8,
+        "width": 8,
+        "widget": {
+          "title": "Avg FCP",
+          "scorecard": {
+            "sparkChartView": {
+              "sparkChartType": "SPARK_LINE"
+            },
+            "thresholds": [
+              {
+                "color": "YELLOW",
+                "direction": "ABOVE",
+                "targetAxis": "Y1",
+                "value": 1800
+              },
+              {
+                "color": "RED",
+                "direction": "ABOVE",
+                "targetAxis": "Y1",
+                "value": 3000
+              }
+            ],
+            "timeSeriesQuery": {
+              "outputFullDuration": true,
+              "timeSeriesFilter": {
+                "aggregation": {
+                  "alignmentPeriod": "60s",
+                  "crossSeriesReducer": "REDUCE_MEAN",
+                  "groupByFields": [],
+                  "perSeriesAligner": "ALIGN_MEAN"
+                },
+                "filter": "metric.type=\"custom.googleapis.com/web-vitals/fcp\" resource.type=\"global\""
+              }
+            }
+          }
+        }
+      },
+      {
+        "xPos": 32,
+        "height": 8,
+        "width": 8,
+        "widget": {
+          "title": "Avg TTFB",
+          "scorecard": {
+            "sparkChartView": {
+              "sparkChartType": "SPARK_LINE"
+            },
+            "thresholds": [
+              {
+                "color": "YELLOW",
+                "direction": "ABOVE",
+                "targetAxis": "Y1",
+                "value": 800
+              },
+              {
+                "color": "RED",
+                "direction": "ABOVE",
+                "targetAxis": "Y1",
+                "value": 1800
+              }
+            ],
+            "timeSeriesQuery": {
+              "outputFullDuration": true,
+              "timeSeriesFilter": {
+                "aggregation": {
+                  "alignmentPeriod": "60s",
+                  "crossSeriesReducer": "REDUCE_MEAN",
+                  "groupByFields": [],
+                  "perSeriesAligner": "ALIGN_MEAN"
+                },
+                "filter": "metric.type=\"custom.googleapis.com/web-vitals/ttfb\" resource.type=\"global\""
+              }
+            }
+          }
+        }
+      },
+      {
+        "xPos": 40,
+        "height": 8,
+        "width": 8,
+        "widget": {
+          "title": "Avg FID",
+          "scorecard": {
+            "sparkChartView": {
+              "sparkChartType": "SPARK_LINE"
+            },
+            "thresholds": [
+              {
+                "color": "YELLOW",
+                "direction": "ABOVE",
+                "targetAxis": "Y1",
+                "value": 100
+              },
+              {
+                "color": "RED",
+                "direction": "ABOVE",
+                "targetAxis": "Y1",
+                "value": 300
+              }
+            ],
+            "timeSeriesQuery": {
+              "outputFullDuration": true,
+              "timeSeriesFilter": {
+                "aggregation": {
+                  "alignmentPeriod": "60s",
+                  "crossSeriesReducer": "REDUCE_MEAN",
+                  "groupByFields": [],
+                  "perSeriesAligner": "ALIGN_MEAN"
+                },
+                "filter": "metric.type=\"custom.googleapis.com/web-vitals/fid\" resource.type=\"global\""
+              }
+            }
+          }
+        }
+      },
+      {
+        "yPos": 8,
+        "height": 16,
+        "width": 16,
+        "widget": {
+          "title": "LCP (p95)",
+          "xyChart": {
+            "chartOptions": {
+              "displayHorizontal": false,
+              "mode": "COLOR"
+            },
+            "dataSets": [
+              {
+                "minAlignmentPeriod": "60s",
+                "plotType": "LINE",
+                "targetAxis": "Y1",
+                "timeSeriesQuery": {
+                  "timeSeriesFilter": {
+                    "aggregation": {
+                      "alignmentPeriod": "60s",
+                      "crossSeriesReducer": "REDUCE_PERCENTILE_95",
+                      "groupByFields": ["metric.label.\"pathname\""],
+                      "perSeriesAligner": "ALIGN_MEAN"
+                    },
+                    "filter": "metric.type=\"custom.googleapis.com/web-vitals/lcp\" resource.type=\"global\""
+                  }
+                }
+              }
+            ],
+            "thresholds": [
+              {
+                "targetAxis": "Y1",
+                "value": 2500
+              }
+            ],
+            "yAxis": {
+              "scale": "LINEAR"
+            }
+          }
+        }
+      },
+      {
+        "yPos": 8,
+        "xPos": 16,
+        "height": 16,
+        "width": 16,
+        "widget": {
+          "title": "INP (p95)",
+          "xyChart": {
+            "chartOptions": {
+              "displayHorizontal": false,
+              "mode": "COLOR"
+            },
+            "dataSets": [
+              {
+                "minAlignmentPeriod": "60s",
+                "plotType": "LINE",
+                "targetAxis": "Y1",
+                "timeSeriesQuery": {
+                  "timeSeriesFilter": {
+                    "aggregation": {
+                      "alignmentPeriod": "60s",
+                      "crossSeriesReducer": "REDUCE_PERCENTILE_95",
+                      "groupByFields": ["metric.label.\"pathname\""],
+                      "perSeriesAligner": "ALIGN_MEAN"
+                    },
+                    "filter": "metric.type=\"custom.googleapis.com/web-vitals/inp\" resource.type=\"global\""
+                  }
+                }
+              }
+            ],
+            "thresholds": [
+              {
+                "targetAxis": "Y1",
+                "value": 200
+              }
+            ],
+            "yAxis": {
+              "scale": "LINEAR"
+            }
+          }
+        }
+      },
+      {
+        "yPos": 8,
+        "xPos": 32,
+        "height": 16,
+        "width": 16,
+        "widget": {
+          "title": "CLS (p95)",
+          "xyChart": {
+            "chartOptions": {
+              "displayHorizontal": false,
+              "mode": "COLOR"
+            },
+            "dataSets": [
+              {
+                "minAlignmentPeriod": "60s",
+                "plotType": "LINE",
+                "targetAxis": "Y1",
+                "timeSeriesQuery": {
+                  "timeSeriesFilter": {
+                    "aggregation": {
+                      "alignmentPeriod": "60s",
+                      "crossSeriesReducer": "REDUCE_PERCENTILE_95",
+                      "groupByFields": ["metric.label.\"pathname\""],
+                      "perSeriesAligner": "ALIGN_MEAN"
+                    },
+                    "filter": "metric.type=\"custom.googleapis.com/web-vitals/cls\" resource.type=\"global\""
+                  }
+                }
+              }
+            ],
+            "thresholds": [
+              {
+                "targetAxis": "Y1",
+                "value": 0.1
+              }
+            ],
+            "yAxis": {
+              "scale": "LINEAR"
+            }
+          }
+        }
+      },
+      {
+        "yPos": 24,
+        "height": 16,
+        "width": 16,
+        "widget": {
+          "title": "FCP (p95)",
+          "xyChart": {
+            "chartOptions": {
+              "displayHorizontal": false,
+              "mode": "COLOR"
+            },
+            "dataSets": [
+              {
+                "minAlignmentPeriod": "60s",
+                "plotType": "LINE",
+                "targetAxis": "Y1",
+                "timeSeriesQuery": {
+                  "timeSeriesFilter": {
+                    "aggregation": {
+                      "alignmentPeriod": "60s",
+                      "crossSeriesReducer": "REDUCE_PERCENTILE_95",
+                      "groupByFields": ["metric.label.\"pathname\""],
+                      "perSeriesAligner": "ALIGN_MEAN"
+                    },
+                    "filter": "metric.type=\"custom.googleapis.com/web-vitals/fcp\" resource.type=\"global\""
+                  }
+                }
+              }
+            ],
+            "thresholds": [
+              {
+                "targetAxis": "Y1",
+                "value": 1800
+              }
+            ],
+            "yAxis": {
+              "scale": "LINEAR"
+            }
+          }
+        }
+      },
+      {
+        "yPos": 24,
+        "xPos": 16,
+        "height": 16,
+        "width": 16,
+        "widget": {
+          "title": "TTFB (p95)",
+          "xyChart": {
+            "chartOptions": {
+              "displayHorizontal": false,
+              "mode": "COLOR"
+            },
+            "dataSets": [
+              {
+                "minAlignmentPeriod": "60s",
+                "plotType": "LINE",
+                "targetAxis": "Y1",
+                "timeSeriesQuery": {
+                  "timeSeriesFilter": {
+                    "aggregation": {
+                      "alignmentPeriod": "60s",
+                      "crossSeriesReducer": "REDUCE_PERCENTILE_95",
+                      "groupByFields": ["metric.label.\"pathname\""],
+                      "perSeriesAligner": "ALIGN_MEAN"
+                    },
+                    "filter": "metric.type=\"custom.googleapis.com/web-vitals/ttfb\" resource.type=\"global\""
+                  }
+                }
+              }
+            ],
+            "thresholds": [
+              {
+                "targetAxis": "Y1",
+                "value": 800
+              }
+            ],
+            "yAxis": {
+              "scale": "LINEAR"
+            }
+          }
+        }
+      },
+      {
+        "yPos": 24,
+        "xPos": 32,
+        "height": 16,
+        "width": 16,
+        "widget": {
+          "title": "FID (p95)",
+          "xyChart": {
+            "chartOptions": {
+              "displayHorizontal": false,
+              "mode": "COLOR"
+            },
+            "dataSets": [
+              {
+                "minAlignmentPeriod": "60s",
+                "plotType": "LINE",
+                "targetAxis": "Y1",
+                "timeSeriesQuery": {
+                  "timeSeriesFilter": {
+                    "aggregation": {
+                      "alignmentPeriod": "60s",
+                      "crossSeriesReducer": "REDUCE_PERCENTILE_95",
+                      "groupByFields": ["metric.label.\"pathname\""],
+                      "perSeriesAligner": "ALIGN_MEAN"
+                    },
+                    "filter": "metric.type=\"custom.googleapis.com/web-vitals/fid\" resource.type=\"global\""
+                  }
+                }
+              }
+            ],
+            "thresholds": [
+              {
+                "targetAxis": "Y1",
+                "value": 100
+              }
+            ],
+            "yAxis": {
+              "scale": "LINEAR"
+            }
+          }
+        }
+      },
+      {
+        "yPos": 40,
+        "height": 24,
+        "width": 48,
+        "widget": {
+          "title": "Avg Web Vitals by Path (in ms)",
+          "timeSeriesTable": {
+            "columnSettings": [
+              {
+                "displayName": "Pathname",
+                "column": "pathname",
+                "visible": true
+              },
+              {
+                "column": "project_id",
+                "visible": false
+              },
+              {
+                "displayName": "LCP",
+                "alignment": "RIGHT",
+                "column": "value",
+                "thresholds": [
+                  {
+                    "color": "YELLOW",
+                    "direction": "ABOVE",
+                    "targetAxis": "Y1",
+                    "value": 2500
+                  },
+                  {
+                    "color": "RED",
+                    "direction": "ABOVE",
+                    "targetAxis": "Y1",
+                    "value": 4000
+                  }
+                ],
+                "visible": true
+              },
+              {
+                "displayName": "INP",
+                "alignment": "RIGHT",
+                "column": "value-1",
+                "thresholds": [
+                  {
+                    "color": "YELLOW",
+                    "direction": "ABOVE",
+                    "targetAxis": "Y1",
+                    "value": 200
+                  },
+                  {
+                    "color": "RED",
+                    "direction": "ABOVE",
+                    "targetAxis": "Y1",
+                    "value": 500
+                  }
+                ],
+                "visible": true
+              },
+              {
+                "displayName": "CLS",
+                "alignment": "RIGHT",
+                "column": "value-2",
+                "thresholds": [
+                  {
+                    "color": "YELLOW",
+                    "direction": "ABOVE",
+                    "targetAxis": "Y1",
+                    "value": 0.1
+                  },
+                  {
+                    "color": "RED",
+                    "direction": "ABOVE",
+                    "targetAxis": "Y1",
+                    "value": 0.25
+                  }
+                ],
+                "visible": true
+              },
+              {
+                "displayName": "FCP",
+                "alignment": "RIGHT",
+                "column": "value-3",
+                "thresholds": [
+                  {
+                    "color": "YELLOW",
+                    "direction": "ABOVE",
+                    "targetAxis": "Y1",
+                    "value": 1800
+                  },
+                  {
+                    "color": "RED",
+                    "direction": "ABOVE",
+                    "targetAxis": "Y1",
+                    "value": 3000
+                  }
+                ],
+                "visible": true
+              },
+              {
+                "displayName": "TTFB",
+                "alignment": "RIGHT",
+                "column": "value-4",
+                "thresholds": [
+                  {
+                    "color": "YELLOW",
+                    "direction": "ABOVE",
+                    "targetAxis": "Y1",
+                    "value": 800
+                  },
+                  {
+                    "color": "RED",
+                    "direction": "ABOVE",
+                    "targetAxis": "Y1",
+                    "value": 1800
+                  }
+                ],
+                "visible": true
+              },
+              {
+                "displayName": "FID",
+                "alignment": "RIGHT",
+                "column": "value-5",
+                "thresholds": [
+                  {
+                    "color": "YELLOW",
+                    "direction": "ABOVE",
+                    "targetAxis": "Y1",
+                    "value": 100
+                  },
+                  {
+                    "color": "RED",
+                    "direction": "ABOVE",
+                    "targetAxis": "Y1",
+                    "value": 300
+                  }
+                ],
+                "visible": true
+              }
+            ],
+            "dataSets": [
+              {
+                "minAlignmentPeriod": "60s",
+                "timeSeriesQuery": {
+                  "outputFullDuration": true,
+                  "timeSeriesFilter": {
+                    "aggregation": {
+                      "alignmentPeriod": "60s",
+                      "crossSeriesReducer": "REDUCE_MEAN",
+                      "groupByFields": ["metric.label.\"pathname\""],
+                      "perSeriesAligner": "ALIGN_MEAN"
+                    },
+                    "filter": "metric.type=\"custom.googleapis.com/web-vitals/lcp\" resource.type=\"global\""
+                  }
+                }
+              },
+              {
+                "minAlignmentPeriod": "60s",
+                "timeSeriesQuery": {
+                  "outputFullDuration": true,
+                  "timeSeriesFilter": {
+                    "aggregation": {
+                      "alignmentPeriod": "60s",
+                      "crossSeriesReducer": "REDUCE_MEAN",
+                      "groupByFields": ["metric.label.\"pathname\""],
+                      "perSeriesAligner": "ALIGN_MEAN"
+                    },
+                    "filter": "metric.type=\"custom.googleapis.com/web-vitals/inp\" resource.type=\"global\""
+                  }
+                }
+              },
+              {
+                "minAlignmentPeriod": "60s",
+                "timeSeriesQuery": {
+                  "outputFullDuration": true,
+                  "timeSeriesFilter": {
+                    "aggregation": {
+                      "alignmentPeriod": "60s",
+                      "crossSeriesReducer": "REDUCE_MEAN",
+                      "groupByFields": ["metric.label.\"pathname\""],
+                      "perSeriesAligner": "ALIGN_MEAN"
+                    },
+                    "filter": "metric.type=\"custom.googleapis.com/web-vitals/cls\" resource.type=\"global\""
+                  }
+                }
+              },
+              {
+                "minAlignmentPeriod": "60s",
+                "timeSeriesQuery": {
+                  "outputFullDuration": true,
+                  "timeSeriesFilter": {
+                    "aggregation": {
+                      "alignmentPeriod": "60s",
+                      "crossSeriesReducer": "REDUCE_MEAN",
+                      "groupByFields": ["metric.label.\"pathname\""],
+                      "perSeriesAligner": "ALIGN_MEAN"
+                    },
+                    "filter": "metric.type=\"custom.googleapis.com/web-vitals/fcp\" resource.type=\"global\""
+                  }
+                }
+              },
+              {
+                "minAlignmentPeriod": "60s",
+                "timeSeriesQuery": {
+                  "outputFullDuration": true,
+                  "timeSeriesFilter": {
+                    "aggregation": {
+                      "alignmentPeriod": "60s",
+                      "crossSeriesReducer": "REDUCE_MEAN",
+                      "groupByFields": ["metric.label.\"pathname\""],
+                      "perSeriesAligner": "ALIGN_MEAN"
+                    },
+                    "filter": "metric.type=\"custom.googleapis.com/web-vitals/ttfb\" resource.type=\"global\""
+                  }
+                }
+              },
+              {
+                "minAlignmentPeriod": "60s",
+                "timeSeriesQuery": {
+                  "outputFullDuration": true,
+                  "timeSeriesFilter": {
+                    "aggregation": {
+                      "alignmentPeriod": "60s",
+                      "crossSeriesReducer": "REDUCE_MEAN",
+                      "groupByFields": ["metric.label.\"pathname\""],
+                      "perSeriesAligner": "ALIGN_MEAN"
+                    },
+                    "filter": "metric.type=\"custom.googleapis.com/web-vitals/fid\" resource.type=\"global\""
+                  }
+                }
+              }
+            ],
+            "metricVisualization": "NUMBER"
+          }
+        }
+      }
+    ]
+  }
+}

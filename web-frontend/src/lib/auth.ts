@@ -6,7 +6,6 @@ declare module "next-auth" {
   interface Session extends DefaultSession {
     metadata: {
       firebaseUid: string;
-      teamsCount: number;
     };
   }
 }
@@ -55,7 +54,6 @@ export const authConfig: NextAuthConfig = {
           email: user.email,
         });
         token.firebaseUid = metadata.firebaseUid;
-        token.teamsCount = metadata.teamsCount;
         return token;
       } catch (error) {
         console.error("tRPC call failed during jwt callback:", error);
@@ -66,7 +64,6 @@ export const authConfig: NextAuthConfig = {
       if (token) {
         session.metadata = {
           firebaseUid: token.firebaseUid as string,
-          teamsCount: token.teamsCount as number,
         };
       }
       return session;

@@ -7,7 +7,7 @@ import useImage from "use-image";
 
 const URLImage = ({ shapeProps }: { shapeProps: ShapeProps }) => {
   const [img] = useImage(shapeProps.src || "");
-  return <Image {...shapeProps} image={img} />;
+  return <Image {...shapeProps} alt="" image={img} />;
 };
 
 const TextNode = ({ shapeProps }: { shapeProps: ShapeProps }) => {

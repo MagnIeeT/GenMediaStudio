@@ -1,8 +1,10 @@
 "use client";
 
+import { createImageAd } from "@/actions/image-ad";
 import { getTemplate } from "@/actions/template";
 import TemplatePreviewLoader from "@/components/templates/template-preview-loader";
 import { Button } from "@/components/ui/button";
+import { Form } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
@@ -15,6 +17,17 @@ import { Template } from "@/types/template";
 import { Sparkles } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
+import z from "zod";
+
+const formSchema = z.object({
+  adCopy: z.object({
+    headline: z.string().min(1),
+    body: z.string().min(1),
+    cta: z.string().min(1),
+  }),
+});
+
+type FormSchema = z.infer<typeof formSchema>;
 
 export function AddContentTab() {
   const { template: templateId } = useImageAdsStore();
@@ -23,14 +36,25 @@ export function AddContentTab() {
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
   const { data: products, isLoading: isLoadingProducts } =
     trpc.products.list.useQuery();
-  const { register, watch } = useForm({
+  const form = useForm<FormSchema>({
     defaultValues: {
-      headline: "",
-      body: "",
-      cta: "",
+      adCopy: {
+        headline: "",
+        body: "",
+        cta: "",
+      },
     },
   });
-  const adCopy = watch();
+  const formData = form.watch();
+
+  async function onSubmit(data: FormSchema) {
+    if (!templateId) return;
+    await createImageAd({
+      templateId,
+      adCopy: data.adCopy,
+      image: selectedImage || "",
+    });
+  }
 
   useEffect(() => {
     if (templateId) {
@@ -44,13 +68,13 @@ export function AddContentTab() {
       ..._template,
       elements: _template.elements.map((el) => {
         if (el.placeholderType === "headline") {
-          return { ...el, text: adCopy.headline || el.text };
+          return { ...el, text: formData.adCopy.headline || el.text };
         }
         if (el.placeholderType === "body") {
-          return { ...el, text: adCopy.body || el.text };
+          return { ...el, text: formData.adCopy.body || el.text };
         }
         if (el.placeholderType === "cta") {
-          return { ...el, text: adCopy.cta || el.text };
+          return { ...el, text: formData.adCopy.cta || el.text };
         }
         if (el.placeholderType === "image") {
           return { ...el, src: selectedImage || el.src };
@@ -58,7 +82,7 @@ export function AddContentTab() {
         return el;
       }),
     };
-  }, [_template, adCopy, selectedImage]);
+  }, [_template, formData, selectedImage]);
 
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
@@ -70,71 +94,86 @@ export function AddContentTab() {
       </div>
       <div>
         <h4 className="text-xl font-semibold mb-4">Controls</h4>
-        <div className="space-y-6 mt-2">
-          <div className="space-y-3">
-            <Label>Product Image</Label>
-            <RadioGroup
-              className="flex"
-              defaultValue="generate-new"
-              onValueChange={setImageSource}
-              value={imageSource}
-            >
-              <div className="flex items-center space-x-2">
-                <RadioGroupItem value="generate-new" id="generate-new" />
-                <Label htmlFor="generate-new">Generate New</Label>
-              </div>
-              <div className="flex items-center space-x-2">
-                <RadioGroupItem value="use-existing" id="use-existing" />
-                <Label htmlFor="use-existing">Use Existing</Label>
-              </div>
-            </RadioGroup>
-            {imageSource === "generate-new" && (
-              <Textarea placeholder="Enter a prompt to generate an image" />
-            )}
-            {imageSource === "use-existing" && (
-              <div>
-                {isLoadingProducts && <p>Loading products...</p>}
-                <div className="grid grid-cols-3 gap-4">
-                  {products?.map((product: Product) => (
-                    <div
-                      key={product.id}
-                      className="cursor-pointer"
-                      onClick={() => setSelectedImage(product.image.signed_url)}
-                    >
-                      <img
-                        src={product.image.signed_url}
-                        alt={product.name}
-                        className={cn("w-full h-auto rounded-md", {
-                          "border-blue-500 border-2":
-                            selectedImage === product.image.signed_url,
-                          "opacity-50":
-                            selectedImage !== product.image.signed_url,
-                        })}
-                      />
-                    </div>
-                  ))}
+        <Form {...form}>
+          <form
+            onSubmit={form.handleSubmit(onSubmit)}
+            className="space-y-6 mt-2"
+          >
+            <div className="space-y-3">
+              <Label>Product Image</Label>
+              <RadioGroup
+                className="flex"
+                defaultValue="generate-new"
+                onValueChange={setImageSource}
+                value={imageSource}
+              >
+                <div className="flex items-center space-x-2">
+                  <RadioGroupItem value="generate-new" id="generate-new" />
+                  <Label htmlFor="generate-new">Generate New</Label>
                 </div>
-              </div>
-            )}
-          </div>
-          <div className="space-y-3">
-            <Label>Ad Copy</Label>
-            <Input
-              type="text"
-              placeholder="Headline"
-              {...register("headline")}
-            />
-            <Textarea rows={3} placeholder="Body Text" {...register("body")} />
-            <Input
-              type="text"
-              placeholder="Call to Action"
-              {...register("cta")}
-            />
-          </div>
-          <Button className="w-full">
-            <Sparkles className="w-4 h-4 mr-2" /> Generate Ad
-          </Button>
-        </div>
+                <div className="flex items-center space-x-2">
+                  <RadioGroupItem value="use-existing" id="use-existing" />
+                  <Label htmlFor="use-existing">Use Existing</Label>
+                </div>
+              </RadioGroup>
+              {imageSource === "generate-new" && (
+                <Textarea placeholder="Enter a prompt to generate an image" />
+              )}
+              {imageSource === "use-existing" && (
+                <div>
+                  {isLoadingProducts && <p>Loading products...</p>}
+                  <div className="grid grid-cols-3 gap-4">
+                    {products?.map((product: Product) => (
+                      <div
+                        key={product.id}
+                        className="cursor-pointer"
+                        onClick={() =>
+                          setSelectedImage(product.image.signed_url)
+                        }
+                      >
+                        <img
+                          src={product.image.signed_url}
+                          alt={product.name}
+                          className={cn("w-full h-auto rounded-md", {
+                            "border-blue-500 border-2":
+                              selectedImage === product.image.signed_url,
+                            "opacity-50":
+                              selectedImage !== product.image.signed_url,
+                          })}
+                        />
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+            <div className="space-y-3">
+              <Label>Ad Copy</Label>
+              <Input
+                type="text"
+                placeholder="Headline"
+                {...form.register("adCopy.headline")}
+              />
+              <Textarea
+                rows={3}
+                placeholder="Body Text"
+                {...form.register("adCopy.body")}
+              />
+              <Input
+                type="text"
+                placeholder="Call to Action"
+                {...form.register("adCopy.cta")}
+              />
+            </div>
+            <Button
+              className="w-full"
+              disabled={!form.formState.isValid}
+              type="submit"
+            >
+              <Sparkles className="w-4 h-4 mr-2" /> Save Ad
+            </Button>
+          </form>
+        </Form>
       </div>
     </div>
   );

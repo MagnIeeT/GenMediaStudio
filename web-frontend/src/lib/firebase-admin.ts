@@ -22,8 +22,13 @@ export const db = getFirestore(adminApp);
 // HELPERS: initialize collections
 export function collectionsFactory(db: FirebaseFirestore.Firestore) {
   return {
-    users: db.collection("users"),
+    // Collections
     teams: db.collection("teams"),
+    users: db.collection("users"),
+
+    // Subcollections
+    imageAds: (teamId: string) =>
+      db.collection("teams").doc(teamId).collection("image_ads"),
     templates: (teamId: string) =>
       db.collection("teams").doc(teamId).collection("templates"),
   };
@@ -81,6 +86,22 @@ export function FirestoreAdapter() {
       await userRef.update({
         teams: FieldValue.arrayUnion(teamId),
       });
+    },
+
+    async createImageAd(
+      teamId: string,
+      ad: {
+        templateId: string;
+        adCopy: { headline: string; body: string; cta: string };
+        image: string;
+      }
+    ) {
+      const { id } = await C.imageAds(teamId).add({
+        ...ad,
+        createdAt: FieldValue.serverTimestamp(),
+        updatedAt: FieldValue.serverTimestamp(),
+      });
+      return id;
     },
 
     async createProduct(teamId: string, product: Product) {

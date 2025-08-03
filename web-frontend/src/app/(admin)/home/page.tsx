@@ -1,3 +1,4 @@
+import { Chatbot } from "@/components/chat";
 import { MenuCard } from "@/components/home/menu-card";
 import { TitleBar } from "@/components/title-bar";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -117,6 +118,7 @@ export default async function Page() {
           ))}
         </CardContent>
       </Card>
+      <Chatbot />
     </>
   );
 }

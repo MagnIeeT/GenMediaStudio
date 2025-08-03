@@ -150,7 +150,7 @@ export function ProductPhotoshootForm() {
               <Card
                 key={index}
                 className={cn("overflow-hidden cursor-pointer py-0", {
-                  "border-4 border-blue-500": selectedImage === image.gcs_uri,
+                  "border-selected": selectedImage === image.gcs_uri,
                 })}
                 onClick={() => setSelectedImage(image.gcs_uri)}
               >
@@ -248,7 +248,7 @@ export function ProductPhotoshootForm() {
                           className={cn(
                             "cursor-pointer py-0 overflow-hidden",
                             field.value === product.image.gcs_uri
-                              ? "border-blue-500 border-2"
+                              ? "border-selected"
                               : "opacity-50"
                           )}
                           onClick={() => {

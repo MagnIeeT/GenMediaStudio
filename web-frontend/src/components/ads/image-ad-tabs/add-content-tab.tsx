@@ -140,7 +140,7 @@ export function AddContentTab() {
                           className={cn(
                             "w-full h-auto rounded-md",
                             selectedImage === product.image.signed_url
-                              ? "border-blue-500 border-2"
+                              ? "border-selected"
                               : "opacity-50"
                           )}
                         />

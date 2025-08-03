@@ -64,7 +64,7 @@ export function VtonResultsDialog({
             <Card
               key={index}
               className={cn("overflow-hidden cursor-pointer py-0", {
-                "border-4 border-blue-500": selectedImage === image.gcs_uri,
+                "border-selected": selectedImage === image.gcs_uri,
               })}
               onClick={() => setSelectedImage(image.gcs_uri)}
             >

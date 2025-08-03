@@ -183,7 +183,7 @@ export function ProductContextualizationForm() {
               <Card
                 key={index}
                 className={cn("overflow-hidden cursor-pointer py-0", {
-                  "border-4 border-blue-500": selectedImage === image.gcs_uri,
+                  "border-selected": selectedImage === image.gcs_uri,
                 })}
                 onClick={() => setSelectedImage(image.gcs_uri)}
               >
@@ -281,7 +281,7 @@ export function ProductContextualizationForm() {
                           className={cn(
                             "cursor-pointer py-0 overflow-hidden",
                             field.value === product.image.gcs_uri
-                              ? "border-primary opacity-100"
+                              ? "border-selected opacity-100"
                               : "opacity-50"
                           )}
                           onClick={() => {

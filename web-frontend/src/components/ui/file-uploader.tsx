@@ -64,7 +64,7 @@ export function FileUploader({ onUpload, value }: FileUploaderProps) {
     <div
       {...getRootProps()}
       className={cn(
-        "border-[1.5] border-dashed rounded-md p-8 text-center cursor-pointer",
+        "border-[1.5px] border-dashed rounded-md p-8 text-center cursor-pointer",
         isDragActive ? "border-primary" : "border-gray-500"
       )}
     >

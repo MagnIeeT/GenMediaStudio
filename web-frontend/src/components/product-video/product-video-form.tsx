@@ -102,7 +102,7 @@ export function ProductVideoForm() {
                         className={cn(
                           "cursor-pointer py-0 overflow-hidden",
                           field.value === product.image.gcs_uri
-                            ? "border-primary opacity-100"
+                            ? "border-selected opacity-100"
                             : "opacity-50"
                         )}
                         onClick={() => {

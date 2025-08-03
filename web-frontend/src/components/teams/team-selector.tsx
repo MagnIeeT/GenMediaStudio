@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/card";
 import { NonIdealState } from "@/components/ui/non-ideal-state";
 import { Skeleton } from "@/components/ui/skeleton";
+import { cn } from "@/lib/utils";
 import { useTeam } from "@/providers/team-provider";
 import { trpc } from "@/trpc/client";
 import { Team } from "@/types/sidebar";
@@ -58,9 +59,7 @@ export function TeamSelector() {
       {teams?.map((team) => (
         <Card
           key={team.id}
-          className={
-            activeTeam?.id === team.id ? "border-blue-600 border-2" : ""
-          }
+          className={cn({ "border-selected": activeTeam?.id === team.id })}
         >
           <CardHeader>
             <div className="flex items-center gap-3">

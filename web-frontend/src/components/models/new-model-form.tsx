@@ -148,8 +148,7 @@ export default function ImageGenForm() {
                 width={512}
                 height={512}
                 className={cn("cursor-pointer", {
-                  "border-4 border-blue-500":
-                    selectedImage === image.signed_url,
+                  "border-selected": selectedImage === image.signed_url,
                 })}
                 onClick={() => setSelectedImage(image.signed_url)}
               />

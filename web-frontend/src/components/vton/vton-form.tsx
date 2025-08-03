@@ -160,204 +160,209 @@ export default function VtonForm() {
                 </FormItem>
               )}
             />
-            <FormField
-              control={form.control}
-              name="model_source"
-              render={({ field }) => (
-                <FormItem className="space-y-3">
-                  <FormLabel>Model</FormLabel>
-                  <FormControl>
-                    <RadioGroup
-                      onValueChange={field.onChange}
-                      defaultValue={field.value}
-                      className="flex items-center space-x-4"
-                    >
-                      <div className="flex items-center space-x-2">
-                        <RadioGroupItem
-                          value="sample"
-                          id="model_source_sample"
-                        />
-                        <label
-                          htmlFor="model_source_sample"
-                          className="font-normal cursor-pointer"
-                        >
-                          Sample models
-                        </label>
-                      </div>
-                      <div className="flex items-center space-x-2">
-                        <RadioGroupItem
-                          value="upload"
-                          id="model_source_upload"
-                        />
-                        <label
-                          htmlFor="model_source_upload"
-                          className="font-normal cursor-pointer"
-                        >
-                          Upload
-                        </label>
-                      </div>
-                    </RadioGroup>
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            {modelSource === "sample" && (
+            <div className="flex flex-col gap-4">
               <FormField
                 control={form.control}
-                name="model_gcs_uri"
+                name="model_source"
                 render={({ field }) => (
-                  <FormItem>
-                    <div className="grid grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-4">
-                      {randomModels.map((model, index) => (
-                        <div key={index}>
-                          <Card
-                            className={cn(
-                              "cursor-pointer py-0 overflow-hidden",
-                              field.value === model.image.gcs_uri
-                                ? "border-primary opacity-100"
-                                : "opacity-50"
-                            )}
-                            onClick={() => {
-                              field.onChange(model.image.gcs_uri);
-                              form.setValue("model_image", "");
-                            }}
+                  <FormItem className="gap-3">
+                    <FormLabel>Model</FormLabel>
+                    <FormControl>
+                      <RadioGroup
+                        onValueChange={field.onChange}
+                        defaultValue={field.value}
+                        className="flex items-center space-x-4"
+                      >
+                        <div className="flex items-center space-x-2">
+                          <RadioGroupItem
+                            value="sample"
+                            id="model_source_sample"
+                          />
+                          <label
+                            htmlFor="model_source_sample"
+                            className="font-normal cursor-pointer"
                           >
-                            <div className="relative aspect-square">
-                              <Image
-                                src={model.image.signed_url}
-                                alt={model.name}
-                                fill
-                                className="object-cover"
-                              />
-                            </div>
-                          </Card>
+                            Sample models
+                          </label>
                         </div>
-                      ))}
-                    </div>
+                        <div className="flex items-center space-x-2">
+                          <RadioGroupItem
+                            value="upload"
+                            id="model_source_upload"
+                          />
+                          <label
+                            htmlFor="model_source_upload"
+                            className="font-normal cursor-pointer"
+                          >
+                            Upload
+                          </label>
+                        </div>
+                      </RadioGroup>
+                    </FormControl>
                     <FormMessage />
                   </FormItem>
                 )}
               />
-            )}
-            {modelSource === "upload" && (
-              <FormField
-                control={form.control}
-                name="model_image"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormControl>
-                      <FileUploader
-                        onUpload={(base64) => {
-                          field.onChange(base64);
-                          form.setValue("model_gcs_uri", "");
-                        }}
-                        value={field.value}
-                      />
-                    </FormControl>
-                  </FormItem>
-                )}
-              />
-            )}
-            <FormField
-              control={form.control}
-              name="clothing_source"
-              render={({ field }) => (
-                <FormItem className="space-y-3">
-                  <FormLabel>Clothing</FormLabel>
-                  <FormControl>
-                    <RadioGroup
-                      onValueChange={field.onChange}
-                      defaultValue={field.value}
-                      className="flex items-center space-x-4"
-                    >
-                      <div className="flex items-center space-x-2">
-                        <RadioGroupItem
-                          value="sample"
-                          id="clothing_source_sample"
-                        />
-                        <label
-                          htmlFor="clothing_source_sample"
-                          className="font-normal cursor-pointer"
-                        >
-                          Sample clothes
-                        </label>
+              {modelSource === "sample" && (
+                <FormField
+                  control={form.control}
+                  name="model_gcs_uri"
+                  render={({ field }) => (
+                    <FormItem>
+                      <div className="grid grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-4">
+                        {randomModels.map((model, index) => (
+                          <div key={index}>
+                            <Card
+                              className={cn(
+                                "cursor-pointer py-0 overflow-hidden",
+                                field.value === model.image.gcs_uri
+                                  ? "border-selected opacity-100"
+                                  : "opacity-50"
+                              )}
+                              onClick={() => {
+                                field.onChange(model.image.gcs_uri);
+                                form.setValue("model_image", "");
+                              }}
+                            >
+                              <div className="relative aspect-square">
+                                <Image
+                                  src={model.image.signed_url}
+                                  alt={model.name}
+                                  fill
+                                  className="object-cover"
+                                />
+                              </div>
+                            </Card>
+                          </div>
+                        ))}
                       </div>
-                      <div className="flex items-center space-x-2">
-                        <RadioGroupItem
-                          value="upload"
-                          id="clothing_source_upload"
-                        />
-                        <label
-                          htmlFor="clothing_source_upload"
-                          className="font-normal cursor-pointer"
-                        >
-                          Upload
-                        </label>
-                      </div>
-                    </RadioGroup>
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
               )}
-            />
-            {clothingSource === "sample" && (
+              {modelSource === "upload" && (
+                <FormField
+                  control={form.control}
+                  name="model_image"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormControl>
+                        <FileUploader
+                          onUpload={(base64) => {
+                            field.onChange(base64);
+                            form.setValue("model_gcs_uri", "");
+                          }}
+                          value={field.value}
+                        />
+                      </FormControl>
+                    </FormItem>
+                  )}
+                />
+              )}
+            </div>
+
+            <div className="flex flex-col gap-4">
               <FormField
                 control={form.control}
-                name="clothing_gcs_uri"
+                name="clothing_source"
                 render={({ field }) => (
-                  <FormItem>
-                    <div className="grid grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-4">
-                      {randomClothes.map((clothing, index) => (
-                        <div key={index}>
-                          <Card
-                            className={cn(
-                              "cursor-pointer py-0 overflow-hidden",
-                              field.value === clothing.image.gcs_uri
-                                ? "border-primary opacity-100"
-                                : "opacity-50"
-                            )}
-                            onClick={() => {
-                              field.onChange(clothing.image.gcs_uri);
-                              form.setValue("clothing_image", "");
-                            }}
+                  <FormItem className="gap-3">
+                    <FormLabel>Clothing</FormLabel>
+                    <FormControl>
+                      <RadioGroup
+                        onValueChange={field.onChange}
+                        defaultValue={field.value}
+                        className="flex items-center space-x-4"
+                      >
+                        <div className="flex items-center space-x-2">
+                          <RadioGroupItem
+                            value="sample"
+                            id="clothing_source_sample"
+                          />
+                          <label
+                            htmlFor="clothing_source_sample"
+                            className="font-normal cursor-pointer"
                           >
-                            <div className="relative aspect-square">
-                              <Image
-                                src={clothing.image.signed_url}
-                                alt={clothing.name}
-                                fill
-                                className="object-cover"
-                              />
-                            </div>
-                          </Card>
+                            Sample clothes
+                          </label>
                         </div>
-                      ))}
-                    </div>
+                        <div className="flex items-center space-x-2">
+                          <RadioGroupItem
+                            value="upload"
+                            id="clothing_source_upload"
+                          />
+                          <label
+                            htmlFor="clothing_source_upload"
+                            className="font-normal cursor-pointer"
+                          >
+                            Upload
+                          </label>
+                        </div>
+                      </RadioGroup>
+                    </FormControl>
                     <FormMessage />
                   </FormItem>
                 )}
               />
-            )}
-            {clothingSource === "upload" && (
-              <FormField
-                control={form.control}
-                name="clothing_image"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormControl>
-                      <FileUploader
-                        onUpload={(base64) => {
-                          field.onChange(base64);
-                          form.setValue("clothing_gcs_uri", "");
-                        }}
-                        value={field.value}
-                      />
-                    </FormControl>
-                  </FormItem>
-                )}
-              />
-            )}
+              {clothingSource === "sample" && (
+                <FormField
+                  control={form.control}
+                  name="clothing_gcs_uri"
+                  render={({ field }) => (
+                    <FormItem>
+                      <div className="grid grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-4">
+                        {randomClothes.map((clothing, index) => (
+                          <div key={index}>
+                            <Card
+                              className={cn(
+                                "cursor-pointer py-0 overflow-hidden",
+                                field.value === clothing.image.gcs_uri
+                                  ? "border-selected opacity-100"
+                                  : "opacity-50"
+                              )}
+                              onClick={() => {
+                                field.onChange(clothing.image.gcs_uri);
+                                form.setValue("clothing_image", "");
+                              }}
+                            >
+                              <div className="relative aspect-square">
+                                <Image
+                                  src={clothing.image.signed_url}
+                                  alt={clothing.name}
+                                  fill
+                                  className="object-cover"
+                                />
+                              </div>
+                            </Card>
+                          </div>
+                        ))}
+                      </div>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              )}
+              {clothingSource === "upload" && (
+                <FormField
+                  control={form.control}
+                  name="clothing_image"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormControl>
+                        <FileUploader
+                          onUpload={(base64) => {
+                            field.onChange(base64);
+                            form.setValue("clothing_gcs_uri", "");
+                          }}
+                          value={field.value}
+                        />
+                      </FormControl>
+                    </FormItem>
+                  )}
+                />
+              )}
+            </div>
           </div>
           <div className="flex gap-2">
             <Button

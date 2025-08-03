@@ -13,7 +13,7 @@ import { trpc } from "@/trpc/client";
 import { Product } from "@/types/products";
 import { Template } from "@/types/template";
 import { Sparkles } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 
 export function AddContentTab() {
@@ -38,32 +38,33 @@ export function AddContentTab() {
     }
   }, [templateId]);
 
-  const template = _template
-    ? {
-        ..._template,
-        elements: _template.elements.map((el) => {
-          if (el.placeholderType === "headline") {
-            return { ...el, text: adCopy.headline || el.text };
-          }
-          if (el.placeholderType === "body") {
-            return { ...el, text: adCopy.body || el.text };
-          }
-          if (el.placeholderType === "cta") {
-            return { ...el, text: adCopy.cta || el.text };
-          }
-          if (el.placeholderType === "image") {
-            return { ...el, src: selectedImage || el.src };
-          }
-          return el;
-        }),
-      }
-    : null;
+  const template = useMemo(() => {
+    if (!_template) return null;
+    return {
+      ..._template,
+      elements: _template.elements.map((el) => {
+        if (el.placeholderType === "headline") {
+          return { ...el, text: adCopy.headline || el.text };
+        }
+        if (el.placeholderType === "body") {
+          return { ...el, text: adCopy.body || el.text };
+        }
+        if (el.placeholderType === "cta") {
+          return { ...el, text: adCopy.cta || el.text };
+        }
+        if (el.placeholderType === "image") {
+          return { ...el, src: selectedImage || el.src };
+        }
+        return el;
+      }),
+    };
+  }, [_template, adCopy, selectedImage]);
 
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
       <div>
         <h4 className="text-xl font-semibold mb-4">Live Preview</h4>
-        <div className="relative mt-2 aspect-square bg-gray-200 rounded-sm overflow-hidden">
+        <div className="relative aspect-square bg-gray-200 rounded-sm overflow-hidden">
           {template && <TemplatePreviewLoader template={template} />}
         </div>
       </div>

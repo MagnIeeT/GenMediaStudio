@@ -36,9 +36,9 @@ export default function TemplatePreview({ template }: { template: Template }) {
   return (
     <div className="w-full h-full" ref={containerRef}>
       <Stage
+        className="flex justify-center items-center bg-gray-100"
         width={size.width}
         height={size.height}
-        style={{ backgroundColor: "white" }}
       >
         <Layer>
           {template.elements.map((element) => {

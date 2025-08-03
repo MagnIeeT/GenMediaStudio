@@ -2,6 +2,7 @@ import Provider from "@/components/provider";
 import { Toaster } from "@/components/ui/sonner";
 import { WebVitals } from "@/components/web-vitals";
 import { auth } from "@/lib/auth";
+import { cn } from "@/lib/utils";
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import { cookies } from "next/headers";
@@ -33,7 +34,7 @@ export default async function RootLayout({
   const initialTeam = teamStateCookie ? JSON.parse(teamStateCookie) : null;
   return (
     <html lang="en">
-      <body className={`${inter.variable} antialiased dark`}>
+      <body className={cn(inter.variable, "antialiased dark")}>
         <Provider initialTeam={initialTeam} session={session}>
           {children}
           {modal}

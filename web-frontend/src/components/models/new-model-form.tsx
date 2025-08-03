@@ -28,6 +28,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+import { cn } from "@/lib/utils";
 import { GenerateImageDto, GenerateImageResponse } from "@/types/image-gen";
 import { zodResolver } from "@hookform/resolvers/zod";
 import Image from "next/image";
@@ -146,11 +147,10 @@ export default function ImageGenForm() {
                 draggable={false}
                 width={512}
                 height={512}
-                className={`cursor-pointer ${
-                  selectedImage === image.signed_url
-                    ? "border-4 border-blue-500"
-                    : ""
-                }`}
+                className={cn("cursor-pointer", {
+                  "border-4 border-blue-500":
+                    selectedImage === image.signed_url,
+                })}
                 onClick={() => setSelectedImage(image.signed_url)}
               />
             ))}

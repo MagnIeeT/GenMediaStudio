@@ -16,7 +16,7 @@ import { Input } from "@/components/ui/input";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import models from "@/data/prebuilt_input_models_vton.json";
 import clothes from "@/data/prebuilt_input_products_vton.json";
-import { getMimeTypeFromUri, processDataURL } from "@/lib/utils";
+import { cn, getMimeTypeFromUri, processDataURL } from "@/lib/utils";
 import { GenerateVtonResponse } from "@/types/vton";
 import { zodResolver } from "@hookform/resolvers/zod";
 import Image from "next/image";
@@ -212,11 +212,12 @@ export default function VtonForm() {
                       {randomModels.map((model, index) => (
                         <div key={index}>
                           <Card
-                            className={`cursor-pointer py-0 overflow-hidden ${
+                            className={cn(
+                              "cursor-pointer py-0 overflow-hidden",
                               field.value === model.image.gcs_uri
                                 ? "border-primary opacity-100"
                                 : "opacity-50"
-                            }`}
+                            )}
                             onClick={() => {
                               field.onChange(model.image.gcs_uri);
                               form.setValue("model_image", "");
@@ -310,11 +311,12 @@ export default function VtonForm() {
                       {randomClothes.map((clothing, index) => (
                         <div key={index}>
                           <Card
-                            className={`cursor-pointer py-0 overflow-hidden ${
+                            className={cn(
+                              "cursor-pointer py-0 overflow-hidden",
                               field.value === clothing.image.gcs_uri
                                 ? "border-primary opacity-100"
                                 : "opacity-50"
-                            }`}
+                            )}
                             onClick={() => {
                               field.onChange(clothing.image.gcs_uri);
                               form.setValue("clothing_image", "");

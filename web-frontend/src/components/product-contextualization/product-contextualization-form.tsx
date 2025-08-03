@@ -30,7 +30,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import prebuiltProducts from "@/data/prebuilt_input_products_recontextualization.json";
-import { getMimeTypeFromUri, processDataURL } from "@/lib/utils";
+import { cn, getMimeTypeFromUri, processDataURL } from "@/lib/utils";
 import { GenerateProductContextualizationImageResponse } from "@/types/product-contextualization";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
@@ -182,11 +182,9 @@ export function ProductContextualizationForm() {
             {generationRequest?.generated_images.map((image, index) => (
               <Card
                 key={index}
-                className={`overflow-hidden cursor-pointer py-0 ${
-                  selectedImage === image.gcs_uri
-                    ? "border-4 border-blue-500"
-                    : ""
-                }`}
+                className={cn("overflow-hidden cursor-pointer py-0", {
+                  "border-4 border-blue-500": selectedImage === image.gcs_uri,
+                })}
                 onClick={() => setSelectedImage(image.gcs_uri)}
               >
                 <div className="relative aspect-square">
@@ -280,11 +278,12 @@ export function ProductContextualizationForm() {
                     {prebuiltProducts.products.map((product, index) => (
                       <div key={index}>
                         <Card
-                          className={`cursor-pointer py-0 overflow-hidden ${
+                          className={cn(
+                            "cursor-pointer py-0 overflow-hidden",
                             field.value === product.image.gcs_uri
                               ? "border-primary opacity-100"
                               : "opacity-50"
-                          }`}
+                          )}
                           onClick={() => {
                             field.onChange(product.image.gcs_uri);
                             form.setValue("product_image", "");

@@ -149,11 +149,9 @@ export function ProductPhotoshootForm() {
             {generationRequest?.generated_images.map((image, index) => (
               <Card
                 key={index}
-                className={`overflow-hidden cursor-pointer py-0 ${
-                  selectedImage === image.gcs_uri
-                    ? "border-4 border-blue-500"
-                    : ""
-                }`}
+                className={cn("overflow-hidden cursor-pointer py-0", {
+                  "border-4 border-blue-500": selectedImage === image.gcs_uri,
+                })}
                 onClick={() => setSelectedImage(image.gcs_uri)}
               >
                 <div className="relative aspect-square">
@@ -247,11 +245,12 @@ export function ProductPhotoshootForm() {
                     {prebuiltProducts.products.map((product, index) => (
                       <div key={index}>
                         <Card
-                          className={cn("cursor-pointer py-0 overflow-hidden", {
-                            "border-blue-500 border-2":
-                              field.value === product.image.gcs_uri,
-                            "opacity-50": field.value !== product.image.gcs_uri,
-                          })}
+                          className={cn(
+                            "cursor-pointer py-0 overflow-hidden",
+                            field.value === product.image.gcs_uri
+                              ? "border-blue-500 border-2"
+                              : "opacity-50"
+                          )}
                           onClick={() => {
                             field.onChange(product.image.gcs_uri);
                             form.setValue("product_image", "");

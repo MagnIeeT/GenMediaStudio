@@ -137,12 +137,12 @@ export function AddContentTab() {
                         <img
                           src={product.image.signed_url}
                           alt={product.name}
-                          className={cn("w-full h-auto rounded-md", {
-                            "border-blue-500 border-2":
-                              selectedImage === product.image.signed_url,
-                            "opacity-50":
-                              selectedImage !== product.image.signed_url,
-                          })}
+                          className={cn(
+                            "w-full h-auto rounded-md",
+                            selectedImage === product.image.signed_url
+                              ? "border-blue-500 border-2"
+                              : "opacity-50"
+                          )}
                         />
                       </div>
                     ))}

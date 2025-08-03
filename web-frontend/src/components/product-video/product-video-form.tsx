@@ -24,6 +24,7 @@ import {
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import prebuiltProducts from "@/data/prebuilt_input_products_photoshoot.json";
+import { cn } from "@/lib/utils";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -98,11 +99,12 @@ export function ProductVideoForm() {
                   {prebuiltProducts.products.map((product, index) => (
                     <div key={index}>
                       <Card
-                        className={`cursor-pointer py-0 overflow-hidden ${
+                        className={cn(
+                          "cursor-pointer py-0 overflow-hidden",
                           field.value === product.image.gcs_uri
                             ? "border-primary opacity-100"
                             : "opacity-50"
-                        }`}
+                        )}
                         onClick={() => {
                           field.onChange(product.image.gcs_uri);
                         }}

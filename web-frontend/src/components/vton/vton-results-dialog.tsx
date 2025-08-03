@@ -10,6 +10,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { cn } from "@/lib/utils";
 import { GenerateVtonResponse } from "@/types/vton";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
@@ -62,11 +63,9 @@ export function VtonResultsDialog({
           {results.generated_images.map((image, index) => (
             <Card
               key={index}
-              className={`overflow-hidden cursor-pointer py-0 ${
-                selectedImage === image.gcs_uri
-                  ? "border-4 border-blue-500"
-                  : ""
-              }`}
+              className={cn("overflow-hidden cursor-pointer py-0", {
+                "border-4 border-blue-500": selectedImage === image.gcs_uri,
+              })}
               onClick={() => setSelectedImage(image.gcs_uri)}
             >
               <div className="relative aspect-square">

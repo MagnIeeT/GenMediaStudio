@@ -1,6 +1,7 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import { UploadCloud, X } from "lucide-react";
 import Image from "next/image";
 import { useCallback, useState } from "react";
@@ -62,9 +63,10 @@ export function FileUploader({ onUpload, value }: FileUploaderProps) {
   ) : (
     <div
       {...getRootProps()}
-      className={`border-[1.5] border-dashed rounded-md p-8 text-center cursor-pointer ${
+      className={cn(
+        "border-[1.5] border-dashed rounded-md p-8 text-center cursor-pointer",
         isDragActive ? "border-primary" : "border-gray-500"
-      }`}
+      )}
     >
       <Input {...getInputProps()} />
       <UploadCloud className="mx-auto h-12 w-12 text-gray-400" />

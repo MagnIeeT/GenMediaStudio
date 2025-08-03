@@ -1,6 +1,7 @@
 "use client";
 
 import { Skeleton } from "@/components/ui/skeleton";
+import { cn } from "@/lib/utils";
 import { ImageIcon } from "lucide-react";
 import Image, { type ImageProps } from "next/image";
 import { useEffect, useState } from "react";
@@ -31,9 +32,11 @@ export function EntityImage({ src, alt, ...props }: EntityImageProps) {
         {...props}
         onLoad={() => setState("success")}
         onError={() => setState("error")}
-        className={`${props.className || ""} transition-opacity duration-300 ${
+        className={cn(
+          "transition-opacity duration-300",
+          props.className,
           state === "loading" ? "opacity-0" : "opacity-100"
-        }`}
+        )}
       />
     </>
   );

@@ -1,5 +1,6 @@
 import { listPhotoshootsAction } from "@/actions/product-photoshoot";
 import { TitleBar } from "@/components/title-bar";
+import { DownloadButton } from "@/components/ui/download-button";
 import { EntityImage } from "@/components/ui/entity-image";
 import { Fab } from "@/components/ui/fab";
 import { NonIdealState } from "@/components/ui/non-ideal-state";
@@ -29,11 +30,11 @@ export default async function Page() {
         {hasImages ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
             {photoshoots.product_photoshoots.map((photoshoot) => (
-              <Link
+              <div
                 key={photoshoot.id}
-                href={`/catalog/photoshoot/${photoshoot.id}`}
+                className="aspect-square relative overflow-hidden rounded-lg group"
               >
-                <div className="aspect-square relative overflow-hidden rounded-lg">
+                <Link href={`/catalog/photoshoot/${photoshoot.id}`}>
                   <EntityImage
                     src={photoshoot.generated_image.signed_url}
                     alt={photoshoot.name}
@@ -41,8 +42,14 @@ export default async function Page() {
                     fill
                     className="object-cover transition-transform duration-300 ease-in-out hover:scale-110"
                   />
+                </Link>
+                <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                  <DownloadButton
+                    imageUrl={photoshoot.generated_image.signed_url}
+                    imageName={photoshoot.name}
+                  />
                 </div>
-              </Link>
+              </div>
             ))}
           </div>
         ) : (
@@ -65,11 +72,11 @@ export default async function Page() {
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
           {samples.product_photoshoots.map((photoshoot) => (
-            <Link
+            <div
               key={photoshoot.id}
-              href={`/catalog/photoshoot/${photoshoot.id}`}
+              className="aspect-square relative overflow-hidden rounded-lg group"
             >
-              <div className="aspect-square relative overflow-hidden rounded-lg">
+              <Link href={`/catalog/photoshoot/${photoshoot.id}`}>
                 <EntityImage
                   src={photoshoot.generated_image.signed_url}
                   alt={photoshoot.name}
@@ -77,8 +84,14 @@ export default async function Page() {
                   fill
                   className="object-cover transition-transform duration-300 ease-in-out hover:scale-110"
                 />
+              </Link>
+              <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                <DownloadButton
+                  imageUrl={photoshoot.generated_image.signed_url}
+                  imageName={photoshoot.name}
+                />
               </div>
-            </Link>
+            </div>
           ))}
         </div>
       </div>

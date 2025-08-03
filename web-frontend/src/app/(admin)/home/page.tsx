@@ -1,37 +1,87 @@
-import { Chatbot } from "@/components/chat";
+import { MenuCard } from "@/components/home/menu-card";
 import { TitleBar } from "@/components/title-bar";
-import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { auth } from "@/lib/auth";
-import { formatRelativeTime } from "@/lib/date";
 import {
-  History,
-  Image as ImageIcon,
-  MegaphoneIcon,
-  Rocket,
+  Box,
+  FilePlus,
+  Film,
+  Frame,
+  Images,
+  LayoutTemplate,
+  Megaphone,
+  Shirt,
+  Sparkles,
 } from "lucide-react";
 import type { Metadata } from "next";
-import Link from "next/link";
 
 export const metadata: Metadata = {
   title: "Home",
 };
 
-const RECENT_ACTIVITIES = [
+const ADVERTISING_OPTIONS = [
   {
-    text: 'Generated: "Cyberpunk sneaker ad"',
-    time: new Date("2025-07-13T08:00:00Z"),
-    href: "#",
+    name: "Brand Kit",
+    description: "Create a new brand kit to represent your brand.",
+    icon: Frame,
+    href: "/brand-kit/new",
   },
   {
-    text: 'Edited: "Summer dress VTON"',
-    time: new Date("2025-07-12T10:00:00Z"),
-    href: "#",
+    name: "Template",
+    description: "Create a new template from scratch.",
+    icon: LayoutTemplate,
+    href: "/templates/new",
   },
   {
-    text: 'Created: "Holiday Sale Template"',
-    time: new Date("2025-07-10T18:30:00Z"),
-    href: "#",
+    name: "Image Ad",
+    description: "Create a new image ad from template.",
+    icon: FilePlus,
+    href: "/ads/image-ads/new",
+  },
+  {
+    name: "Video Ad",
+    description: "Create a new video ad from simple prompts.",
+    icon: Film,
+    href: "/ads/video-ads/new",
+  },
+];
+
+const CATALOG_OPTIONS = [
+  {
+    name: "Add New Model",
+    description: "Add a new model to your assets.",
+    icon: Box,
+    href: "/assets/models/new",
+  },
+  {
+    name: "Add New Product",
+    description: "Add a new product to your assets.",
+    icon: Box,
+    href: "/assets/products/new",
+  },
+  {
+    name: "Product Photoshoot",
+    description: "Generate professional product photos in minutes.",
+    icon: Sparkles,
+    href: "/catalog/photoshoot/new",
+  },
+  {
+    name: "Virtual Try-On",
+    description: "Allow customers to try on your products virtually.",
+    icon: Shirt,
+    href: "/catalog/vton/new",
+  },
+  {
+    name: "Contextualization",
+    description: "Place your products in any environment.",
+    icon: Box,
+    href: "/catalog/ctx/new",
+  },
+  {
+    name: "Video",
+    description: "Create a video of your products.",
+    icon: Film,
+    href: "/catalog/videos/new",
   },
 ];
 
@@ -43,44 +93,30 @@ export default async function Page() {
         title={`Welcome back, ${session?.user?.name?.split(" ")[0]}!`}
         description="Ready to create something amazing today?"
       />
-      <Card className="col-span-4">
+      <Card className="bg-zinc-900/50">
         <CardHeader>
           <CardTitle className="flex items-center">
-            <Rocket className="mr-2" /> Quick Start
+            <Megaphone className="mr-2" /> Advertising
           </CardTitle>
         </CardHeader>
-        <CardContent className="flex gap-4">
-          <Button>
-            <MegaphoneIcon className="mr-1" /> Create New Ad
-          </Button>
-          <Button variant="outline">
-            <ImageIcon className="mr-1" /> Generate Product Image
-          </Button>
+        <CardContent className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+          {ADVERTISING_OPTIONS.map((option) => (
+            <MenuCard key={option.name} {...option} />
+          ))}
         </CardContent>
       </Card>
-      <Card className="col-span-3">
+      <Card className="bg-zinc-900/50">
         <CardHeader>
           <CardTitle className="flex items-center">
-            <History className="mr-2" /> Recent Activity
+            <Images className="mr-2" /> Catalog
           </CardTitle>
         </CardHeader>
-        <CardContent>
-          <ul className="space-y-2">
-            {RECENT_ACTIVITIES.map((activity, index) => (
-              <li key={index}>
-                <Link href={activity.href} className="hover:underline">
-                  {activity.text}
-                </Link>{" "}
-                -{" "}
-                <span className="text-muted-foreground">
-                  {formatRelativeTime(activity.time)}
-                </span>
-              </li>
-            ))}
-          </ul>
+        <CardContent className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+          {CATALOG_OPTIONS.map((option) => (
+            <MenuCard key={option.name} {...option} />
+          ))}
         </CardContent>
       </Card>
-      <Chatbot />
     </>
   );
 }

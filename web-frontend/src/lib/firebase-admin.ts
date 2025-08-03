@@ -104,6 +104,27 @@ export function FirestoreAdapter() {
       return id;
     },
 
+    async getImageAds(teamId: string) {
+      const imageAdsColRef = C.imageAds(teamId);
+      const imageAds = await getManyDocs(imageAdsColRef).then((ad) => {
+        return ad.map(
+          (ad) =>
+            ({
+              ...ad,
+              createdAt: (ad.createdAt as Timestamp).toDate(),
+              updatedAt: (ad.updatedAt as Timestamp).toDate(),
+            } as any)
+        );
+      });
+
+      return Promise.all(
+        imageAds.map(async (ad) => {
+          const template = await this.getTemplate(teamId, ad.templateId);
+          return { ...ad, template };
+        })
+      );
+    },
+
     async createProduct(teamId: string, product: Product) {
       const productsColRef = C.teams.doc(teamId).collection("products");
       const { id } = await productsColRef.add(product);

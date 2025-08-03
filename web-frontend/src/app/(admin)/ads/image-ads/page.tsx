@@ -1,3 +1,5 @@
+import { getImageAds } from "@/actions/image-ad";
+import { ImageAdCard } from "@/components/ads/image-ad-card";
 import { TitleBar } from "@/components/title-bar";
 import { Fab } from "@/components/ui/fab";
 import { NonIdealState } from "@/components/ui/non-ideal-state";
@@ -8,8 +10,9 @@ export const metadata: Metadata = {
   title: "Advertising Creative - Images",
 };
 
-export default function Page() {
-  const hasImages = false;
+export default async function Page() {
+  const imageAds = await getImageAds();
+  const hasImages = imageAds.length > 0;
 
   return (
     <>
@@ -17,7 +20,13 @@ export default function Page() {
         title="Advertising Creative - Images"
         description="Create compelling image ads for your campaigns by providing a product and a brief."
       />
-      {hasImages ? null : (
+      {hasImages ? (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          {imageAds.map((ad) => (
+            <ImageAdCard key={ad.id} ad={ad} />
+          ))}
+        </div>
+      ) : (
         <div className="flex items-center justify-center h-full">
           <NonIdealState
             icon={<Images className="w-16 h-16 text-muted-foreground" />}

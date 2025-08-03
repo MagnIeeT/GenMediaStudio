@@ -21,3 +21,9 @@ export async function createImageAd(ad: {
 
   return { id };
 }
+
+export async function getImageAds() {
+  const teamId = await getActiveTeamId();
+  const db = FirestoreAdapter();
+  return await db.getImageAds(teamId);
+}

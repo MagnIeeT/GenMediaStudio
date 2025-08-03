@@ -7,19 +7,30 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Textarea } from "@/components/ui/textarea";
+import { cn } from "@/lib/utils";
 import { useImageAdsStore } from "@/store/image-ads";
 import { trpc } from "@/trpc/client";
 import { Product } from "@/types/products";
 import { Template } from "@/types/template";
 import { Sparkles } from "lucide-react";
 import { useEffect, useState } from "react";
+import { useForm } from "react-hook-form";
 
 export function AddContentTab() {
   const { template: templateId } = useImageAdsStore();
-  const [template, setTemplate] = useState<Template | null>(null);
+  const [_template, setTemplate] = useState<Template | null>(null);
   const [imageSource, setImageSource] = useState("generate-new");
+  const [selectedImage, setSelectedImage] = useState<string | null>(null);
   const { data: products, isLoading: isLoadingProducts } =
     trpc.products.list.useQuery();
+  const { register, watch } = useForm({
+    defaultValues: {
+      headline: "",
+      body: "",
+      cta: "",
+    },
+  });
+  const adCopy = watch();
 
   useEffect(() => {
     if (templateId) {
@@ -27,11 +38,32 @@ export function AddContentTab() {
     }
   }, [templateId]);
 
+  const template = _template
+    ? {
+        ..._template,
+        elements: _template.elements.map((el) => {
+          if (el.placeholderType === "headline") {
+            return { ...el, text: adCopy.headline || el.text };
+          }
+          if (el.placeholderType === "body") {
+            return { ...el, text: adCopy.body || el.text };
+          }
+          if (el.placeholderType === "cta") {
+            return { ...el, text: adCopy.cta || el.text };
+          }
+          if (el.placeholderType === "image") {
+            return { ...el, src: selectedImage || el.src };
+          }
+          return el;
+        }),
+      }
+    : null;
+
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
       <div>
         <h4 className="text-xl font-semibold mb-4">Live Preview</h4>
-        <div className="relative mt-2 aspect-square bg-gray-200">
+        <div className="relative mt-2 aspect-square bg-gray-200 rounded-sm overflow-hidden">
           {template && <TemplatePreviewLoader template={template} />}
         </div>
       </div>
@@ -63,11 +95,20 @@ export function AddContentTab() {
                 {isLoadingProducts && <p>Loading products...</p>}
                 <div className="grid grid-cols-3 gap-4">
                   {products?.map((product: Product) => (
-                    <div key={product.id} className="cursor-pointer">
+                    <div
+                      key={product.id}
+                      className="cursor-pointer"
+                      onClick={() => setSelectedImage(product.image.signed_url)}
+                    >
                       <img
                         src={product.image.signed_url}
                         alt={product.name}
-                        className="w-full h-auto rounded-md"
+                        className={cn("w-full h-auto rounded-md", {
+                          "border-blue-500 border-2":
+                            selectedImage === product.image.signed_url,
+                          "opacity-50":
+                            selectedImage !== product.image.signed_url,
+                        })}
                       />
                     </div>
                   ))}
@@ -77,9 +118,17 @@ export function AddContentTab() {
           </div>
           <div className="space-y-3">
             <Label>Ad Copy</Label>
-            <Input type="text" placeholder="Headline" />
-            <Textarea rows={3} placeholder="Body Text" />
-            <Input type="text" placeholder="Call to Action" />
+            <Input
+              type="text"
+              placeholder="Headline"
+              {...register("headline")}
+            />
+            <Textarea rows={3} placeholder="Body Text" {...register("body")} />
+            <Input
+              type="text"
+              placeholder="Call to Action"
+              {...register("cta")}
+            />
           </div>
           <Button className="w-full">
             <Sparkles className="w-4 h-4 mr-2" /> Generate Ad

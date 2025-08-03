@@ -30,6 +30,7 @@ import { Input } from "@/components/ui/input";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Textarea } from "@/components/ui/textarea";
 import prebuiltProducts from "@/data/prebuilt_input_products_photoshoot.json";
+import { cn } from "@/lib/utils";
 import { GenerateProductPhotoshootImageResponse } from "@/types/product-photoshoot";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
@@ -246,11 +247,11 @@ export function ProductPhotoshootForm() {
                     {prebuiltProducts.products.map((product, index) => (
                       <div key={index}>
                         <Card
-                          className={`cursor-pointer py-0 overflow-hidden ${
-                            field.value === product.image.gcs_uri
-                              ? "border-primary opacity-100"
-                              : "opacity-50"
-                          }`}
+                          className={cn("cursor-pointer py-0 overflow-hidden", {
+                            "border-blue-500 border-2":
+                              field.value === product.image.gcs_uri,
+                            "opacity-50": field.value !== product.image.gcs_uri,
+                          })}
                           onClick={() => {
                             field.onChange(product.image.gcs_uri);
                             form.setValue("product_image", "");

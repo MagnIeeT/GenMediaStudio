@@ -16,6 +16,7 @@ export function EditorHeader({
   name,
   onNameChange,
   disabled,
+  placeholderExists,
 }: {
   aspectRatio: number;
   setAspectRatio: (value: number) => void;
@@ -23,7 +24,14 @@ export function EditorHeader({
   name: string;
   onNameChange: (name: string) => void;
   disabled: boolean;
+  placeholderExists: (placeholderType: string) => boolean;
 }) {
+  const allPlaceholdersExist =
+    placeholderExists("headline") &&
+    placeholderExists("body") &&
+    placeholderExists("cta") &&
+    placeholderExists("image");
+
   return (
     <header className="flex justify-between h-16 shrink-0 items-center gap-2 transition-[width,height] ease-linear border-b w-full p-4">
       <div className="flex items-center gap-2">
@@ -52,7 +60,7 @@ export function EditorHeader({
       </div>
 
       <div>
-        <Button onClick={onSave} disabled={disabled}>
+        <Button onClick={onSave} disabled={disabled || !allPlaceholdersExist}>
           <Save /> Save
         </Button>
       </div>

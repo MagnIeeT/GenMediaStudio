@@ -6,6 +6,7 @@ import { Canvas } from "@/components/templates/editor/canvas";
 import { useElements } from "@/components/templates/editor/hooks/use-elements";
 import { useGuides } from "@/components/templates/editor/hooks/use-guides";
 import { ElementsPanel } from "@/components/templates/editor/panels/elements-panel";
+import { PlaceholderPanel } from "@/components/templates/editor/panels/placeholder-panel";
 import { PropertiesPanel } from "@/components/templates/editor/panels/properties-panel";
 import {
   Sidebar,
@@ -39,6 +40,11 @@ export default function Editor({
     addText,
     addImage,
     addShape,
+    addHeadline,
+    addBody,
+    addCTA,
+    addImagePlaceholder,
+    placeholderExists,
     selectedShape,
     updateShape,
     moveForward,
@@ -96,6 +102,13 @@ export default function Editor({
             onAddImage={addImage}
             onAddShape={addShape}
           />
+          <PlaceholderPanel
+            onAddHeadline={addHeadline}
+            onAddBody={addBody}
+            onAddCTA={addCTA}
+            onAddImagePlaceholder={addImagePlaceholder}
+            placeholderExists={placeholderExists}
+          />
           <PropertiesPanel
             selectedShape={selectedShape}
             onUpdateShape={updateShape}
@@ -121,6 +134,7 @@ export default function Editor({
             }
           }}
           disabled={elements.length === 0}
+          placeholderExists={placeholderExists}
         />
         <div className="h-full bg-zinc-800 flex flex-col">
           <div

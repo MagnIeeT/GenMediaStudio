@@ -36,11 +36,11 @@ export default async function Page() {
                 <CardHeader>
                   <CardTitle>{template.name}</CardTitle>
                   <CardDescription>
-                    {new Date(template.createdAt).toLocaleDateString()}
+                    {new Date(template.createdAt).toLocaleString()}
                   </CardDescription>
                 </CardHeader>
                 <CardContent className="p-0">
-                  <div className="aspect-video bg-gray-200">
+                  <div className="aspect-square bg-gray-200">
                     <TemplatePreviewLoader template={template} />
                   </div>
                 </CardContent>

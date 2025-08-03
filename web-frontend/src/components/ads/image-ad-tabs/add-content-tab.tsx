@@ -8,6 +8,8 @@ import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Textarea } from "@/components/ui/textarea";
 import { useImageAdsStore } from "@/store/image-ads";
+import { trpc } from "@/trpc/client";
+import { Product } from "@/types/products";
 import { Template } from "@/types/template";
 import { Sparkles } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -15,6 +17,9 @@ import { useEffect, useState } from "react";
 export function AddContentTab() {
   const { template: templateId } = useImageAdsStore();
   const [template, setTemplate] = useState<Template | null>(null);
+  const [imageSource, setImageSource] = useState("generate-new");
+  const { data: products, isLoading: isLoadingProducts } =
+    trpc.products.list.useQuery();
 
   useEffect(() => {
     if (templateId) {
@@ -35,7 +40,12 @@ export function AddContentTab() {
         <div className="space-y-6 mt-2">
           <div className="space-y-3">
             <Label>Product Image</Label>
-            <RadioGroup className="flex" defaultValue="generate-new">
+            <RadioGroup
+              className="flex"
+              defaultValue="generate-new"
+              onValueChange={setImageSource}
+              value={imageSource}
+            >
               <div className="flex items-center space-x-2">
                 <RadioGroupItem value="generate-new" id="generate-new" />
                 <Label htmlFor="generate-new">Generate New</Label>
@@ -45,6 +55,25 @@ export function AddContentTab() {
                 <Label htmlFor="use-existing">Use Existing</Label>
               </div>
             </RadioGroup>
+            {imageSource === "generate-new" && (
+              <Textarea placeholder="Enter a prompt to generate an image" />
+            )}
+            {imageSource === "use-existing" && (
+              <div>
+                {isLoadingProducts && <p>Loading products...</p>}
+                <div className="grid grid-cols-3 gap-4">
+                  {products?.map((product: Product) => (
+                    <div key={product.id} className="cursor-pointer">
+                      <img
+                        src={product.image.signed_url}
+                        alt={product.name}
+                        className="w-full h-auto rounded-md"
+                      />
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
           <div className="space-y-3">
             <Label>Ad Copy</Label>

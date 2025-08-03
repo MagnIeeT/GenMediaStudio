@@ -94,7 +94,7 @@ export default async function Page() {
         title={`Welcome back, ${session?.user?.name?.split(" ")[0]}!`}
         description="Ready to create something amazing today?"
       />
-      <Card className="bg-zinc-900/50">
+      <Card className="bg-zinc-50 dark:bg-zinc-900/50">
         <CardHeader>
           <CardTitle className="flex items-center">
             <Megaphone className="mr-2" /> Advertising
@@ -106,7 +106,7 @@ export default async function Page() {
           ))}
         </CardContent>
       </Card>
-      <Card className="bg-zinc-900/50">
+      <Card className="bg-zinc-50 dark:bg-zinc-900/50">
         <CardHeader>
           <CardTitle className="flex items-center">
             <Images className="mr-2" /> Catalog

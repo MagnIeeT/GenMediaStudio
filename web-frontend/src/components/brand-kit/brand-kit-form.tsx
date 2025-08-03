@@ -109,10 +109,10 @@ export default function BrandKitForm({ initialData }: BrandKitFormProps) {
   return (
     <div className="flex flex-col gap-12">
       <Form {...aiForm}>
-        <Card className="border-purple-900 bg-gradient-to-br from-purple-950/50 to-pink-950/50">
+        <Card className="border-purple-900 bg-gradient-to-br from-purple-800 dark:from-purple-950/50 to-pink-800 dark:to-pink-950/50 dark">
           <CardHeader>
             <CardTitle>AI Magic: Extract from URL</CardTitle>
-            <CardDescription>
+            <CardDescription className="text-white/70">
               Enter a website URL and let AI extract the brand&apos;s color
               palette and font family for you.
             </CardDescription>

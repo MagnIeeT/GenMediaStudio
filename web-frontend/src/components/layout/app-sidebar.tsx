@@ -1,9 +1,9 @@
 import * as React from "react";
 
-import { HomeNav } from "@/components/home-nav";
-import { NavMain } from "@/components/nav-main";
-import { NavProjects } from "@/components/nav-projects";
-import { NavUser } from "@/components/nav-user";
+import { HomeNav } from "@/components/layout/home-nav";
+import { NavMain } from "@/components/layout/nav-main";
+import { NavProjects } from "@/components/layout/nav-projects";
+import { NavUser } from "@/components/layout/nav-user";
 import { TeamSwitcher } from "@/components/team-switcher";
 import {
   Sidebar,

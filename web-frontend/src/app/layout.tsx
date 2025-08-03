@@ -1,3 +1,4 @@
+import { ThemeProvider } from "@/components/layout/theme-provider";
 import Provider from "@/components/provider";
 import { Toaster } from "@/components/ui/sonner";
 import { WebVitals } from "@/components/web-vitals";
@@ -33,14 +34,21 @@ export default async function RootLayout({
   const teamStateCookie = (await cookies()).get("team_state")?.value;
   const initialTeam = teamStateCookie ? JSON.parse(teamStateCookie) : null;
   return (
-    <html lang="en">
-      <body className={cn(inter.variable, "antialiased dark")}>
+    <html lang="en" suppressHydrationWarning>
+      <body className={cn(inter.variable, "antialiased")}>
         <Provider initialTeam={initialTeam} session={session}>
-          {children}
-          {modal}
-          <div id="modal-root" />
-          <Toaster />
-          <WebVitals />
+          <ThemeProvider
+            attribute="class"
+            defaultTheme="system"
+            enableSystem
+            disableTransitionOnChange
+          >
+            {children}
+            {modal}
+            <div id="modal-root" />
+            <Toaster />
+            <WebVitals />
+          </ThemeProvider>
         </Provider>
       </body>
     </html>

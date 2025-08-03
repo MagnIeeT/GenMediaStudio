@@ -1,5 +1,6 @@
 import GoogleLogo from "@/components/assets/google-logo";
 import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import { RocketIcon } from "lucide-react";
 import Link from "next/link";
 
@@ -55,9 +56,9 @@ export default function Home() {
         <div className="grid max-w-[960px] grid-cols-2 gap-6 px-4 lg:grid-cols-3">
           {/* Get Started */}
           <div className="col-span-2 rounded-xl border-2 border-transparent bg-gradient-to-r from-amber-500 to-violet-500 bg-origin-border lg:col-span-3">
-            <div className="rounded-xl bg-zinc-50 dark:bg-zinc-900">
+            <div className="rounded-xl bg-zinc-50 dark:bg-zinc-900 py-6">
               <div className="flex w-full justify-center">
-                <RocketIcon className="mt-6 h-10 w-10" />
+                <RocketIcon className="h-10 w-10" />
               </div>
               <div className="z-10 flex flex-col items-center gap-y-4 rounded-xl p-4 sm:px-28">
                 <h2 className="text-2xl font-semibold text-black dark:text-white">
@@ -71,10 +72,12 @@ export default function Home() {
               </div>
               <div className="flex w-full gap-2 justify-center">
                 <Link
-                  className={buttonVariants({
-                    className:
-                      "mb-6 bg-gradient-to-r from-amber-500 to-violet-500 text-base font-bold",
-                  })}
+                  className={cn(
+                    buttonVariants({
+                      className:
+                        "bg-gradient-to-r from-amber-500 to-violet-500 text-black",
+                    })
+                  )}
                   href="/home"
                 >
                   Enter Demo

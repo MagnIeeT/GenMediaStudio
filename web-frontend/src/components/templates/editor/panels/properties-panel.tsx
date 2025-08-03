@@ -25,6 +25,8 @@ export const PropertiesPanel = ({
   onMoveToFront,
   onMoveToBack,
   onDeleteShape,
+  canvasWidth,
+  canvasHeight,
 }: {
   selectedShape: ShapeProps | null;
   onUpdateShape: (props: Partial<ShapeProps>) => void;
@@ -33,6 +35,8 @@ export const PropertiesPanel = ({
   onMoveToFront: () => void;
   onMoveToBack: () => void;
   onDeleteShape: () => void;
+  canvasWidth: number;
+  canvasHeight: number;
 }) => {
   return (
     <SidebarGroup>
@@ -40,6 +44,76 @@ export const PropertiesPanel = ({
       <SidebarMenu className="p-2">
         {selectedShape ? (
           <div className="space-y-4">
+            <div className="grid grid-cols-2 gap-2">
+              <div>
+                <Label>X</Label>
+                <Input
+                  type="number"
+                  value={Math.round(
+                    (selectedShape.position?.x || 0) * canvasWidth
+                  )}
+                  onChange={(e) =>
+                    onUpdateShape({
+                      position: {
+                        ...selectedShape.position,
+                        x: parseInt(e.target.value) / canvasWidth,
+                      },
+                    })
+                  }
+                />
+              </div>
+              <div>
+                <Label>Y</Label>
+                <Input
+                  type="number"
+                  value={Math.round(
+                    (selectedShape.position?.y || 0) * canvasHeight
+                  )}
+                  onChange={(e) =>
+                    onUpdateShape({
+                      position: {
+                        ...selectedShape.position,
+                        y: parseInt(e.target.value) / canvasHeight,
+                      },
+                    })
+                  }
+                />
+              </div>
+              <div>
+                <Label>Width</Label>
+                <Input
+                  type="number"
+                  value={Math.round(
+                    (selectedShape.size?.width || 0) * canvasWidth
+                  )}
+                  onChange={(e) =>
+                    onUpdateShape({
+                      size: {
+                        ...selectedShape.size,
+                        width: parseInt(e.target.value) / canvasWidth,
+                      },
+                    })
+                  }
+                />
+              </div>
+              <div>
+                <Label>Height</Label>
+                <Input
+                  type="number"
+                  value={Math.round(
+                    (selectedShape.size?.height || 0) * canvasHeight
+                  )}
+                  onChange={(e) =>
+                    onUpdateShape({
+                      size: {
+                        ...selectedShape.size,
+                        height: parseInt(e.target.value) / canvasHeight,
+                      },
+                    })
+                  }
+                />
+              </div>
+            </div>
             <div>
               <Label>Layer</Label>
               <div className="flex items-center gap-2 mt-1">
@@ -62,10 +136,28 @@ export const PropertiesPanel = ({
                 <Label>Font Size</Label>
                 <Input
                   type="number"
-                  value={selectedShape.fontSize || 20}
+                  value={Math.round(
+                    (selectedShape.fontSize || 0) * canvasHeight
+                  )}
                   onChange={(e) =>
                     onUpdateShape({
-                      fontSize: parseInt(e.target.value),
+                      fontSize: parseInt(e.target.value) / canvasHeight,
+                    })
+                  }
+                />
+              </div>
+            )}
+            {selectedShape.text !== undefined && (
+              <div>
+                <Label>Padding</Label>
+                <Input
+                  type="number"
+                  value={Math.round(
+                    (selectedShape.padding || 0) * canvasHeight
+                  )}
+                  onChange={(e) =>
+                    onUpdateShape({
+                      padding: parseInt(e.target.value) / canvasHeight,
                     })
                   }
                 />

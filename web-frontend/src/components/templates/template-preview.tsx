@@ -1,22 +1,11 @@
 "use client";
 
-import { ShapeProps, Template } from "@/types/template";
+import { ShapeNode } from "@/components/templates/editor/shapes/shape-node";
+import { TextNode } from "@/components/templates/editor/shapes/text-node";
+import { URLImage } from "@/components/templates/editor/shapes/url-image";
+import { Template } from "@/types/template";
 import { useLayoutEffect, useRef, useState } from "react";
-import { Image, Layer, Rect, Stage, Text } from "react-konva";
-import useImage from "use-image";
-
-const URLImage = ({ shapeProps }: { shapeProps: ShapeProps }) => {
-  const [img] = useImage(shapeProps.src || "");
-  return <Image {...shapeProps} alt="" image={img} />;
-};
-
-const TextNode = ({ shapeProps }: { shapeProps: ShapeProps }) => {
-  return <Text {...shapeProps} />;
-};
-
-const ShapeNode = ({ shapeProps }: { shapeProps: ShapeProps }) => {
-  return <Rect {...shapeProps} />;
-};
+import { Layer, Stage } from "react-konva";
 
 export default function TemplatePreview({ template }: { template: Template }) {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -54,13 +43,52 @@ export default function TemplatePreview({ template }: { template: Template }) {
         <Layer>
           {template.elements.map((element) => {
             if (element.type === "text") {
-              return <TextNode key={element.id} shapeProps={element} />;
+              return (
+                <TextNode
+                  key={element.id}
+                  shapeProps={element}
+                  canvasWidth={size.width}
+                  canvasHeight={size.height}
+                  isSelected={false}
+                  onSelect={() => {}}
+                  onChange={() => {}}
+                  getGuides={() => []}
+                  snapToGuides={(node, guides) => ({ x: 0, y: 0 })}
+                  hideGuides={() => {}}
+                />
+              );
             }
             if (element.type === "image") {
-              return <URLImage key={element.id} shapeProps={element} />;
+              return (
+                <URLImage
+                  key={element.id}
+                  shapeProps={element}
+                  canvasWidth={size.width}
+                  canvasHeight={size.height}
+                  isSelected={false}
+                  onSelect={() => {}}
+                  onChange={() => {}}
+                  getGuides={() => []}
+                  snapToGuides={(node, guides) => ({ x: 0, y: 0 })}
+                  hideGuides={() => {}}
+                />
+              );
             }
             if (element.type === "shape") {
-              return <ShapeNode key={element.id} shapeProps={element} />;
+              return (
+                <ShapeNode
+                  key={element.id}
+                  shapeProps={element}
+                  canvasWidth={size.width}
+                  canvasHeight={size.height}
+                  isSelected={false}
+                  onSelect={() => {}}
+                  onChange={() => {}}
+                  getGuides={() => []}
+                  snapToGuides={(node, guides) => ({ x: 0, y: 0 })}
+                  hideGuides={() => {}}
+                />
+              );
             }
             return null;
           })}

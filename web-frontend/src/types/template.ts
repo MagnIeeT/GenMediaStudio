@@ -1,12 +1,17 @@
 export interface ShapeProps {
   id: string;
   type: "text" | "image" | "shape";
-  x: number;
-  y: number;
+  position: {
+    x: number;
+    y: number;
+  };
+  size: {
+    width: number;
+    height: number;
+  };
   background?: string;
   fill?: string;
   fontSize?: number;
-  height?: number;
   opacity?: number;
   padding?: number;
   placeholderType?: "headline" | "body" | "cta" | "image";
@@ -19,7 +24,6 @@ export interface ShapeProps {
   stroke?: string;
   strokeWidth?: number;
   text?: string;
-  width?: number;
 }
 
 export interface Template {

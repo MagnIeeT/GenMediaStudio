@@ -64,6 +64,8 @@ export const Canvas = ({
                   hideGuides={hideGuides}
                   onSelect={() => onSelectShape(element.id)}
                   onChange={onChange}
+                  canvasWidth={width}
+                  canvasHeight={height}
                 />
               );
             }
@@ -78,6 +80,8 @@ export const Canvas = ({
                   hideGuides={hideGuides}
                   onSelect={() => onSelectShape(element.id)}
                   onChange={onChange}
+                  canvasWidth={width}
+                  canvasHeight={height}
                 />
               );
             }
@@ -92,6 +96,8 @@ export const Canvas = ({
                   hideGuides={hideGuides}
                   onSelect={() => onSelectShape(element.id)}
                   onChange={onChange}
+                  canvasWidth={width}
+                  canvasHeight={height}
                 />
               );
             }

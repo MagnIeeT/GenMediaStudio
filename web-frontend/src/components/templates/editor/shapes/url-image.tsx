@@ -14,6 +14,8 @@ export const URLImage = ({
   getGuides,
   snapToGuides,
   hideGuides,
+  canvasWidth,
+  canvasHeight,
 }: {
   shapeProps: ShapeProps;
   isSelected: boolean;
@@ -25,6 +27,8 @@ export const URLImage = ({
     guides: SnapGuide[]
   ) => { x: number; y: number };
   hideGuides: () => void;
+  canvasWidth: number;
+  canvasHeight: number;
 }) => {
   const [img] = useImage(shapeProps.src || "", "anonymous");
   const shapeRef = useRef<Konva.Image>(null);
@@ -37,11 +41,21 @@ export const URLImage = ({
     }
   }, [isSelected]);
 
+  const { position, size, ...rest } = shapeProps;
+  const x = position.x * canvasWidth;
+  const y = position.y * canvasHeight;
+  const width = size.width * canvasWidth;
+  const height = size.height * canvasHeight;
+
   if (!shapeProps.src) {
     return (
       <>
         <Rect
-          {...shapeProps}
+          {...rest}
+          x={x}
+          y={y}
+          width={width}
+          height={height}
           fill="#cccccc"
           onClick={onSelect}
           onTap={onSelect}
@@ -53,7 +67,10 @@ export const URLImage = ({
           }}
           onDragEnd={(e) => {
             const { x, y } = snapToGuides(e.target, getGuides(e.target));
-            onChange({ ...shapeProps, x, y });
+            onChange({
+              ...shapeProps,
+              position: { x: x / canvasWidth, y: y / canvasHeight },
+            });
             hideGuides();
           }}
           onTransformEnd={() => {
@@ -66,10 +83,14 @@ export const URLImage = ({
               node.scaleY(1);
               onChange({
                 ...shapeProps,
-                x: node.x(),
-                y: node.y(),
-                width: node.width() * scaleX,
-                height: node.height() * scaleY,
+                position: {
+                  x: node.x() / canvasWidth,
+                  y: node.y() / canvasHeight,
+                },
+                size: {
+                  width: (node.width() * scaleX) / canvasWidth,
+                  height: (node.height() * scaleY) / canvasHeight,
+                },
               });
             }
           }}
@@ -85,7 +106,11 @@ export const URLImage = ({
         alt="image"
         onClick={onSelect}
         ref={shapeRef}
-        {...shapeProps}
+        {...rest}
+        x={x}
+        y={y}
+        width={width}
+        height={height}
         image={img}
         draggable
         onDragMove={(e) => {
@@ -94,7 +119,10 @@ export const URLImage = ({
         }}
         onDragEnd={(e) => {
           const { x, y } = snapToGuides(e.target, getGuides(e.target));
-          onChange({ ...shapeProps, x, y });
+          onChange({
+            ...shapeProps,
+            position: { x: x / canvasWidth, y: y / canvasHeight },
+          });
           hideGuides();
         }}
         onTransformEnd={() => {
@@ -107,10 +135,14 @@ export const URLImage = ({
             node.scaleY(1);
             onChange({
               ...shapeProps,
-              x: node.x(),
-              y: node.y(),
-              width: node.width() * scaleX,
-              height: node.height() * scaleY,
+              position: {
+                x: node.x() / canvasWidth,
+                y: node.y() / canvasHeight,
+              },
+              size: {
+                width: (node.width() * scaleX) / canvasWidth,
+                height: (node.height() * scaleY) / canvasHeight,
+              },
             });
           }
         }}

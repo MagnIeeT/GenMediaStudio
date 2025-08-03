@@ -117,6 +117,8 @@ export default function Editor({
             onMoveToFront={moveToFront}
             onMoveToBack={moveToBack}
             onDeleteShape={deleteShape}
+            canvasWidth={size.width}
+            canvasHeight={size.height}
           />
         </SidebarContent>
       </Sidebar>

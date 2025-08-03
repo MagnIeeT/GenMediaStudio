@@ -53,7 +53,7 @@ export default function TemplatePreview({ template }: { template: Template }) {
                   onSelect={() => {}}
                   onChange={() => {}}
                   getGuides={() => []}
-                  snapToGuides={(node, guides) => ({ x: 0, y: 0 })}
+                  snapToGuides={() => ({ x: 0, y: 0 })}
                   hideGuides={() => {}}
                 />
               );
@@ -69,7 +69,7 @@ export default function TemplatePreview({ template }: { template: Template }) {
                   onSelect={() => {}}
                   onChange={() => {}}
                   getGuides={() => []}
-                  snapToGuides={(node, guides) => ({ x: 0, y: 0 })}
+                  snapToGuides={() => ({ x: 0, y: 0 })}
                   hideGuides={() => {}}
                 />
               );
@@ -85,7 +85,7 @@ export default function TemplatePreview({ template }: { template: Template }) {
                   onSelect={() => {}}
                   onChange={() => {}}
                   getGuides={() => []}
-                  snapToGuides={(node, guides) => ({ x: 0, y: 0 })}
+                  snapToGuides={() => ({ x: 0, y: 0 })}
                   hideGuides={() => {}}
                 />
               );

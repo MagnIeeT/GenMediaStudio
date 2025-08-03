@@ -14,7 +14,8 @@ import { useImageAdsStore } from "@/store/image-ads";
 import { trpc } from "@/trpc/client";
 import { Product } from "@/types/products";
 import { Template } from "@/types/template";
-import { Sparkles } from "lucide-react";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { Save } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import z from "zod";
@@ -37,6 +38,7 @@ export function AddContentTab() {
   const { data: products, isLoading: isLoadingProducts } =
     trpc.products.list.useQuery();
   const form = useForm<FormSchema>({
+    resolver: zodResolver(formSchema),
     defaultValues: {
       adCopy: {
         headline: "",
@@ -131,6 +133,7 @@ export function AddContentTab() {
                           setSelectedImage(product.image.signed_url)
                         }
                       >
+                        {/* eslint-disable @next/next/no-img-element */}
                         <img
                           src={product.image.signed_url}
                           alt={product.name}
@@ -170,7 +173,7 @@ export function AddContentTab() {
               disabled={!form.formState.isValid}
               type="submit"
             >
-              <Sparkles className="w-4 h-4 mr-2" /> Save Ad
+              <Save className="w-4 h-4" /> Save Ad
             </Button>
           </form>
         </Form>

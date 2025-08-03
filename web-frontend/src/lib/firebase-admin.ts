@@ -1,6 +1,7 @@
-import { Product } from "@/types/products";
+import type { ImageAd } from "@/types/image-ad";
+import type { Product } from "@/types/products";
 import type { Team } from "@/types/sidebar";
-import { Template } from "@/types/template";
+import type { Template } from "@/types/template";
 import type { DBUser } from "@/types/user";
 import { applicationDefault, getApps, initializeApp } from "firebase-admin/app";
 import {
@@ -113,14 +114,14 @@ export function FirestoreAdapter() {
               ...ad,
               createdAt: (ad.createdAt as Timestamp).toDate(),
               updatedAt: (ad.updatedAt as Timestamp).toDate(),
-            } as any)
+            } as ImageAd)
         );
       });
 
       return Promise.all(
         imageAds.map(async (ad) => {
           const template = await this.getTemplate(teamId, ad.templateId);
-          return { ...ad, template };
+          return { ad, template };
         })
       );
     },

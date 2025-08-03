@@ -8,17 +8,20 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { ImageAd } from "@/types/image-ad";
 import { Template } from "@/types/template";
 
 export function ImageAdCard({
   ad,
+  template: _template,
 }: {
-  ad: { template: Template | null } & any;
+  ad: ImageAd;
+  template: Template | null;
 }) {
-  if (!ad.template) return null;
+  if (!_template) return null;
   const template = {
-    ...ad.template,
-    elements: ad.template.elements.map((el: any) => {
+    ..._template,
+    elements: _template.elements.map((el) => {
       if (el.placeholderType === "headline") {
         return { ...el, text: ad.adCopy.headline || el.text };
       }

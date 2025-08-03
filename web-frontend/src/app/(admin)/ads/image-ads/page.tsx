@@ -21,9 +21,9 @@ export default async function Page() {
         description="Create compelling image ads for your campaigns by providing a product and a brief."
       />
       {hasImages ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {imageAds.map((ad) => (
-            <ImageAdCard key={ad.id} ad={ad} />
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          {imageAds.map(({ ad, template }) => (
+            <ImageAdCard key={ad.id} ad={ad} template={template} />
           ))}
         </div>
       ) : (

@@ -1,4 +1,4 @@
-import { ProductPhotoshootForm } from "@/components/product-photoshoot/product-photoshoot-form";
+import { PhotoshootForm } from "@/components/product-photoshoot/product-photoshoot-form";
 import { TitleBar } from "@/components/title-bar";
 import { Metadata } from "next";
 
@@ -13,7 +13,7 @@ export default function Page() {
         title="New Product Photoshoot"
         description="Generate a new photoshoot of a product."
       />
-      <ProductPhotoshootForm />
+      <PhotoshootForm />
     </>
   );
 }

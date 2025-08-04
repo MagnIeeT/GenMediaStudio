@@ -1,8 +1,13 @@
 import { getPhotoshootAction } from "@/actions/product-photoshoot";
 import { TitleBar } from "@/components/title-bar";
 import samples from "@/data/prebuilt_product_photoshoot_pairs.json";
+import { Metadata } from "next";
 import Image from "next/image";
 import { notFound } from "next/navigation";
+
+export const metadata: Metadata = {
+  title: "Photoshoot",
+};
 
 export default async function Page({
   params,
@@ -20,7 +25,7 @@ export default async function Page({
 
   return (
     <>
-      <TitleBar title={photoshoot.name} description="Product Photoshoot" />
+      <TitleBar title={photoshoot.name} description="Photoshoot" />
       <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
         <div>
           <h2 className="text-2xl font-semibold mb-4">Generated Image</h2>

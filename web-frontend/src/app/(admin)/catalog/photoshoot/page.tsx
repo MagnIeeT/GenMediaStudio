@@ -5,12 +5,12 @@ import { EntityImage } from "@/components/ui/entity-image";
 import { Fab } from "@/components/ui/fab";
 import { NonIdealState } from "@/components/ui/non-ideal-state";
 import samples from "@/data/prebuilt_product_photoshoot_pairs.json";
-import { Images, Plus } from "lucide-react";
+import { Box, Images, Plus, VenetianMask } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 
 export const metadata: Metadata = {
-  title: "Product Photoshoot",
+  title: "Photoshoot",
 };
 
 export default async function Page() {
@@ -20,8 +20,8 @@ export default async function Page() {
   return (
     <>
       <TitleBar
-        title="Product Photoshoot"
-        description="Change the background of your product images to create professional-looking photoshoots."
+        title="Photoshoot"
+        description="Create professional-looking photoshoots with your products or models."
       />
       <div className="mb-8">
         <div className="mb-4">
@@ -95,7 +95,20 @@ export default async function Page() {
           ))}
         </div>
       </div>
-      <Fab href="/catalog/photoshoot/new" tooltip="New Image">
+      <Fab
+        actions={[
+          {
+            icon: <Box />,
+            label: "New product photoshoot",
+            href: "/catalog/photoshoot/new",
+          },
+          {
+            icon: <VenetianMask />,
+            label: "New model photoshoot",
+            href: "/catalog/photoshoot/new-model",
+          },
+        ]}
+      >
         <Plus />
       </Fab>
     </>

@@ -70,3 +70,5 @@ export interface SavedProductPhotoshootResult {
 export interface GetSavedProductPhotoshootResultsResponse {
   product_photoshoots: SavedProductPhotoshootResult[];
 }
+
+export type PhotoshootMode = "model" | "product";

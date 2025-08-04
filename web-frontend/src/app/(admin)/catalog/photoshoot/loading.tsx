@@ -3,8 +3,8 @@ import LoadingLayout from "@/components/loading-layout";
 export default function Loading() {
   return (
     <LoadingLayout
-      title="Product Photoshoot"
-      description="Change the background of your product images to create professional-looking photoshoots."
+      title="Photoshoot"
+      description="Create professional-looking photoshoots with your products or models."
       sections={["Made by You", "Samples"]}
     />
   );

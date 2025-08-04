@@ -1,13 +1,10 @@
 "use client";
 
-import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm } from "react-hook-form";
-import { z } from "zod/v4";
-
 import {
   generateImageAction,
   savePhotoshootAction,
 } from "@/actions/product-photoshoot";
+import SuggestPromptBtn from "@/components/product-photoshoot/suggest-prompt-btn";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import {
@@ -29,14 +26,20 @@ import {
 import { Input } from "@/components/ui/input";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Textarea } from "@/components/ui/textarea";
+import prebuiltModels from "@/data/prebuilt_input_models_vton.json";
 import prebuiltProducts from "@/data/prebuilt_input_products_photoshoot.json";
 import { cn } from "@/lib/utils";
-import { GenerateProductPhotoshootImageResponse } from "@/types/product-photoshoot";
+import {
+  GenerateProductPhotoshootImageResponse,
+  PhotoshootMode,
+} from "@/types/product-photoshoot";
+import { zodResolver } from "@hookform/resolvers/zod";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { useForm } from "react-hook-form";
 import { toast } from "sonner";
-import SuggestPromptBtn from "./suggest-prompt-btn";
+import { z } from "zod/v4";
 
 const baseSchema = z.object({
   name: z.string().min(1, "Please enter a name for the photoshoot."),
@@ -46,7 +49,7 @@ const baseSchema = z.object({
   aspect_ratio: z.string(),
 });
 
-export const productPhotoshootFormSchema = z
+export const photoshootFormSchema = z
   .discriminatedUnion("product_source", [
     z.object({
       product_source: z.literal("sample"),
@@ -63,11 +66,18 @@ export const productPhotoshootFormSchema = z
   ])
   .and(baseSchema);
 
-export type ProductPhotoshootFormSchema = z.infer<
-  typeof productPhotoshootFormSchema
->;
+export type PhotoshootFormSchema = z.infer<typeof photoshootFormSchema>;
 
-export function ProductPhotoshootForm() {
+const randomModels = [
+  ...[...prebuiltModels.models].slice(0, 8),
+  ...[...prebuiltModels.models].slice(24, 32),
+];
+
+export function PhotoshootForm({
+  mode = "product",
+}: {
+  mode?: PhotoshootMode;
+}) {
   const router = useRouter();
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [isGenerating, setIsGenerating] = useState(false);
@@ -77,8 +87,8 @@ export function ProductPhotoshootForm() {
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
   const [suggestedGcsUri, setSuggestedGcsUri] = useState<string | null>(null);
 
-  const form = useForm<z.infer<typeof productPhotoshootFormSchema>>({
-    resolver: zodResolver(productPhotoshootFormSchema),
+  const form = useForm<z.infer<typeof photoshootFormSchema>>({
+    resolver: zodResolver(photoshootFormSchema),
     defaultValues: {
       name: "",
       prompt: "",
@@ -89,7 +99,7 @@ export function ProductPhotoshootForm() {
 
   const productSource = form.watch("product_source");
 
-  async function onSubmit(values: z.infer<typeof productPhotoshootFormSchema>) {
+  async function onSubmit(values: PhotoshootFormSchema) {
     if (!suggestedGcsUri) {
       toast.error("Please suggest a prompt first.");
       return;
@@ -103,6 +113,7 @@ export function ProductPhotoshootForm() {
         input_image_gcs_uri: suggestedGcsUri,
         number_of_images: 2,
         aspect_ratio: form.getValues("aspect_ratio"),
+        operation_mode: mode === "model" ? "outpaint" : "background_swap",
       });
       if (result) {
         setGenerationRequest(result);
@@ -198,7 +209,7 @@ export function ProductPhotoshootForm() {
             name="product_source"
             render={({ field }) => (
               <FormItem className="space-y-3">
-                <FormLabel>Product</FormLabel>
+                <FormLabel>{mode === "model" ? "Model" : "Product"}</FormLabel>
                 <FormControl>
                   <RadioGroup
                     onValueChange={field.onChange}
@@ -214,7 +225,7 @@ export function ProductPhotoshootForm() {
                         htmlFor="product_source_sample"
                         className="font-normal cursor-pointer"
                       >
-                        Sample products
+                        Sample {mode === "model" ? "models" : "products"}
                       </label>
                     </div>
                     <div className="flex items-center space-x-2">
@@ -235,44 +246,82 @@ export function ProductPhotoshootForm() {
               </FormItem>
             )}
           />
-          {productSource === "sample" && (
-            <FormField
-              control={form.control}
-              name="input_image_gcs_uri"
-              render={({ field }) => (
-                <FormItem>
-                  <div className="grid grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-4">
-                    {prebuiltProducts.products.map((product, index) => (
-                      <div key={index}>
-                        <Card
-                          className={cn(
-                            "cursor-pointer py-0 overflow-hidden",
-                            field.value === product.image.gcs_uri
-                              ? "border-selected"
-                              : "opacity-50"
-                          )}
-                          onClick={() => {
-                            field.onChange(product.image.gcs_uri);
-                            form.setValue("product_image", "");
-                          }}
-                        >
-                          <div className="relative aspect-square">
-                            <Image
-                              src={product.image.signed_url}
-                              alt={product.name}
-                              fill
-                              className="object-cover"
-                            />
-                          </div>
-                        </Card>
-                      </div>
-                    ))}
-                  </div>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-          )}
+          {productSource === "sample" &&
+            (mode === "product" ? (
+              <FormField
+                control={form.control}
+                name="input_image_gcs_uri"
+                render={({ field }) => (
+                  <FormItem>
+                    <div className="grid grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-4">
+                      {prebuiltProducts.products.map((product, index) => (
+                        <div key={index}>
+                          <Card
+                            className={cn(
+                              "cursor-pointer py-0 overflow-hidden",
+                              field.value === product.image.gcs_uri
+                                ? "border-selected"
+                                : "opacity-50"
+                            )}
+                            onClick={() => {
+                              field.onChange(product.image.gcs_uri);
+                              form.setValue("product_image", "");
+                            }}
+                          >
+                            <div className="relative aspect-square">
+                              <Image
+                                src={product.image.signed_url}
+                                alt={product.name}
+                                fill
+                                className="object-cover"
+                              />
+                            </div>
+                          </Card>
+                        </div>
+                      ))}
+                    </div>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            ) : (
+              <FormField
+                control={form.control}
+                name="input_image_gcs_uri"
+                render={({ field }) => (
+                  <FormItem>
+                    <div className="grid grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-4">
+                      {randomModels.map((model, index) => (
+                        <div key={index}>
+                          <Card
+                            className={cn(
+                              "cursor-pointer py-0 overflow-hidden",
+                              field.value === model.image.gcs_uri
+                                ? "border-selected"
+                                : "opacity-50"
+                            )}
+                            onClick={() => {
+                              field.onChange(model.image.gcs_uri);
+                              form.setValue("product_image", "");
+                            }}
+                          >
+                            <div className="relative aspect-square">
+                              <Image
+                                src={model.image.signed_url}
+                                alt={model.name}
+                                fill
+                                className="object-cover"
+                              />
+                            </div>
+                          </Card>
+                        </div>
+                      ))}
+                    </div>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            ))}
           {productSource === "upload" && (
             <FormField
               control={form.control}
@@ -298,9 +347,12 @@ export function ProductPhotoshootForm() {
             render={({ field }) => (
               <FormItem>
                 <div className="flex items-center justify-between">
-                  <FormLabel>Background Prompt</FormLabel>
+                  <FormLabel>
+                    {mode === "model" ? "Prompt" : "Background Prompt"}
+                  </FormLabel>
                   <SuggestPromptBtn
                     form={form}
+                    mode={mode}
                     onSuggest={(prompt, gcsUri) => {
                       form.setValue("prompt", prompt, { shouldValidate: true });
                       setSuggestedGcsUri(gcsUri);

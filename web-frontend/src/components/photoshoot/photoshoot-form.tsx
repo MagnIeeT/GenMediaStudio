@@ -4,7 +4,7 @@ import {
   generateImageAction,
   savePhotoshootAction,
 } from "@/actions/product-photoshoot";
-import SuggestPromptBtn from "@/components/product-photoshoot/suggest-prompt-btn";
+import SuggestPromptBtn from "@/components/photoshoot/suggest-prompt-btn";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import {
@@ -68,7 +68,7 @@ export const photoshootFormSchema = z
 
 export type PhotoshootFormSchema = z.infer<typeof photoshootFormSchema>;
 
-const randomModels = [
+const sampleModels = [
   ...[...prebuiltModels.models].slice(0, 8),
   ...[...prebuiltModels.models].slice(24, 32),
 ];
@@ -291,7 +291,7 @@ export function PhotoshootForm({
                 render={({ field }) => (
                   <FormItem>
                     <div className="grid grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-4">
-                      {randomModels.map((model, index) => (
+                      {sampleModels.map((model, index) => (
                         <div key={index}>
                           <Card
                             className={cn(

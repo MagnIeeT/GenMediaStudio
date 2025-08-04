@@ -1,4 +1,4 @@
-import { PhotoshootForm } from "@/components/product-photoshoot/product-photoshoot-form";
+import { PhotoshootForm } from "@/components/photoshoot/photoshoot-form";
 import { TitleBar } from "@/components/title-bar";
 import { Metadata } from "next";
 

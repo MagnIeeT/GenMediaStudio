@@ -1,7 +1,7 @@
 "use client";
 
 import { suggestPromptAction } from "@/actions/product-photoshoot";
-import type { PhotoshootFormSchema } from "@/components/product-photoshoot/product-photoshoot-form";
+import type { PhotoshootFormSchema } from "@/components/photoshoot/photoshoot-form";
 import { Button } from "@/components/ui/button";
 import { MODEL_PHOTOSHOOT_PROMPT } from "@/config/prompts";
 import { processDataURL } from "@/lib/utils";

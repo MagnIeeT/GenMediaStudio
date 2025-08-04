@@ -57,13 +57,15 @@ const formSchema = z
   .and(baseSchema);
 type FormSchema = z.infer<typeof formSchema>;
 
-const randomModels = [...models.models]
-  .sort(() => 0.5 - Math.random())
-  .slice(0, 16);
+const sampleModels = [
+  ...[...models.models].slice(0, 8),
+  ...[...models.models].slice(24, 32),
+];
 
-const randomClothes = [...clothes.products]
-  .sort(() => 0.5 - Math.random())
-  .slice(0, 16);
+const sampleClothes = [
+  ...[...clothes.products].slice(0, 8),
+  ...[...clothes.products].slice(16, 24),
+];
 
 export default function VtonForm() {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
@@ -210,7 +212,7 @@ export default function VtonForm() {
                   render={({ field }) => (
                     <FormItem>
                       <div className="grid grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-4">
-                        {randomModels.map((model, index) => (
+                        {sampleModels.map((model, index) => (
                           <div key={index}>
                             <Card
                               className={cn(
@@ -312,7 +314,7 @@ export default function VtonForm() {
                   render={({ field }) => (
                     <FormItem>
                       <div className="grid grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-4">
-                        {randomClothes.map((clothing, index) => (
+                        {sampleClothes.map((clothing, index) => (
                           <div key={index}>
                             <Card
                               className={cn(

@@ -67,6 +67,12 @@ const CATALOG_OPTIONS = [
     href: "/catalog/photoshoot/new",
   },
   {
+    name: "Model Photoshoot",
+    description: "Generate professional model photos in minutes.",
+    icon: Sparkles,
+    href: "/catalog/photoshoot/new-model",
+  },
+  {
     name: "Virtual Try-On",
     description: "Allow customers to try on your products virtually.",
     icon: Shirt,

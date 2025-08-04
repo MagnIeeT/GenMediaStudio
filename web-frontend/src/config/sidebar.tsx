@@ -40,7 +40,14 @@ export const SIDEBAR_CONFIG: {
       icon: Images,
       items: [
         { title: "Virtual Try-on", url: "/vton" },
-        { title: "Photoshoot", url: "/photoshoot" },
+        {
+          title: "Photoshoot",
+          url: "/photoshoot",
+          items: [
+            { title: "New Model", url: "/new-model" },
+            { title: "New Product", url: "/new" },
+          ],
+        },
         { title: "Contextualization", url: "/ctx" },
         { title: "Videos", url: "/videos" },
       ],

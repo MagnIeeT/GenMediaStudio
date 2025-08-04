@@ -5,11 +5,7 @@ export type NavItem = {
   url: string;
   icon?: LucideIcon;
   isActive?: boolean;
-  items?: {
-    title: string;
-    url: string;
-    isActive?: boolean;
-  }[];
+  items?: NavItem[];
 };
 
 export type ProjectItem = {

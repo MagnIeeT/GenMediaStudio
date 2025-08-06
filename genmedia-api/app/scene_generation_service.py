@@ -14,6 +14,9 @@ from .utils import VertexAIError, SignedUrlError
 from google.cloud import firestore
 import uuid
 import os
+import logging
+
+logger = logging.getLogger(__name__)
 
 
 class ImageResponse(BaseModel):
@@ -117,21 +120,29 @@ async def generate_scenes(
                     if not bucket_name:
                         raise ValueError("GCS_BUCKET_NAME not set")
 
-                    for scene in scenes:
-                        image_data_list = generate_image_imagen(
-                            prompt=scene.image_prompt,
-                            bucket_name=bucket_name,
-                            model="imagen4",
-                            number_of_images=1,
-                            aspect_ratio=aspect_ratio,
-                        )
-                        if image_data_list:
-                            image_filename, gcs_uri = image_data_list[0]
-                            blob_name = f"generated-images/{image_filename}"
-                            signed_url = generate_public_url(bucket_name, blob_name)
-                            scene.generated_image = ImageResponse(
-                                gcs_uri=gcs_uri, signed_url=signed_url
+                    for i, scene in enumerate(scenes, 1):
+                        try:
+                            logger.info(f"Generating image for scene {i}: {scene.image_prompt[:100]}...")
+                            image_data_list = generate_image_imagen(
+                                prompt=scene.image_prompt,
+                                bucket_name=bucket_name,
+                                model="imagen4",
+                                number_of_images=1,
+                                aspect_ratio=aspect_ratio,
                             )
+                            if image_data_list:
+                                image_filename, gcs_uri = image_data_list[0]
+                                blob_name = f"generated-images/{image_filename}"
+                                signed_url = generate_public_url(bucket_name, blob_name)
+                                scene.generated_image = ImageResponse(
+                                    gcs_uri=gcs_uri, signed_url=signed_url
+                                )
+                                logger.info(f"Successfully generated image for scene {i}")
+                            else:
+                                logger.warning(f"No image generated for scene {i}. This could be due to content policy restrictions or safety filters.")
+                        except Exception as e:
+                            logger.error(f"Failed to generate image for scene {i}: {str(e)}")
+                            # Continue with other scenes even if one fails
 
                 return SceneGenerationResponse(scenes=scenes)
             except json.JSONDecodeError as e:

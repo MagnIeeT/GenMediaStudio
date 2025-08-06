@@ -30,6 +30,7 @@ class SafetyFilterEnum(str, Enum):
     block_medium_and_above = "block_medium_and_above"
     block_only_high = "block_only_high"
     block_none = "block_none"
+    block_few = "block_few"
 
 
 class PersonGenerationEnum(str, Enum):
@@ -49,8 +50,8 @@ class GenerateImageRequest(BaseModel):
     number_of_images: int = 1
     aspect_ratio: AspectRatioEnum = AspectRatioEnum.ratio_1x1
     negative_prompt: str = ""
-    person_generation: PersonGenerationEnum = PersonGenerationEnum.allow_adult
-    safety_filter_level: SafetyFilterEnum = SafetyFilterEnum.block_medium_and_above
+    person_generation: PersonGenerationEnum = PersonGenerationEnum.allow_all
+    safety_filter_level: SafetyFilterEnum = SafetyFilterEnum.block_few
     add_watermark: bool = True
     output_mime_type: MimeTypeEnum = MimeTypeEnum.png
     seed: Optional[int] = None

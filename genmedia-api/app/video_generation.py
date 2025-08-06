@@ -1,7 +1,7 @@
 import os
 import uuid
 from datetime import datetime
-from pydantic import BaseModel, Field, HttpUrl
+from pydantic import BaseModel, Field, HttpUrl, TypeAdapter
 from typing import Optional
 from google.cloud import firestore
 from google.api_core.exceptions import Conflict
@@ -62,12 +62,15 @@ def get_video_job(team_id: str, job_id: str) -> Optional[VideoGenerationJobRespo
     job_data = job_doc.to_dict()
     job = VideoGenerationJobResponse(**job_data)
 
+    HttpUrlAdapter = TypeAdapter(HttpUrl)
+
     if job.status == "completed" and job.output_uri:
         try:
             bucket_name = job.output_uri.split("/")[2]
             blob_name = "/".join(job.output_uri.split("/")[3:])
-            job.signed_url = f"https://storage.googleapis.com/{bucket_name}/{blob_name}"
-        except IndexError as e:
+            url_string = f"https://storage.googleapis.com/{bucket_name}/{blob_name}"
+            job.signed_url = HttpUrlAdapter.validate_python(url_string)
+        except (IndexError, ValueError) as e:
             print(
                 f"Failed to parse GCS URI for public URL generation for {job.output_uri}: {e}"
             )
@@ -76,10 +79,9 @@ def get_video_job(team_id: str, job_id: str) -> Optional[VideoGenerationJobRespo
         try:
             bucket_name = job.input_image_gcs_uri.split("/")[2]
             blob_name = "/".join(job.input_image_gcs_uri.split("/")[3:])
-            job.input_image_url = (
-                f"https://storage.googleapis.com/{bucket_name}/{blob_name}"
-            )
-        except IndexError as e:
+            url_string = f"https://storage.googleapis.com/{bucket_name}/{blob_name}"
+            job.input_image_url = HttpUrlAdapter.validate_python(url_string)
+        except (IndexError, ValueError) as e:
             print(
                 f"Failed to parse GCS URI for public URL generation for {job.input_image_gcs_uri}: {e}"
             )

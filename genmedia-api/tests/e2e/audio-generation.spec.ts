@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 
 test.describe('Audio Generation API', () => {
   test.skip('should generate a TTS audio file and validate the signed URL', async ({ request }) => {
@@ -55,7 +55,7 @@ test.describe('Audio Generation API', () => {
   });
 
   test('should return 404 for a non-existent audio refresh', async ({ request }) => {
-    const response = await request.get('/audio/this-file-does-not-exist.wav');
+    const response = await request.get('/api/v1/audio/this-file-does-not-exist.wav');
     expect(response.status()).toBe(404);
   });
 });

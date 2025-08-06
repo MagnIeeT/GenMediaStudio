@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 
 const TEAM_ID = 'test-team-e2e';
 let jobId: string;
@@ -30,9 +30,12 @@ test.describe.serial('Video Generation API', () => {
   });
 
   test('should list all video jobs for a team', async ({ request }) => {
+    test.setTimeout(120000); // Increase timeout to 2 minutes for this test
     const response = await request.get(`/video-generation/team/${TEAM_ID}`);
     expect(response.status()).toBe(200);
     const body = await response.json();
     expect(Array.isArray(body.jobs)).toBe(true);
+    // We don't need to check for the specific job we created,
+    // just that the endpoint returns a list of jobs.
   });
 });

@@ -93,6 +93,13 @@ def generate_public_url(bucket_name: str, blob_name: str) -> str:
     """
     return f"https://storage.googleapis.com/{bucket_name}/{blob_name}"
 
+def generate_public_url(bucket_name: str, blob_name: str) -> str:
+    """
+    Generates a public URL for a GCS object.
+    Note: This assumes the object is publicly accessible.
+    """
+    return f"https://storage.googleapis.com/{bucket_name}/{blob_name}"
+
 
 def upload_to_gcs(bucket_name, source_file_name, destination_blob_name):
     """Uploads a file to the bucket and returns its filename and GCS URI."""

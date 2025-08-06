@@ -8,7 +8,7 @@ from ..photoshoot_models import (
 )
 from .. import photoshoot_service
 from ..gcs_utils import (
-    generate_signed_url,
+    generate_public_url,
     upload_base64_to_gcs,
     copy_gcs_object_and_get_new_uri,
     SignedUrlError,
@@ -227,7 +227,7 @@ async def generate_product_photoshoot_image(request: ProductPhotoshootGenerateRe
         for gcs_uri, filename in generated_image_details_list:
             # Blob name for generated image is path after bucket
             blob_name = gcs_uri.replace(f"gs://{output_bucket_name}/", "")
-            signed_url = generate_signed_url(output_bucket_name, blob_name)
+            signed_url = generate_public_url(output_bucket_name, blob_name)
             response_images.append(
                 GeneratedImageDetail(gcs_uri=gcs_uri, signed_url=signed_url)
             )

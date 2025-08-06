@@ -18,7 +18,7 @@ def mock_vton_service():
 @pytest.fixture
 def mock_gcs_utils():
     with patch("app.routers.virtual_try_on.upload_base64_to_gcs") as mock_upload, patch(
-        "app.routers.virtual_try_on.generate_signed_url"
+        "app.routers.virtual_try_on.generate_public_url"
     ) as mock_signed_url, patch(
         "app.routers.virtual_try_on.copy_gcs_object_and_get_new_uri"
     ) as mock_copy:

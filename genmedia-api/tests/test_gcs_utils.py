@@ -1,130 +1,43 @@
-import pytest
 from unittest.mock import patch, MagicMock, mock_open
-import datetime
-
-# Import the functions to be tested
-from app.gcs_utils import (
-    generate_signed_url,
-    upload_to_gcs,
-    get_image_from_gcs,
-    upload_base64_to_gcs,
-)
-from app.utils import SignedUrlError
-
-# Import Google Cloud classes for type hinting and mocking
-from google.auth.credentials import Credentials
-from google.auth.impersonated_credentials import Credentials as ImpersonatedCredentials
 from google.api_core import exceptions
-
-# --- Pytest Fixtures for Mocks ---
-
-
-@pytest.fixture
-def mock_blob():
-    """A mock GCS blob object with default successful behaviors."""
-    blob = MagicMock()
-    blob.exists.return_value = True
-    blob.generate_signed_url.return_value = "http://mock-signed-url.com"
-    blob.download_as_bytes.return_value = b"mock image data"
-    blob.content_type = "image/png"
-    return blob
-
-
-@pytest.fixture
-def mock_storage_client(mock_blob):
-    """A mock GCS storage client that is pre-configured to return a mock blob."""
-    with patch("google.cloud.storage.Client") as mock_client_class:
-        mock_client_instance = mock_client_class.return_value
-        mock_bucket = mock_client_instance.bucket.return_value
-        mock_bucket.blob.return_value = mock_blob
-        yield mock_client_instance
-
-
-@pytest.fixture
-def mock_google_auth():
-    """Mocks google.auth.default to return standard credentials."""
-    mock_credentials = MagicMock(spec=Credentials)
-    mock_credentials.service_account_email = "test-sa@example.com"
-    mock_credentials.token = "mock-token"
-    with patch("google.auth.default", return_value=(mock_credentials, "test-project")):
-        yield mock_credentials
-
-
-# --- Tests for generate_signed_url ---
-
-
-@patch("google.auth.transport.requests.Request")
-@patch(
-    "google.auth.default", return_value=(MagicMock(spec=Credentials), "test-project")
+from app.gcs_utils import (
+    upload_to_gcs,
+    upload_base64_to_gcs,
+    copy_gcs_object_and_get_new_uri,
+    get_image_from_gcs,
+    generate_public_url,
+    SignedUrlError,
 )
-def test_generate_signed_url_production(
-    mock_auth_default, mock_request, mock_storage_client, mock_blob, monkeypatch
-):
-    """
-    Should generate a URL using IAM signing, including refreshing credentials.
-    """
-    monkeypatch.delenv("SIGNING_SERVICE_ACCOUNT_EMAIL", raising=False)
+import pytest
+import os
+import base64
+import uuid
+from io import BytesIO
 
-    # Configure the mock credentials returned by google.auth.default
-    mock_credentials = mock_auth_default.return_value[0]
-    mock_credentials.service_account_email = "test-sa@example.com"
-    # Simulate that the token is only available after a refresh
-    mock_credentials.token = None
-
-    def refresh_side_effect(request):
-        mock_credentials.token = "mock-token-after-refresh"
-
-    mock_credentials.refresh.side_effect = refresh_side_effect
-
-    url = generate_signed_url("test-bucket", "test-blob.png")
-
-    assert url == "http://mock-signed-url.com"
-    mock_credentials.refresh.assert_called_once_with(mock_request())
-    mock_blob.generate_signed_url.assert_called_once_with(
-        version="v4",
-        expiration=datetime.timedelta(minutes=15),
-        method="GET",
-        service_account_email="test-sa@example.com",
-        access_token="mock-token-after-refresh",
-    )
+# --- Fixtures ---
 
 
-@patch("app.gcs_utils.ImpersonatedCredentials", spec=ImpersonatedCredentials)
-def test_generate_signed_url_local_dev(
-    mock_impersonated_creds,
-    mock_storage_client,
-    mock_google_auth,
-    mock_blob,
-    monkeypatch,
-):
-    """
-    Should generate a URL using impersonation when the env var is set.
-    """
-    monkeypatch.setenv("SIGNING_SERVICE_ACCOUNT_EMAIL", "impersonated-sa@example.com")
+@pytest.fixture
+def mock_storage_client():
+    with patch("app.gcs_utils.storage.Client") as mock_client:
+        # The mock_client is a mock of the class.
+        # The code calls Client(), so we need to configure the instance.
+        mock_instance = mock_client.return_value
+        mock_bucket = mock_instance.bucket.return_value
+        mock_blob = mock_bucket.blob.return_value
 
-    url = generate_signed_url("test-bucket", "test-blob.png")
-
-    assert url == "http://mock-signed-url.com"
-    # Verify impersonation was used
-    mock_impersonated_creds.assert_called_once()
-    # Verify it was called without production signing parameters
-    mock_blob.generate_signed_url.assert_called_once_with(
-        version="v4",
-        expiration=datetime.timedelta(minutes=15),
-        method="GET",
-    )
+        # Pre-configure some default behaviors
+        mock_blob.download_as_bytes.return_value = b"mock image data"
+        mock_blob.content_type = "image/png"
+        yield mock_client
 
 
-def test_generate_signed_url_blob_not_found(
-    mock_storage_client, mock_google_auth, mock_blob
-):
-    """
-    Should raise SignedUrlError if the blob does not exist.
-    """
-    mock_blob.exists.return_value = False
+# --- Tests for generate_public_url ---
 
-    with pytest.raises(SignedUrlError, match="Image not found in GCS bucket"):
-        generate_signed_url("test-bucket", "non-existent-blob.png")
+
+def test_generate_public_url():
+    url = generate_public_url("my-bucket", "my-folder/my-file.txt")
+    assert url == "https://storage.googleapis.com/my-bucket/my-folder/my-file.txt"
 
 
 # --- Tests for upload_to_gcs ---
@@ -132,15 +45,16 @@ def test_generate_signed_url_blob_not_found(
 
 @patch("os.path.basename", return_value="test_file.txt")
 @patch("builtins.open", new_callable=mock_open, read_data=b"test data")
-def test_upload_to_gcs(mock_open_file, mock_basename, mock_storage_client, mock_blob):
+def test_upload_to_gcs(mock_open_file, mock_basename, mock_storage_client):
     """
     Should upload a file and return its name and GCS URI.
     """
+    mock_blob_instance = mock_storage_client.return_value.bucket.return_value.blob.return_value
     filename, gcs_uri = upload_to_gcs(
         "test-bucket", "local/path.txt", "remote/path.txt"
     )
 
-    mock_blob.upload_from_filename.assert_called_once_with("local/path.txt")
+    mock_blob_instance.upload_from_filename.assert_called_once_with("local/path.txt")
     assert filename == "test_file.txt"
     assert gcs_uri == "gs://test-bucket/remote/path.txt"
 
@@ -148,24 +62,25 @@ def test_upload_to_gcs(mock_open_file, mock_basename, mock_storage_client, mock_
 # --- Tests for get_image_from_gcs ---
 
 
-def test_get_image_from_gcs_success(mock_storage_client, mock_blob):
+def test_get_image_from_gcs_success(mock_storage_client):
     """
     Should download and return image data and content type successfully.
     """
     image_data, content_type = get_image_from_gcs("test-bucket", "test-image.png")
 
-    mock_storage_client.bucket().blob.assert_called_once_with(
+    mock_storage_client.return_value.bucket.return_value.blob.assert_called_once_with(
         "generated-images/test-image.png"
     )
     assert image_data.read() == b"mock image data"
     assert content_type == "image/png"
 
 
-def test_get_image_from_gcs_not_found(mock_storage_client, mock_blob):
+def test_get_image_from_gcs_not_found(mock_storage_client):
     """
     Should return None when the image is not found in GCS.
     """
-    mock_blob.download_as_bytes.side_effect = exceptions.NotFound("File not found")
+    mock_blob_instance = mock_storage_client.return_value.bucket.return_value.blob.return_value
+    mock_blob_instance.download_as_bytes.side_effect = exceptions.NotFound("File not found")
 
     image_data, content_type = get_image_from_gcs("test-bucket", "not-found.png")
 
@@ -190,11 +105,12 @@ def mock_uuid_fixture():
 @patch("mimetypes.guess_extension", return_value=".jpg")
 @patch("base64.b64decode")
 def test_upload_base64_to_gcs_success_no_desired_name(
-    mock_b64decode, mock_guess_ext, mock_uuid, mock_storage_client, mock_blob
+    mock_b64decode, mock_guess_ext, mock_uuid, mock_storage_client
 ):
     """
     Should decode base64, generate a name, upload, and return name/URI.
     """
+    mock_blob_instance = mock_storage_client.return_value.bucket.return_value.blob.return_value
     mock_b64decode.return_value = b"decoded_image_data"
     base64_string = "aW1hZ2UgZGF0YQ=="  # "image data"
     bucket_name = "test-base64-bucket"
@@ -208,13 +124,13 @@ def test_upload_base64_to_gcs_success_no_desired_name(
     )
 
     mock_b64decode.assert_called_once_with(base64_string)
-    mock_storage_client.bucket.assert_called_with(bucket_name)
+    mock_storage_client.return_value.bucket.assert_called_with(bucket_name)
 
     # Check that blob was created with the generated name
-    mock_storage_client.bucket().blob.assert_called_once_with(expected_blob_name)
+    mock_storage_client.return_value.bucket.return_value.blob.assert_called_once_with(expected_blob_name)
 
     # Check that upload_from_string was called on the blob
-    mock_blob.upload_from_string.assert_called_once_with(
+    mock_blob_instance.upload_from_string.assert_called_once_with(
         b"decoded_image_data", content_type=mime_type
     )
 
@@ -224,11 +140,12 @@ def test_upload_base64_to_gcs_success_no_desired_name(
 
 @patch("base64.b64decode")
 def test_upload_base64_to_gcs_success_with_desired_name(
-    mock_b64decode, mock_storage_client, mock_blob
+    mock_b64decode, mock_storage_client
 ):
     """
     Should decode base64, use desired name, upload, and return name/URI.
     """
+    mock_blob_instance = mock_storage_client.return_value.bucket.return_value.blob.return_value
     mock_b64decode.return_value = b"decoded_image_data_2"
     base64_string = "dGVzdF9pbWFnZQ=="  # "test_image"
     bucket_name = "test-base64-bucket-2"
@@ -244,11 +161,11 @@ def test_upload_base64_to_gcs_success_with_desired_name(
     )
 
     mock_b64decode.assert_called_once_with(base64_string)
-    mock_storage_client.bucket.assert_called_with(bucket_name)
-    mock_storage_client.bucket().blob.assert_called_once_with(
+    mock_storage_client.return_value.bucket.assert_called_with(bucket_name)
+    mock_storage_client.return_value.bucket.return_value.blob.assert_called_once_with(
         desired_blob_name
     )  # Uses desired_blob_name
-    mock_blob.upload_from_string.assert_called_once_with(
+    mock_blob_instance.upload_from_string.assert_called_once_with(
         b"decoded_image_data_2", content_type=mime_type
     )
 

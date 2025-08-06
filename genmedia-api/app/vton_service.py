@@ -4,7 +4,7 @@ from pydantic import BaseModel, Field, HttpUrl
 from typing import Optional, Dict, Any, List
 from google.cloud import firestore
 from google.api_core.exceptions import Conflict
-from .gcs_utils import generate_signed_url
+from .gcs_utils import generate_public_url
 from .utils import SignedUrlError
 
 from . import db
@@ -72,11 +72,11 @@ def _get_vtons_collection(team_id: str, db_client: firestore.Client):
     return db_client.collection("teams").document(team_id).collection("virtual_try_ons")
 
 
-def _get_signed_url_for_uri(gcs_uri: str) -> HttpUrl:
+def _get_public_url_for_uri(gcs_uri: str) -> HttpUrl:
     try:
         bucket_name = gcs_uri.split("/")[2]
         blob_name = "/".join(gcs_uri.split("/")[3:])
-        return generate_signed_url(bucket_name, blob_name)
+        return generate_public_url(bucket_name, blob_name)
     except (SignedUrlError, IndexError) as e:
         print(f"Failed to generate signed URL for {gcs_uri}: {e}")
         return HttpUrl("https://storage.googleapis.com/placeholder.png")
@@ -88,15 +88,15 @@ def _create_vton_job_response(job_data: dict) -> VtonJobResponse:
         name=job_data["name"],
         generated_image=ImageWithSignedUrl(
             gcs_uri=job_data["generated_image_uri"],
-            signed_url=_get_signed_url_for_uri(job_data["generated_image_uri"]),
+            signed_url=_get_public_url_for_uri(job_data["generated_image_uri"]),
         ),
         person_image=ImageWithSignedUrl(
             gcs_uri=job_data["person_image_uri"],
-            signed_url=_get_signed_url_for_uri(job_data["person_image_uri"]),
+            signed_url=_get_public_url_for_uri(job_data["person_image_uri"]),
         ),
         product_image=ImageWithSignedUrl(
             gcs_uri=job_data["product_image_uri"],
-            signed_url=_get_signed_url_for_uri(job_data["product_image_uri"]),
+            signed_url=_get_public_url_for_uri(job_data["product_image_uri"]),
         ),
         original_generation_params=job_data.get("original_generation_params"),
         created_at=job_data["created_at"],

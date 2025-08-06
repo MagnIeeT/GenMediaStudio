@@ -5,7 +5,14 @@ from pydantic import BaseModel, Field
 from typing import List, Optional
 from google.genai import types
 from .image_generation import generate_image_imagen
-from .gcs_utils import generate_signed_url
+from .gcs_utils import (
+    upload_base64_to_gcs,
+    copy_gcs_object_and_get_new_uri,
+    generate_public_url,
+)
+from .utils import VertexAIError, SignedUrlError
+from google.cloud import firestore
+import uuid
 import os
 
 
@@ -121,7 +128,7 @@ async def generate_scenes(
                         if image_data_list:
                             image_filename, gcs_uri = image_data_list[0]
                             blob_name = f"generated-images/{image_filename}"
-                            signed_url = generate_signed_url(bucket_name, blob_name)
+                            signed_url = generate_public_url(bucket_name, blob_name)
                             scene.generated_image = ImageResponse(
                                 gcs_uri=gcs_uri, signed_url=signed_url
                             )

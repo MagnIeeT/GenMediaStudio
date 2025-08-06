@@ -11,7 +11,11 @@ async def main():
     """
     try:
         # Connect to the MCP server
-        async with Client("http://127.0.0.1:5001/mcp-server/mcp") as client:
+        # async with Client("http://127.0.0.1:5001/mcp-server/mcp") as client:
+        # async with Client("https://genmedia-api-535227831889.asia-southeast1.run.app/mcp-server/mcp") as client:
+        # async with Client("https://genmedia-mcp-server-ejm4mfynia-uc.a.run.app/mcp") as client:
+        async with Client("https://genmedia-mcp-server-ejm4mfynia-uc.a.run.app/mcp/") as client:
+        # async with Client("http://127.0.0.1:8080/mcp-server/mcp") as client:
             print("--- Connected to MCP Server ---")
 
             # List available tools

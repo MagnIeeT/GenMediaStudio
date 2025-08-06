@@ -201,3 +201,5 @@ test-results/
 
 # macOS
 .DS_Storetest-results.json
+/venv/
+/genmedia-api/terraform/secret.tfvars

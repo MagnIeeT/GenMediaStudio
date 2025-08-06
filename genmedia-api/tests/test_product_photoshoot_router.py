@@ -56,7 +56,7 @@ def test_generate_product_photoshoot_image_success(
     mock_photoshoot_service.generate_photoshoot_image_imagen3.return_value = [
         ("gs://test-bucket/test.png", "test.png")
     ]
-    with patch("app.routers.product_photoshoot.generate_signed_url") as mock_signed_url:
+    with patch("app.routers.product_photoshoot.generate_public_url") as mock_signed_url:
         mock_signed_url.return_value = "https://signed-url.com"
 
         # Act

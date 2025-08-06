@@ -354,7 +354,8 @@ def generate_image_imagen(
 
 
 # Define the VTON model endpoint name (as per documentation)
-VTON_MODEL_ID = "virtual-try-on-exp-05-31"
+# VTON_MODEL_ID = "virtual-try-on-exp-05-31"
+VTON_MODEL_ID = "virtual-try-on-preview-08-04"
 VTON_GENERATED_FOLDER = "vton-generated-images"
 
 

@@ -4,19 +4,19 @@ import uuid
 from google import genai
 from google.genai import types
 from google.api_core import exceptions
-
-
-from google.cloud import storage as gcs_storage_client
+from google.cloud import firestore, storage
+from vertexai.vision_models import ImageGenerationModel, ImageGenerationResponse
 from google.genai.types import (
-    Image,
     RawReferenceImage,
     MaskReferenceImage,
     MaskReferenceConfig,
     EditImageConfig,
+    Image,
 )
-
 from .gcs_utils import (
-    generate_signed_url,
+    upload_base64_to_gcs,
+    copy_gcs_object_and_get_new_uri,
+    generate_public_url,
 )
 from .utils import VertexAIError, SignedUrlError
 from .prompts import PRODUCT_PHOTOSHOOT_GEMINI_PROMPT
@@ -26,7 +26,6 @@ from pydantic import BaseModel, Field, HttpUrl
 from typing import Optional, List
 from datetime import datetime
 from google.api_core.exceptions import Conflict
-from google.cloud import firestore
 
 
 # --- Pydantic Models for Firestore Persistence ---
@@ -98,27 +97,31 @@ def _get_photoshoots_collection(team_id: str, db_client: firestore.Client):
     )
 
 
-def _get_signed_url_for_uri(gcs_uri: str) -> HttpUrl:
+def _get_public_url_for_uri(gcs_uri: str) -> Optional[HttpUrl]:
+    """Helper to get a signed URL from a GCS URI."""
+    if not gcs_uri:
+        return None
     try:
-        bucket_name = gcs_uri.split("/")[2]
-        blob_name = "/".join(gcs_uri.split("/")[3:])
-        return generate_signed_url(bucket_name, blob_name)
-    except (SignedUrlError, IndexError) as e:
-        print(f"Failed to generate signed URL for {gcs_uri}: {e}")
+        bucket_name, blob_name = gcs_uri.replace("gs://", "").split("/", 1)
+        return generate_public_url(bucket_name, blob_name)
+    except (ValueError, SignedUrlError) as e:
+        print(f"Could not generate signed URL for {gcs_uri}: {e}")
+        # Return a placeholder or None
         return HttpUrl("https://storage.googleapis.com/placeholder.png")
 
 
 def _create_photoshoot_job_response(job_data: dict) -> PhotoshootJobResponse:
+    """Creates a PhotoshootJobResponse from Firestore data."""
     return PhotoshootJobResponse(
         id=job_data["id"],
         name=job_data["name"],
         generated_image=ImageWithSignedUrl(
             gcs_uri=job_data["generated_image_uri"],
-            signed_url=_get_signed_url_for_uri(job_data["generated_image_uri"]),
+            signed_url=_get_public_url_for_uri(job_data["generated_image_uri"]),
         ),
         input_product_image=ImageWithSignedUrl(
             gcs_uri=job_data["input_product_image_uri"],
-            signed_url=_get_signed_url_for_uri(job_data["input_product_image_uri"]),
+            signed_url=_get_public_url_for_uri(job_data["input_product_image_uri"]),
         ),
         prompt_used=job_data["prompt_used"],
         aspect_ratio=job_data["aspect_ratio"],
@@ -358,7 +361,7 @@ def generate_photoshoot_image_imagen3(
     client = genai.Client(vertexai=True, project=project_id, location=location)
 
     # Download the image from GCS to pass as bytes
-    storage_client = gcs_storage_client.Client()
+    storage_client = storage.Client()
     gcs_path = input_image_gcs_uri.replace("gs://", "")
     bucket_name, blob_name = gcs_path.split("/", 1)
     bucket = storage_client.bucket(bucket_name)
@@ -412,7 +415,7 @@ def generate_photoshoot_image_imagen3(
 
     print(f"Successfully generated {len(image.generated_images)} images")
     results = []
-    upload_client = gcs_storage_client.Client()
+    upload_client = storage.Client()
     upload_bucket = upload_client.bucket(output_bucket_name)
 
     for i, generated_image in enumerate(image.generated_images):

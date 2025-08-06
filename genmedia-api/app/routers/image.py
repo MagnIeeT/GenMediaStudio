@@ -2,7 +2,7 @@ from fastapi import APIRouter, HTTPException
 import os
 from typing import Optional
 from pydantic import BaseModel
-from ..gcs_utils import generate_signed_url, SignedUrlError
+from ..gcs_utils import generate_public_url, SignedUrlError
 from ..image_generation import generate_image_imagen, IMAGEN_MODELS
 from ..utils import VertexAIError
 from enum import Enum
@@ -66,11 +66,9 @@ def get_image(filename: str):
     blob_name = f"generated-images/{filename}"
 
     try:
-        signed_url = generate_signed_url(bucket_name, blob_name)
-        if signed_url:
-            return {"signed_url": signed_url}
-        else:
-            raise HTTPException(status_code=404, detail="Image not found")
+        # Assuming the blob_name is the full path after the bucket name
+        signed_url = generate_public_url(bucket_name, blob_name)
+        return {"signed_url": signed_url}
     except SignedUrlError as e:
         if "Image not found" in str(e):
             raise HTTPException(status_code=404, detail="Image not found")
@@ -111,7 +109,7 @@ def generate_image_route(request: GenerateImageRequest):
         )
         for image_filename, gcs_uri in image_data_list:
             blob_name = f"generated-images/{image_filename}"
-            signed_url = generate_signed_url(bucket_name, blob_name)
+            signed_url = generate_public_url(bucket_name, blob_name)
             results.append(
                 {
                     "image_url": f"/images/{image_filename}",

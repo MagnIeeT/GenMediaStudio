@@ -16,7 +16,7 @@ db = firestore.Client(project=os.environ.get("GCP_PROJECT_ID"))
 
 class VideoGenerationRequest(BaseModel):
     prompt: str
-    model: str = "veo-3.0-generate-preview"
+    model: str = "veo-3.0-generate-001"
     aspect_ratio: str = "16:9"
     number_of_videos: int = 1
     duration_seconds: int = 8
@@ -164,8 +164,6 @@ def generate_video(
             raise ValueError(
                 "input_image_mime_type is required when providing an image GCS URI."
             )
-        model_id = "veo-2.0-generate-001"
-        generate_audio = False
         input_image_gcs_uri = request.input_image_gcs_uri
         image = {
             "gcsUri": input_image_gcs_uri,
@@ -176,14 +174,11 @@ def generate_video(
             raise ValueError(
                 "input_image_mime_type is required when providing a base64 image."
             )
-
-        model_id = "veo-2.0-generate-001"
-        generate_audio = False
         try:
             _, gcs_uri = upload_base64_to_gcs(
                 bucket_name=bucket_name,
                 base64_string=request.input_image_base64,
-                default_folder="veo2-image-input",
+                default_folder="video-image-input",
                 mime_type=request.input_image_mime_type,
             )
             input_image_gcs_uri = gcs_uri
@@ -193,16 +188,9 @@ def generate_video(
                 "Failed to upload image for video generation", details=str(e)
             )
 
-    # Ensure audio is disabled for veo2 text-to-video
-    if model_id == "veo-2.0-generate-001":
-        generate_audio = False
-
     config["generate_audio"] = generate_audio
 
     try:
-        print("Generating video with model:", model_id)
-        print("Using config:", config)
-        print("Using image:", image if image else "No image provided")
         operation = client.models.generate_videos(
             model=model_id,
             prompt=request.prompt,
@@ -258,7 +246,6 @@ def check_and_update_job_status(
         op_ref = SimpleNamespace(name=job.operation_id)
         operation = client.operations.get(op_ref)
     except Exception as e:
-        print(f"Error fetching operation {job.operation_id}: {e}")
         return job
 
     if operation.done:
@@ -272,6 +259,12 @@ def check_and_update_job_status(
                 update_data["status"] = "completed_with_no_output"
         else:
             update_data["status"] = "failed"
+            error_msg = "Unknown error"
+            if hasattr(operation, 'error') and operation.error:
+                error_msg = str(operation.error)
+            elif hasattr(operation, 'metadata') and operation.metadata:
+                error_msg = str(operation.metadata)
+            update_data["error_message"] = error_msg
 
         update_video_job(team_id, job_id, update_data)
         return get_video_job(team_id, job_id)

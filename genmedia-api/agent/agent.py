@@ -20,7 +20,7 @@ from . import prompts
 print(f"Connecting to MCP Server at: {config.MCP_SERVER_URL}")
 mcp_tools = MCPToolset(
     connection_params=StreamableHTTPConnectionParams(url=config.MCP_SERVER_URL),
-    errlog=sys.stderr,
+    # errlog=sys.stderr,
 )
 
 # 2. Define the root agent. This object is used for deployment and local testing.

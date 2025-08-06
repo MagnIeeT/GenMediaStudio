@@ -1,13 +1,15 @@
 import uuid
 from datetime import datetime
 from pydantic import BaseModel, Field, HttpUrl
-from typing import Optional, List
+from typing import Optional, Dict, Any, List
 from google.cloud import firestore
 from google.api_core.exceptions import Conflict
 from fastapi import Depends
-from . import db
-from .gcs_utils import generate_signed_url
+
+from .gcs_utils import generate_public_url
 from .utils import SignedUrlError
+
+from . import db
 
 # --- Pydantic Models for Firestore Persistence ---
 
@@ -94,40 +96,41 @@ def _get_recontext_collection(team_id: str, db_client: firestore.Client):
     )
 
 
-def _get_signed_url_for_uri(gcs_uri: str) -> HttpUrl:
+def _get_public_url_for_uri(gcs_uri: str) -> Optional[HttpUrl]:
+    """Helper to get a signed URL from a GCS URI."""
+    if not gcs_uri:
+        return None
     try:
-        bucket_name = gcs_uri.split("/")[2]
-        blob_name = "/".join(gcs_uri.split("/")[3:])
-        return generate_signed_url(bucket_name, blob_name)
-    except (SignedUrlError, IndexError) as e:
-        print(f"Failed to generate signed URL for {gcs_uri}: {e}")
+        bucket_name, blob_name = gcs_uri.replace("gs://", "").split("/", 1)
+        return generate_public_url(bucket_name, blob_name)
+    except (ValueError, SignedUrlError) as e:
+        print(f"Could not generate signed URL for {gcs_uri}: {e}")
+        # In case of error, return a placeholder or None
         return HttpUrl("https://storage.googleapis.com/placeholder.png")
 
 
 def _create_recontext_job_response(job_data: dict) -> RecontextJobResponse:
+    """Creates a RecontextJobResponse from Firestore data."""
     input_images = [
-        ImageWithSignedUrl(gcs_uri=uri, signed_url=_get_signed_url_for_uri(uri))
-        for uri in job_data["input_product_images_uris"]
+        ImageWithSignedUrl(gcs_uri=uri, signed_url=_get_public_url_for_uri(uri))
+        for uri in job_data.get("input_product_images_uris", [])
     ]
-    return RecontextJobResponse(
-        id=job_data["id"],
-        name=job_data["name"],
-        generated_image=ImageWithSignedUrl(
-            gcs_uri=job_data["generated_image_uri"],
-            signed_url=_get_signed_url_for_uri(job_data["generated_image_uri"]),
-        ),
-        input_product_images=input_images,
-        prompt=job_data["prompt"],
-        product_description=job_data.get("product_description"),
-        enhance_prompt=job_data["enhance_prompt"],
-        base_steps=job_data["base_steps"],
-        sample_count=job_data["sample_count"],
-        seed=job_data.get("seed"),
-        safety_setting=job_data["safety_setting"],
-        person_generation=job_data["person_generation"],
-        add_watermark=job_data["add_watermark"],
-        created_at=job_data["created_at"],
+
+    # Create a new dictionary for the response, starting with the original data
+    response_data = job_data.copy()
+
+    # Replace/add the transformed fields
+    response_data["generated_image"] = ImageWithSignedUrl(
+        gcs_uri=job_data["generated_image_uri"],
+        signed_url=_get_public_url_for_uri(job_data["generated_image_uri"]),
     )
+    response_data["input_product_images"] = input_images
+
+    # Remove the old fields that are not in the response model
+    response_data.pop("generated_image_uri", None)
+    response_data.pop("input_product_images_uris", None)
+
+    return RecontextJobResponse(**response_data)
 
 
 # --- Service Functions ---

@@ -1,6 +1,6 @@
 from fastapi import APIRouter, HTTPException, Depends
 from ..gcs_utils import (
-    generate_signed_url,
+    generate_public_url,
     upload_base64_to_gcs,
     copy_gcs_object_and_get_new_uri,
     SignedUrlError,
@@ -55,7 +55,7 @@ async def virtual_try_on_route(request: VirtualTryOnRequest):
                     status_code=500, detail="Failed to upload person image"
                 )
             # Store original image details for response
-            person_signed_url = generate_signed_url(
+            person_signed_url = generate_public_url(
                 bucket_name, person_image_gcs_uri.replace(f"gs://{bucket_name}/", "")
             )
             response_data.original_person_image = ImageResponse(
@@ -72,7 +72,7 @@ async def virtual_try_on_route(request: VirtualTryOnRequest):
                 new_filename_stem="person",
             )
             person_blob_name = person_image_gcs_uri.replace(f"gs://{bucket_name}/", "")
-            person_signed_url = generate_signed_url(bucket_name, person_blob_name)
+            person_signed_url = generate_public_url(bucket_name, person_blob_name)
             response_data.original_person_image = ImageResponse(
                 gcs_uri=person_image_gcs_uri, signed_url=person_signed_url
             )
@@ -106,7 +106,7 @@ async def virtual_try_on_route(request: VirtualTryOnRequest):
             product_blob_name = product_image_gcs_uri.replace(
                 f"gs://{bucket_name}/", ""
             )
-            product_signed_url = generate_signed_url(bucket_name, product_blob_name)
+            product_signed_url = generate_public_url(bucket_name, product_blob_name)
             response_data.original_product_image = ImageResponse(
                 gcs_uri=product_image_gcs_uri, signed_url=product_signed_url
             )
@@ -142,10 +142,8 @@ async def virtual_try_on_route(request: VirtualTryOnRequest):
         )
 
         for gcs_uri in generated_gcs_uris:
-            # The gcs_uri from generate_virtual_try_on_image is complete, e.g. "gs://bucket/path/image.png"
-            # For generate_signed_url, we need the blob_name, which is "path/image.png"
             blob_name = gcs_uri.replace(f"gs://{bucket_name}/", "")
-            signed_url = generate_signed_url(bucket_name, blob_name)
+            signed_url = generate_public_url(bucket_name, blob_name)
             response_data.generated_images.append(
                 ImageResponse(gcs_uri=gcs_uri, signed_url=signed_url)
             )

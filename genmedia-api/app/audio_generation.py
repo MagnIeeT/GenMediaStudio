@@ -7,6 +7,7 @@ import uuid
 from google import genai
 from google.genai import types
 from google.api_core import exceptions as google_exceptions
+from google.cloud import secretmanager
 
 from .gcs_utils import upload_to_gcs
 from .utils import VertexAIError
@@ -107,9 +108,14 @@ def generate_audio_tts(
     """
     Generates audio from text using a TTS model and uploads to GCS.
     """
-    api_key = os.environ.get("GEMINI_API_KEY")
+    project_id = os.environ.get("GCP_PROJECT_ID")
+    secret_client = secretmanager.SecretManagerServiceClient()
+    secret_name = f"projects/{project_id}/secrets/gemini-api-key/versions/latest"
+    response = secret_client.access_secret_version(name=secret_name)
+    api_key = response.payload.data.decode("UTF-8")
+
     if not api_key:
-        raise ValueError("GEMINI_API_KEY environment variable not set.")
+        raise ValueError("GEMINI_API_KEY secret not found in Secret Manager.")
 
     prompt_text = f'Read the following text in {style}: "{text_to_speak}"'
 

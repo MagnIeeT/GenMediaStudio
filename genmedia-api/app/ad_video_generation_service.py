@@ -23,7 +23,7 @@ from .scene_generation_service import Scene
 
 class VideoModelEnum(str, Enum):
     VEO_2 = "veo-2.0-generate-001"
-    VEO_3 = "veo-3.0-generate-preview"
+    VEO_3 = "veo-3.0-generate-001"
 
 
 class AdVideoSceneResponse(BaseModel):
@@ -64,10 +64,13 @@ async def generate_ad_video_from_scenes(
         raise ValueError("GCS_BUCKET_NAME environment variable not set.")
 
     scene_job_map = {}  # To map scene_id to its job objects
+    scene_ids = []  # To maintain order of scenes
 
-    tasks = []
-    for scene in request.scenes:
+    # Generate videos in parallel
+    video_tasks = []
+    for i, scene in enumerate(request.scenes):
         scene_id = str(uuid.uuid4())
+        scene_ids.append(scene_id)
         scene_job_map[scene_id] = {"scene": scene}
 
         # --- Create Video Job Task ---
@@ -78,20 +81,29 @@ async def generate_ad_video_from_scenes(
             model=request.model.value,
             generate_audio=request.generate_audio,
         )
+        
+        # Add input image if available
         if scene.generated_image:
             video_req.input_image_gcs_uri = scene.generated_image.gcs_uri
             video_req.input_image_mime_type = request.input_image_mime_type
 
-        tasks.append(
-            asyncio.to_thread(generate_video, team_id=team_id, request=video_req)
+        video_tasks.append(
+            asyncio.to_thread(
+                generate_video,
+                team_id=team_id,
+                request=video_req,
+            )
         )
 
+    # Create audio tasks in parallel
+    audio_tasks = []
+    for i, scene in enumerate(request.scenes):
         # --- Create Narration Job Task ---
-        if scene.audio_narration:
+        if not request.generate_audio and scene.audio_narration:
             audio_req = AudioGenerationRequest(
                 prompt=scene.audio_narration, style=request.tts_style
             )
-            tasks.append(
+            audio_tasks.append(
                 asyncio.to_thread(
                     create_audio_generation_job,
                     team_id=team_id,
@@ -102,12 +114,12 @@ async def generate_ad_video_from_scenes(
                 )
             )
         else:
-            tasks.append(asyncio.to_thread(lambda: None))  # Placeholder
+            audio_tasks.append(asyncio.to_thread(lambda: None))  # Placeholder
 
         # --- Create Music Job Task ---
-        if scene.music_description:
+        if not request.generate_audio and scene.music_description:
             audio_req = AudioGenerationRequest(prompt=scene.music_description)
-            tasks.append(
+            audio_tasks.append(
                 asyncio.to_thread(
                     create_audio_generation_job,
                     team_id=team_id,
@@ -118,13 +130,25 @@ async def generate_ad_video_from_scenes(
                 )
             )
         else:
-            tasks.append(asyncio.to_thread(lambda: None))  # Placeholder
+            audio_tasks.append(asyncio.to_thread(lambda: None))  # Placeholder
 
-    results = await asyncio.gather(*tasks)
+    # Execute all tasks in parallel
+    all_tasks = video_tasks + audio_tasks
+    all_results = await asyncio.gather(*all_tasks)
+    
+    # Split results
+    video_jobs = all_results[:len(video_tasks)]
+    audio_results = all_results[len(video_tasks):]
+
+    # Combine video and audio results
+    results = []
+    for i in range(len(scene_ids)):
+        results.append(video_jobs[i])  # Video job
+        results.append(audio_results[i * 2])  # Narration job  
+        results.append(audio_results[i * 2 + 1])  # Music job
 
     # --- Process results and create scene documents ---
     scene_responses = []
-    scene_ids = list(scene_job_map.keys())
 
     for i in range(len(scene_ids)):
         scene_id = scene_ids[i]
@@ -135,6 +159,7 @@ async def generate_ad_video_from_scenes(
         scene_data = {
             "id": scene_id,
             "ad_id": ad_id,
+            "scene_order": i,  # Add scene order for proper sorting
             "video_job_id": video_job.id if video_job else None,
             "narration_job_id": narration_job.id if narration_job else None,
             "music_job_id": music_job.id if music_job else None,
@@ -203,9 +228,18 @@ def get_full_ad_status(
     query = ad_scenes_collection.where("ad_id", "==", ad_id)
     scene_docs = query.stream()
 
-    status_responses = []
+    # Get all scenes and sort by scene_order in memory
+    scenes_with_order = []
     for scene_doc in scene_docs:
-        scene_id = scene_doc.id
+        scene_data = scene_doc.to_dict()
+        scene_order = scene_data.get("scene_order", 0)  # Default to 0 for older records
+        scenes_with_order.append((scene_order, scene_doc.id))
+    
+    # Sort by scene_order
+    scenes_with_order.sort(key=lambda x: x[0])
+
+    status_responses = []
+    for scene_order, scene_id in scenes_with_order:
         status = get_ad_video_status(team_id, scene_id, db)
         status_responses.append(status)
 

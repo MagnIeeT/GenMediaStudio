@@ -20,7 +20,7 @@ def mock_gcs_utils():
     with patch(
         "app.routers.product_recontextualization.upload_base64_to_gcs"
     ) as mock_upload, patch(
-        "app.routers.product_recontextualization.generate_signed_url"
+        "app.routers.product_recontextualization.generate_public_url"
     ) as mock_signed_url, patch(
         "app.routers.product_recontextualization.copy_gcs_object_and_get_new_uri"
     ) as mock_copy:

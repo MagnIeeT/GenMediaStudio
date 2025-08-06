@@ -61,7 +61,11 @@ def main():
 
         print("\n✅ Agent deployed successfully!")
         print(f"\nYour new agent ID (resource name) is: {remote_agent.name}")
-        print("\nPlease set this value as the AGENT_ID environment variable.")
+        print(f"Agent Service Account: {remote_agent.user_info.service_account}")
+        print("\nPlease set the AGENT_ID environment variable.")
+        print(
+            "Please also use the service account above to grant the 'Cloud Run Invoker' role."
+        )
 
     except Exception as e:
         print(f"\n❌ Agent deployment failed: {e}")

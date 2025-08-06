@@ -35,8 +35,7 @@ def merge_media(
     db_client: firestore.Client,
 ) -> MediaMergeJob:
     """
-    Merges video with optional audio and music, uploads the result to GCS,
-    and saves the metadata to Firestore. The final duration is determined by the video.
+    Merges a video with audio and music tracks.
     """
     gcs_client = storage.Client()
     bucket_name = os.environ.get("GCS_BUCKET_NAME")

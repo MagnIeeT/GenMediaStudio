@@ -178,7 +178,7 @@ async def test_generate_virtual_try_on_image_success(
     # Assert
     mock_requests_post.assert_called_once()
     args, kwargs = mock_requests_post.call_args
-    assert "virtual-try-on-exp-05-31:predict" in args[0]  # Check URL
+    assert "virtual-try-on-preview-08-04:predict" in args[0]  # Check URL
     assert kwargs["headers"]["Authorization"] == "Bearer mock-access-token"
 
     # Check payload structure (simplified check)

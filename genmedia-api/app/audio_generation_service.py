@@ -3,7 +3,7 @@ from typing import Optional
 import uuid
 from .audio_generation import generate_audio_tts
 from .lyria_api import generate_audio_lyria
-from .gcs_utils import generate_signed_url
+from .gcs_utils import generate_public_url
 from google.cloud import firestore
 
 
@@ -60,13 +60,13 @@ def create_audio_generation_job(
             )
             gcs_path = f"generated-audio/{filename}"
 
-        signed_url = generate_signed_url(bucket_name, gcs_path)
+        url = generate_public_url(bucket_name, gcs_path)
 
         # Update the job record with the final status
         update_data = {
             "state": "SUCCEEDED",
             "gcs_uri": gcs_uri,
-            "signed_url": signed_url,
+            "signed_url": url,
             "updated_at": firestore.SERVER_TIMESTAMP,
         }
         audio_jobs_collection.document(job_id).set(update_data, merge=True)

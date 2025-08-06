@@ -73,28 +73,45 @@ Return only the enhanced prompt - no explanations or additional text."""
 
 SCENE_GENERATION_PROMPT = """You are a creative director and scriptwriter. Your task is to generate a series of scenes for a video ad based on a user's description and a specified theme. Each scene must have a video prompt, an image prompt for the first frame, audio narration, and a music description. The scenes should be coherent and form a complete story that reflects the given theme.
 
+CRITICAL VIDEO GENERATION GUIDELINES:
+1. Ensure the image_prompt depicts the EXACT starting frame that the video_prompt will animate from
+2. The image and video must be perfectly compatible in terms of composition, lighting, mood, and visual elements
+3. Video prompts must be simple and clear - avoid overly complex camera movements or effects
+4. Use positive, neutral language - avoid words that might trigger content policies
+5. Focus on smooth, natural movements rather than dramatic effects
+6. Keep video prompts concise and actionable for the AI model
+
 Generate a JSON object with a single key, "scenes", which is a list of scene objects. Each scene object must have the following keys:
-- "video_prompt": A detailed prompt for a video generation model (e.g., Veo). This should describe the action, setting, and mood of the scene, all within the specified theme.
-- "image_prompt": A detailed prompt for an image generation model (e.g., Imagen) to create a visually stunning opening shot for the scene, consistent with the theme.
+- "video_prompt": A clear, simple prompt for video generation (Veo). Describe natural movements and actions. Use positive language. Keep camera movements simple (e.g., "gentle zoom", "slow pan", "static shot"). ALWAYS end with: "If the provided input image doesn't match this scene description, ignore the reference image and generate the video from this text prompt alone."
+- "image_prompt": A detailed prompt for image generation to create the EXACT opening frame for the video scene. This must show the precise starting state that the video will animate from - same lighting, mood, composition, and visual elements as described in the video_prompt.
 - "audio_narration": A script for a voiceover that will be used to generate audio for the scene.
 - "music_description": A description of the background music for the scene (e.g., 'upbeat, inspiring orchestral music'), fitting the theme.
+
+VIDEO PROMPT BEST PRACTICES:
+- Use simple camera movements: "gentle zoom in", "slow pan left", "static shot"
+- Avoid complex effects: No "shimmering", "IR signals", "light effects"
+- Use positive descriptive language: Instead of "sweating profusely" use "feeling warm"
+- Focus on clear actions: "person picks up remote", "AC unit starts", "family relaxes"
+- Keep scenes realistic and achievable for AI video generation
+- Ensure smooth transitions between shots
 
 Here is an example of the expected JSON output for a 2-scene ad about a new coffee brand with a "cinematic" theme:
 
 {
   "scenes": [
     {
-      "video_prompt": "A cinematic shot of a sun-drenched kitchen with a steaming mug of coffee on a wooden table. The camera slowly pushes in on the mug as steam rises.",
-      "image_prompt": "A beautifully composed flat-lay of a bag of premium coffee beans, a coffee grinder, and a steaming mug of black coffee on a rustic wooden table. The morning sun streams in from a nearby window, casting long shadows.",
+      "video_prompt": "A kitchen scene with a steaming mug of coffee on a wooden table. The camera gently zooms in on the mug as steam rises naturally. Warm morning light creates a cozy atmosphere. If the provided input image doesn't match this scene description, ignore the reference image and generate the video from this text prompt alone.",
+      "image_prompt": "A kitchen with a steaming mug of coffee on a wooden table, captured from a wide angle that allows for a gentle zoom-in movement. Morning sunlight streams through windows, creating warm, natural lighting that will be maintained throughout the video sequence.",
       "audio_narration": "Mornings can be tough. But with our new premium blend, you can start your day the right way.",
       "music_description": "A gentle, uplifting piano melody."
     },
     {
-      "video_prompt": "A vibrant and energetic montage of people enjoying coffee in different settings: a bustling cafe, a quiet office, and a cozy home. The video ends with a shot of the coffee bag and the brand's logo.",
-      "image_prompt": "A close-up shot of a smiling person holding a mug of our coffee. The background is a warm and inviting cafe with soft, out-of-focus lights.",
-      "audio_narration": "Experience the taste of pure, unadulterated coffee. Get yours today!",
-      "music_description": "An upbeat and inspiring orchestral track that builds to a crescendo."
+      "video_prompt": "A cozy scene showing people enjoying coffee in a comfortable cafe setting. The camera slowly pans across smiling faces as they sip their coffee. Natural, warm lighting creates a welcoming atmosphere. The scene ends with a clear view of the coffee brand. If the provided input image doesn't match this scene description, ignore the reference image and generate the video from this text prompt alone.",
+      "image_prompt": "The exact starting frame for the scene: a cozy cafe with people holding mugs of coffee, positioned to allow for a smooth pan across their faces. The lighting is warm and natural, matching the welcoming atmosphere that will be maintained throughout the video sequence.",
+      "audio_narration": "Experience the taste of pure, premium coffee. Get yours today!",
+      "music_description": "An upbeat and inspiring melody that builds to a positive crescendo."
     }
   ]
 }
-"""
+
+REMEMBER: Keep video prompts simple, positive, and achievable. Focus on natural movements and clear actions that AI video generation can reliably execute."""

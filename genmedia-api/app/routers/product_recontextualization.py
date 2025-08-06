@@ -1,14 +1,15 @@
 from fastapi import APIRouter, HTTPException, Depends
 from pydantic import BaseModel, Field, model_validator
 from typing import Optional, List
-from ..gcs_utils import (
-    generate_signed_url,
-    upload_base64_to_gcs,
-    copy_gcs_object_and_get_new_uri,
-)
 from ..image_generation import ImageResponse
 from ..utils import VertexAIError
 from .. import product_recontext_service as recontext_s
+from ..gcs_utils import (
+    generate_public_url,
+    upload_base64_to_gcs,
+    copy_gcs_object_and_get_new_uri,
+    SignedUrlError,
+)
 from .. import db
 from google.cloud import firestore
 import os
@@ -190,7 +191,7 @@ async def product_recontext_route(request: ProductRecontextRequest):
                 )
                 gcs_uri = uploaded_gcs_uri
                 input_blob_name = gcs_uri.replace(f"gs://{output_bucket_name}/", "")
-                input_signed_url = generate_signed_url(
+                input_signed_url = generate_public_url(
                     output_bucket_name, input_blob_name
                 )
                 input_images_response.append(
@@ -212,7 +213,7 @@ async def product_recontext_route(request: ProductRecontextRequest):
                 # Update gcs_uri to the new path for the rest of the process
                 gcs_uri = new_gcs_uri
                 input_blob_name = gcs_uri.replace(f"gs://{output_bucket_name}/", "")
-                input_signed_url = generate_signed_url(
+                input_signed_url = generate_public_url(
                     output_bucket_name, input_blob_name
                 )
                 input_images_response.append(
@@ -323,7 +324,7 @@ async def product_recontext_route(request: ProductRecontextRequest):
                         gcs_bucket = uri_parts[0]
                         gcs_blob = ""  # Root object
 
-                    generated_signed_url = generate_signed_url(gcs_bucket, gcs_blob)
+                    generated_signed_url = generate_public_url(gcs_bucket, gcs_blob)
                     generated_images_response.append(
                         ImageResponse(
                             gcs_uri=generated_gcs_uri, signed_url=generated_signed_url

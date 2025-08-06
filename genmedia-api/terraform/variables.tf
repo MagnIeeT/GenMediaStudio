@@ -13,3 +13,9 @@ variable "github_repository" {
   description = "Your GitHub repository in the format 'owner/repo'."
   type        = string
 }
+
+variable "gemini_api_key" {
+  description = "The API key for the Gemini API."
+  type        = string
+  sensitive   = true
+}

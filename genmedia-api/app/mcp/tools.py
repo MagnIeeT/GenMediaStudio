@@ -10,7 +10,7 @@ from app.image_generation import (
     generate_virtual_try_on_image,
     VtonParameters,
 )
-from app.gcs_utils import generate_signed_url, upload_base64_to_gcs
+from app.gcs_utils import generate_public_url, upload_base64_to_gcs
 from app.utils import VertexAIError
 from app import photoshoot_service
 from app import brand_kit as brand_kit_service
@@ -292,7 +292,7 @@ def generate_image_tool(
     results = []
     for image_filename, gcs_uri in image_data_list:
         blob_name = f"generated-images/{image_filename}"
-        signed_url = generate_signed_url(bucket_name, blob_name)
+        signed_url = generate_public_url(bucket_name, blob_name)
         results.append(
             {
                 "image_url": f"/images/{image_filename}",
@@ -321,7 +321,7 @@ def get_image_tool(filename: str):
     if not bucket_name:
         raise ValueError("GCS_BUCKET_NAME environment variable not set")
     blob_name = f"generated-images/{filename}"
-    signed_url = generate_signed_url(bucket_name, blob_name)
+    signed_url = generate_public_url(bucket_name, blob_name)
     if signed_url:
         return {"signed_url": signed_url}
     return {"error": "Image not found or failed to generate signed URL"}
@@ -355,7 +355,7 @@ def generate_audio_tool(text: str, style: str, voice_name: str = DEFAULT_TTS_VOI
     )
 
     blob_name = f"generated-audio/{audio_filename}"
-    signed_url = generate_signed_url(bucket_name, blob_name)
+    signed_url = generate_public_url(bucket_name, blob_name)
 
     return {
         "audio_url": f"/audio/{audio_filename}",
@@ -380,7 +380,7 @@ def get_audio_tool(filename: str):
         raise ValueError("GCS_BUCKET_NAME environment variable not set")
 
     blob_name = f"generated-audio/{filename}"
-    signed_url = generate_signed_url(bucket_name, blob_name)
+    signed_url = generate_public_url(bucket_name, blob_name)
     if signed_url:
         return {"signed_url": signed_url}
     return {"error": "Audio file not found or failed to generate signed URL"}
@@ -460,7 +460,7 @@ async def virtual_try_on_tool(
         for gcs_uri in generated_gcs_uris:
             blob_name = gcs_uri.replace(f"gs://{bucket_name}/", "")
             try:
-                signed_url = generate_signed_url(bucket_name, blob_name)
+                signed_url = generate_public_url(bucket_name, blob_name)
                 results.append({"gcs_uri": gcs_uri, "signed_url": signed_url})
             except Exception as e:
                 results.append(
@@ -567,7 +567,7 @@ async def generate_product_photoshoot_image_tool(
     response_images = []
     for gcs_uri, filename in generated_image_details_list:
         blob_name = gcs_uri.replace(f"gs://{output_bucket_name}/", "")
-        signed_url = generate_signed_url(output_bucket_name, blob_name)
+        signed_url = generate_public_url(output_bucket_name, blob_name)
         response_images.append({"gcs_uri": gcs_uri, "signed_url": signed_url})
     if not response_images:
         raise ValueError("Image generation failed to produce any images.")
@@ -601,106 +601,60 @@ async def product_recontextualisation_tool(
     Returns:
         A dictionary containing the list of generated images with their GCS URIs and signed URLs.
     """
-    gcp_project_id = os.environ.get("GCP_PROJECT_ID")
-    gcp_location = os.environ.get("GCP_LOCATION")
-    if not gcp_project_id or not gcp_location:
-        raise ValueError(
-            "GCP_PROJECT_ID or GCP_LOCATION not configured for Vertex AI."
+    # Import the router models to reuse the existing logic
+    from app.routers.product_recontextualization import ProductRecontextRequest, ProductImageInput
+    from app.routers.product_recontextualization import product_recontext_route
+    
+    # Create the product image input - handle both GCS URI and base64
+    if image.startswith("gs://"):
+        product_image_input = ProductImageInput(
+            gcs_uri=image,
+            mime_type=mime_type,
+        )
+    else:
+        # Assume it's base64
+        product_image_input = ProductImageInput(
+            base64=image,
+            mime_type=mime_type,
         )
 
-    bucket_name = os.getenv("GCS_BUCKET_NAME")
-    if not bucket_name:
-        raise ValueError("GCS_BUCKET_NAME environment variable not set")
-
-    input_image_gcs_uri, _ = _handle_image_input(
-        image, mime_type, bucket_name, "recontext-inputs"
+    # Create the request using the router's model
+    request = ProductRecontextRequest(
+        prompt=prompt,
+        product_images=[product_image_input],
+        sample_count=1,
+        base_steps=32,
+        enhance_prompt=True,
+        safety_setting="block_medium_and_above",
+        person_generation="allow_adult",
+        add_watermark=False,
     )
 
-    endpoint_path = f"projects/{gcp_project_id}/locations/{gcp_location}/publishers/google/models/imagen-product-recontext-preview-06-30"
-
-    product_images_payload = [
-        {
-            "image": {"gcsUri": input_image_gcs_uri},
-            "mimeType": mime_type,
-        }
-    ]
-
-    instances_payload = [
-        {
-            "prompt": prompt,
-            "productImages": product_images_payload,
-        }
-    ]
-
-    parameters = {
-        "sampleCount": 1,
-        "baseSteps": 32,
-        "enhancePrompt": True,
-        "safetySetting": "block_medium_and_above",
-        "personGeneration": "allow_adult",
-        "addWatermark": False,
-    }
-
     try:
-        creds, _ = google.auth.default(
-            scopes=["https://www.googleapis.com/auth/cloud-platform"]
-        )
-        auth_req = google.auth.transport.requests.Request()
-        creds.refresh(auth_req)
-        access_token = creds.token
+        # Call the existing router function
+        response = await product_recontext_route(request)
+        
+        # Convert to the expected tool response format - just like other tools
+        response_images = []
+        for generated_image in response.generated_images:
+            response_images.append({
+                "gcs_uri": generated_image.gcs_uri,
+                "signed_url": str(generated_image.signed_url)
+            })
+
+        if not response_images:
+            raise ValueError(
+                "Product Recontextualization model returned no generated images."
+            )
+
+        return {"generated_images": response_images}
+
     except Exception as e:
-        raise VertexAIError(
-            "Failed to get application default credentials for Vertex AI.",
-            details=str(e),
-        )
-
-    api_url = f"https://{gcp_location}-aiplatform.googleapis.com/v1/{endpoint_path}:predict"
-
-    headers = {
-        "Authorization": f"Bearer {access_token}",
-        "Content-Type": "application/json",
-    }
-
-    payload = {"instances": instances_payload, "parameters": parameters}
-
-    api_response = httpx.post(api_url, headers=headers, json=payload, timeout=300)
-    api_response.raise_for_status()
-    prediction_response_json = api_response.json()
-
-    response_images = []
-    predictions = prediction_response_json.get("predictions", [])
-    if predictions:
-        for prediction in predictions:
-            generated_gcs_uri = None
-            if "bytesBase64Encoded" in prediction and "mimeType" in prediction:
-                generated_base64 = prediction["bytesBase64Encoded"]
-                generated_mime_type = prediction["mimeType"]
-
-                _, generated_gcs_uri = upload_base64_to_gcs(
-                    bucket_name=bucket_name,
-                    base64_string=generated_base64,
-                    mime_type=generated_mime_type,
-                    default_folder="product-recontext-generated",
-                )
-            elif "storageUri" in prediction:
-                generated_gcs_uri = prediction["storageUri"]
-
-            if generated_gcs_uri:
-                uri_parts = generated_gcs_uri[len("gs://") :].split("/", 1)
-                if len(uri_parts) == 2:
-                    gcs_bucket, gcs_blob = uri_parts
-                else:
-                    gcs_bucket = uri_parts[0]
-                    gcs_blob = ""
-
-                generated_signed_url = generate_signed_url(gcs_bucket, gcs_blob)
-                response_images.append(
-                    {"gcs_uri": generated_gcs_uri, "signed_url": generated_signed_url}
-                )
-
-    if not response_images:
-        raise ValueError(
-            "Product Recontextualization model returned no generated images."
-        )
-
-    return {"generated_images": response_images}
+        # Handle different types of errors appropriately
+        if hasattr(e, 'detail'):
+            error_details = e.detail
+        elif hasattr(e, 'details'):
+            error_details = e.details
+        else:
+            error_details = str(e)
+        raise ValueError(f"Product recontextualization failed: {error_details}")

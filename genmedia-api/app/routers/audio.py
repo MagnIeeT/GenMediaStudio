@@ -2,7 +2,7 @@ from fastapi import APIRouter, HTTPException
 import os
 from typing import Optional, List
 from pydantic import BaseModel
-from ..gcs_utils import generate_signed_url, upload_base64_to_gcs, SignedUrlError
+from ..gcs_utils import generate_public_url, upload_base64_to_gcs, SignedUrlError
 from ..audio_generation import generate_audio_tts, DEFAULT_TTS_VOICE
 from ..utils import VertexAIError
 from .. import audio_generation_service as ags
@@ -81,7 +81,7 @@ def get_audio(filename: str):
     blob_name = f"generated-audio/{filename}"
 
     try:
-        signed_url = generate_signed_url(bucket_name, blob_name)
+        signed_url = generate_public_url(bucket_name, blob_name)
         if signed_url:
             return {"signed_url": signed_url}
     except SignedUrlError as e:
@@ -119,7 +119,7 @@ def audio_generation_route(request: GenerateAudioRequest):
                 mime_type="audio/wav",
             )
             blob_name = gcs_uri.replace(f"gs://{bucket_name}/", "")
-            signed_url = generate_signed_url(bucket_name, blob_name)
+            signed_url = generate_public_url(bucket_name, blob_name)
             results.append(AudioResponse(gcs_uri=gcs_uri, signed_url=signed_url))
 
         return results

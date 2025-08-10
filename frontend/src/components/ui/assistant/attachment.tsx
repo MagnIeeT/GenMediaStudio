@@ -195,7 +195,7 @@ export const ComposerAddAttachment: FC = () => {
   return (
     <ComposerPrimitive.AddAttachment asChild>
       <TooltipIconButton
-        className="my-2.5 size-8 p-2 transition-opacity ease-in"
+        className="hover:bg-foreground/15 dark:hover:bg-background/50 size-8 p-2 transition-opacity ease-in"
         tooltip="Add Attachment"
         variant="ghost"
       >

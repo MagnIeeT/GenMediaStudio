@@ -1,17 +1,18 @@
 "use client";
 
 import { Thread } from "@/components/ui/assistant/thread";
+import { useChat } from "@ai-sdk/react";
 import {
   AssistantRuntimeProvider,
   CompositeAttachmentAdapter,
   SimpleImageAttachmentAdapter,
   SimpleTextAttachmentAdapter,
 } from "@assistant-ui/react";
-import { useChatRuntime } from "@assistant-ui/react-ai-sdk";
+import { useAISDKRuntime } from "@assistant-ui/react-ai-sdk";
 
 export function Assistant() {
-  const runtime = useChatRuntime({
-    api: "/api/chat",
+  const chat = useChat();
+  const runtime = useAISDKRuntime(chat, {
     adapters: {
       attachments: new CompositeAttachmentAdapter([
         new SimpleImageAttachmentAdapter(),

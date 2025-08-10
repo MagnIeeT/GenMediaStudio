@@ -1,32 +1,32 @@
 # See https://pre-commit.com for more information
 # See https://pre-commit.com/hooks.html for more hooks
 repos:
--   repo: https://github.com/pre-commit/pre-commit-hooks
+  - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v4.6.0
     hooks:
-    -   id: trailing-whitespace
+      - id: trailing-whitespace
         files: ^genmedia-api/
         exclude: \.md$
-    -   id: end-of-file-fixer
+      - id: end-of-file-fixer
         files: ^genmedia-api/
         exclude: \.md$
-    -   id: check-yaml
+      - id: check-yaml
         files: ^genmedia-api/.*\.(yaml|yml)$
-    -   id: check-json
+      - id: check-json
         files: ^genmedia-api/.*\.json$
-    -   id: check-merge-conflict
--   repo: https://github.com/astral-sh/ruff-pre-commit
+      - id: check-merge-conflict
+  - repo: https://github.com/astral-sh/ruff-pre-commit
     rev: v0.4.4
     hooks:
-    -   id: ruff
+      - id: ruff
         args: [--fix]
         files: ^genmedia-api/
-    -   id: ruff-format
+      - id: ruff-format
         files: ^genmedia-api/
--   repo: local
+  - repo: local
     hooks:
-    -   id: eslint
+      - id: eslint
         name: eslint
-        entry: bash -c 'cd web-frontend && npm run lint'
+        entry: bash -c 'cd frontend && npm run lint'
         language: node
-        files: ^web-frontend/src/.*\.(ts|tsx)$
+        files: ^frontend/src/.*\.(ts|tsx)$

@@ -29,10 +29,10 @@ GenMedia Studio is a full-stack generative media creation suite. This monorepo c
     python run.py # Starts on http://127.0.0.1:5001
     ```
 
-3.  **Run the Frontend (`web-frontend`):**
+3.  **Run the Frontend (`frontend`):**
     In a new terminal, from the project root:
     ```bash
-    cd web-frontend
+    cd frontend
     npm install
     cp .env.example .env.local
     # Edit .env.local with your Firebase and Google Cloud details

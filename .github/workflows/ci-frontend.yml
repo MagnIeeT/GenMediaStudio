@@ -4,12 +4,12 @@ on:
   push:
     branches: [main]
     paths:
-      - "web-frontend/**"
+      - "frontend/**"
       - ".github/workflows/ci-frontend.yml"
   pull_request:
     branches: [main]
     paths:
-      - "web-frontend/**"
+      - "frontend/**"
   workflow_dispatch:
 
 jobs:
@@ -31,7 +31,7 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: ./web-frontend
+        working-directory: ./frontend
 
     steps:
       - name: Checkout code
@@ -46,7 +46,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.npm
-          key: ${{ runner.os }}-node-22-${{ hashFiles('web-frontend/package-lock.json') }}
+          key: ${{ runner.os }}-node-22-${{ hashFiles('frontend/package-lock.json') }}
           restore-keys: |
             ${{ runner.os }}-node-22-
 
@@ -58,7 +58,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.cache/ms-playwright/
-          key: ${{ runner.os }}-playwright-nodejs-${{ hashFiles('web-frontend/package-lock.json') }}
+          key: ${{ runner.os }}-playwright-nodejs-${{ hashFiles('frontend/package-lock.json') }}
           restore-keys: |
             ${{ runner.os }}-playwright-nodejs-
 
@@ -80,7 +80,7 @@ jobs:
       #   uses: actions/upload-artifact@v4
       #   with:
       #     name: playwright-report
-      #     path: web-frontend/playwright-report/
+      #     path: frontend/playwright-report/
       #     retention-days: 2
 
   deploy:
@@ -119,7 +119,7 @@ jobs:
             --build-arg NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID="${{ secrets.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID }}" \
             --build-arg NEXT_PUBLIC_FIREBASE_APP_ID="${{ secrets.NEXT_PUBLIC_FIREBASE_APP_ID }}" \
             --build-arg NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID="${{ secrets.NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID }}" \
-            -t asia-southeast1-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/genstudio-frontend/genstudio-frontend:${{ github.sha }} ./web-frontend
+            -t asia-southeast1-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/genstudio-frontend/genstudio-frontend:${{ github.sha }} ./frontend
           docker push asia-southeast1-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/genstudio-frontend/genstudio-frontend:${{ github.sha }}
 
       - name: "Deploy to Cloud Run"

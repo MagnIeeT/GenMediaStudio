@@ -6,6 +6,8 @@ import {
 } from "ai";
 import { v4 as uuidv4 } from "uuid";
 
+import { AgentService } from "@/lib/adk-agent";
+
 export const maxDuration = 30;
 
 function transformMessageToNewFormat(messages: UIMessage[]) {
@@ -32,17 +34,8 @@ export async function POST(req: Request) {
 
   const newReqBody = transformMessageToNewFormat(messages);
 
-  const response = await fetch(
-    "https://genmedia-agent-service-535227831889.us-central1.run.app/run_sse",
-    {
-      method: "POST",
-      headers: {
-        Accept: "text/event-stream",
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(newReqBody),
-    }
-  );
+  const agentService = new AgentService("user");
+  const response = await agentService.runSse(newReqBody);
 
   if (!response.body) {
     return new Response("No response body", { status: 500 });

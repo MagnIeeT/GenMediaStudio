@@ -4,7 +4,7 @@ import { convertToModelMessages, streamText, type UIMessage } from "ai";
 export const maxDuration = 30;
 
 const vertex = createVertex({
-  project: process.env.PROJECT_ID,
+  project: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID,
   location: "us-central1",
 });
 

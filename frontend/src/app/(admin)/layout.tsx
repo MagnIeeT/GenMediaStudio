@@ -22,7 +22,7 @@ export default async function RootLayout({
       <SidebarProvider
         id="chat-sidebar"
         defaultOpen={isChatSidebarOpen}
-        style={{ "--sidebar-width": "20rem" } as CSSProperties}
+        style={{ "--sidebar-width": "28rem" } as CSSProperties}
       >
         <SidebarInset>
           <Header />

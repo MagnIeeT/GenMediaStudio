@@ -9,9 +9,16 @@ import {
   SimpleTextAttachmentAdapter,
 } from "@assistant-ui/react";
 import { useAISDKRuntime } from "@assistant-ui/react-ai-sdk";
+import type { UIMessage } from "ai";
 
-export function Assistant() {
-  const chat = useChat();
+export function Assistant({
+  initialMessages,
+}: {
+  initialMessages?: UIMessage[];
+}) {
+  const chat = useChat({
+    messages: initialMessages,
+  });
   const runtime = useAISDKRuntime(chat, {
     adapters: {
       attachments: new CompositeAttachmentAdapter([

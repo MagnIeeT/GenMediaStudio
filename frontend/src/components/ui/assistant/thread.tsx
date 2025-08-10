@@ -24,6 +24,7 @@ import type { FC } from "react";
 import {
   ComposerAddAttachment,
   ComposerAttachments,
+  UserMessageAttachments,
 } from "@/components/ui/assistant/attachment";
 import { MarkdownText } from "@/components/ui/assistant/markdown-text";
 import { ToolFallback } from "@/components/ui/assistant/tool-fallback";
@@ -292,7 +293,7 @@ const UserMessage: FC = () => {
         data-role="user"
       >
         <UserActionBar />
-
+        <UserMessageAttachments />
         <div className="bg-muted text-foreground col-start-2 rounded-3xl px-5 py-2.5 break-words">
           <MessagePrimitive.Content components={{ Text: MarkdownText }} />
         </div>

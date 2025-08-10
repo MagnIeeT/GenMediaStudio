@@ -10,14 +10,14 @@ import { motion } from "framer-motion";
 import {
   ArrowDownIcon,
   ArrowUpIcon,
-  Bot,
+  BotIcon,
   CheckIcon,
   ChevronLeftIcon,
   ChevronRightIcon,
   CopyIcon,
   PencilIcon,
   RefreshCwIcon,
-  Square,
+  SquareIcon,
 } from "lucide-react";
 import type { FC } from "react";
 
@@ -81,12 +81,19 @@ const ThreadWelcome: FC = () => {
       <div className="mx-auto mb-8 flex w-full max-w-[var(--thread-max-width)] flex-grow flex-col px-[var(--thread-padding-x)]">
         <div className="flex w-full flex-grow flex-col items-center justify-center">
           <div className="flex size-full flex-col justify-center px-8 md:mt-20">
-            <Bot className="size-12 mb-2" />
             <motion.div
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: 10 }}
-              transition={{ delay: 0.5 }}
+              transition={{ delay: 0.1 }}
+            >
+              <BotIcon className="size-12 mb-2" />
+            </motion.div>
+            <motion.div
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: 10 }}
+              transition={{ delay: 0.2 }}
               className="text-2xl font-semibold"
             >
               Hello there!
@@ -95,7 +102,7 @@ const ThreadWelcome: FC = () => {
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: 10 }}
-              transition={{ delay: 0.6 }}
+              transition={{ delay: 0.3 }}
               className="text-muted-foreground/65 text-xl"
             >
               How can I help you today?
@@ -199,7 +206,7 @@ const ComposerAction: FC = () => {
             className="dark:border-muted-foreground/90 hover:bg-primary/75 size-8 rounded-full"
             aria-label="Stop generating"
           >
-            <Square className="size-3.5 fill-white" />
+            <SquareIcon className="size-3.5 fill-white" />
           </Button>
         </ComposerPrimitive.Cancel>
       </ThreadPrimitive.If>

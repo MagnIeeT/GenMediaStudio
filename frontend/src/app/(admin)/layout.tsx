@@ -1,21 +1,35 @@
 import { getSidebarState } from "@/actions/cookie";
 import { AppSidebar } from "@/components/layout/app-sidebar";
+import { ChatSidebar } from "@/components/layout/chat-sidebar";
 import { Header } from "@/components/layout/header";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
+import type { CSSProperties } from "react";
 
 export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const { isSidebarOpen } = await getSidebarState();
+  const { isSidebarOpen: isAppSidebarOpen } = await getSidebarState(
+    "app-sidebar"
+  );
+  const { isSidebarOpen: isChatSidebarOpen } = await getSidebarState(
+    "chat-sidebar"
+  );
   return (
-    <SidebarProvider defaultOpen={isSidebarOpen}>
+    <SidebarProvider id="app-sidebar" defaultOpen={isAppSidebarOpen}>
       <AppSidebar />
-      <SidebarInset>
-        <Header />
-        {children}
-      </SidebarInset>
+      <SidebarProvider
+        id="chat-sidebar"
+        defaultOpen={isChatSidebarOpen}
+        style={{ "--sidebar-width": "20rem" } as CSSProperties}
+      >
+        <SidebarInset>
+          <Header />
+          {children}
+        </SidebarInset>
+        <ChatSidebar />
+      </SidebarProvider>
     </SidebarProvider>
   );
 }

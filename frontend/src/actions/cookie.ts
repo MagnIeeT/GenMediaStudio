@@ -2,8 +2,9 @@
 
 import { cookies } from "next/headers";
 
-export async function getSidebarState() {
-  const sidebarState = (await cookies()).get("sidebar_state");
+export async function getSidebarState(id?: string) {
+  const cookieName = id ? `sidebar_state_${id}` : "sidebar_state";
+  const sidebarState = (await cookies()).get(cookieName);
   const isSidebarOpen = sidebarState?.value !== "false";
   return { isSidebarOpen };
 }

@@ -79,7 +79,7 @@ export default function Editor({
   }, [aspectRatio]);
 
   return (
-    <SidebarProvider className="flex h-full items-start">
+    <SidebarProvider className="flex h-full items-start" id="editor-sidebar">
       <Sidebar collapsible="none" variant="inset">
         <SidebarHeader>
           <SidebarMenuButton size="lg" asChild>

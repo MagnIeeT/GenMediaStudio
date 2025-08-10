@@ -15,6 +15,7 @@ import { Separator } from "@/components/ui/separator";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { SIDEBAR_CONFIG } from "@/config/sidebar";
 import { NavItem } from "@/types/sidebar";
+import { BotIcon } from "lucide-react";
 import React from "react";
 
 // Helper to find a title from sidebar config by url segment
@@ -65,7 +66,7 @@ export function Header() {
   return (
     <header className="flex h-16 shrink-0 justify-between items-center gap-2 transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12 border-b">
       <div className="flex items-center gap-2 px-4">
-        <SidebarTrigger className="-ml-1" />
+        <SidebarTrigger id="app-sidebar" className="-ml-1" />
         <Separator
           orientation="vertical"
           className="mr-2 data-[orientation=vertical]:h-4"
@@ -99,8 +100,11 @@ export function Header() {
           </BreadcrumbList>
         </Breadcrumb>
       </div>
-      <div className="pr-4">
+      <div className="pr-4 flex items-center gap-2">
         <ThemeSwitcher />
+        <SidebarTrigger className="bg-primary" id="chat-sidebar">
+          <BotIcon />
+        </SidebarTrigger>
       </div>
     </header>
   );

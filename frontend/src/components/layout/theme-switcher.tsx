@@ -23,7 +23,7 @@ export default function ThemeSwitcher() {
   return (
     <Button
       aria-label="Change theme"
-      className="px-2.5"
+      className="size-7"
       onClick={() => setTheme(selectedTheme.next)}
       title="Change theme"
       variant="ghost"

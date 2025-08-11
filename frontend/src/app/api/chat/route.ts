@@ -1,41 +1,25 @@
 import {
   createUIMessageStream,
   createUIMessageStreamResponse,
-  type TextUIPart,
   type UIMessage,
 } from "ai";
 import { v4 as uuidv4 } from "uuid";
 
 import { AgentService } from "@/lib/adk-agent";
+import { auth } from "@/lib/auth";
 
 export const maxDuration = 30;
-
-function transformMessageToNewFormat(messages: UIMessage[]) {
-  const lastMessage = messages[messages.length - 1];
-
-  const textPart = lastMessage.parts.find(
-    (part): part is TextUIPart => part.type === "text"
-  );
-
-  return {
-    appName: "genmedia-agent-app",
-    userId: "user",
-    sessionId: "115ee37b-7378-46a1-934e-805a10bff1f8",
-    newMessage: {
-      parts: [{ text: textPart?.text ?? "" }],
-      role: lastMessage.role,
-    },
-    streaming: true,
-  };
-}
 
 export async function POST(req: Request) {
   const { messages }: { messages: UIMessage[] } = await req.json();
 
-  const newReqBody = transformMessageToNewFormat(messages);
+  const session = await auth();
+  if (!session?.metadata.firebaseUid) {
+    return new Response("Unauthorized", { status: 401 });
+  }
 
-  const agentService = new AgentService("user");
-  const response = await agentService.runSse(newReqBody);
+  const agentService = new AgentService(session.metadata.firebaseUid);
+  const response = await agentService.runSse(messages);
 
   if (!response.body) {
     return new Response("No response body", { status: 500 });

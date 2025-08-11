@@ -11,16 +11,9 @@ export async function getChatHistory() {
     return [];
   }
 
-  const agentService = new AgentService("user");
-
-  const sessions = await agentService.listSessions();
-  if (!sessions || sessions?.length === 0) {
-    await agentService.createSession();
-    return [];
-  }
-
-  const history = await agentService.getSession(sessions[0].id);
-  const transformedHistory: UIMessage[] = history.events
+  const agentService = new AgentService(session?.metadata.firebaseUid);
+  const history = await agentService.getSession();
+  const transformedHistory = history?.events
     .filter((event) => {
       const textPart = event.content.parts.find((part) => part.text);
       return !!textPart;
@@ -36,7 +29,7 @@ export async function getChatHistory() {
             text: textPart?.text ?? "",
           },
         ],
-      };
+      } as UIMessage;
     });
 
   return transformedHistory;

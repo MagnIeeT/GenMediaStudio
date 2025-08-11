@@ -1,14 +1,31 @@
+import { getSessionId, setSessionId } from "@/actions/cookie";
 import type { AdkAgentRunSsePayload, AdkAgentSession } from "@/types/adk-agent";
+import type { TextUIPart, UIMessage } from "ai";
 
 const API_BASE_URL =
   "https://genmedia-agent-service-535227831889.us-central1.run.app";
 
 export class AgentService {
   private appName = "genmedia-agent-app";
+  private sessionId?: string;
   private userId: string;
 
   constructor(userId: string) {
     this.userId = userId;
+  }
+
+  private async getSessionId(createNew = false) {
+    if (this.sessionId) return this.sessionId;
+
+    let sessionId = await getSessionId();
+    if (!sessionId && createNew) {
+      const newSession = await this.createSession();
+      sessionId = newSession.id;
+      await setSessionId(sessionId);
+    }
+
+    this.sessionId = sessionId;
+    return sessionId;
   }
 
   private async requestJson<T>(
@@ -38,6 +55,21 @@ export class AgentService {
     }
 
     return response;
+  }
+
+  private transformMessagesToAdkNewMessage(
+    messages: UIMessage[]
+  ): AdkAgentRunSsePayload["newMessage"] {
+    const lastMessage = messages[messages.length - 1];
+
+    const textPart = lastMessage.parts.find(
+      (part): part is TextUIPart => part.type === "text"
+    );
+
+    return {
+      parts: [{ text: textPart?.text ?? "" }],
+      role: lastMessage.role,
+    };
   }
 
   async addSessionToEvalSet(evalSetId: string, sessionId: string) {
@@ -113,9 +145,11 @@ export class AgentService {
     );
   }
 
-  async getSession(sessionId: string): Promise<AdkAgentSession> {
+  async getSession(sessionId?: string): Promise<AdkAgentSession | undefined> {
+    const sId = sessionId ?? (await this.getSessionId());
+    if (!sessionId) return;
     return this.requestJson(
-      `/apps/${this.appName}/users/${this.userId}/sessions/${sessionId}`
+      `/apps/${this.appName}/users/${this.userId}/sessions/${sId}`
     );
   }
 
@@ -179,7 +213,18 @@ export class AgentService {
     );
   }
 
-  async runSse(body: AdkAgentRunSsePayload): Promise<Response> {
+  async runSse(messages: UIMessage[]): Promise<Response> {
+    const sessionId = await this.getSessionId(true);
+
+    const newMessage = this.transformMessagesToAdkNewMessage(messages);
+    const body: AdkAgentRunSsePayload = {
+      appName: this.appName,
+      userId: this.userId,
+      sessionId: sessionId!,
+      newMessage,
+      streaming: true,
+    };
+
     return this.request("/run_sse", {
       body: JSON.stringify(body),
       headers: { accept: "text/event-stream" },

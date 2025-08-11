@@ -7,7 +7,6 @@ const API_BASE_URL =
 
 export class AgentService {
   private appName = "genmedia-agent-app";
-  private sessionId?: string;
   private userId: string;
 
   constructor(userId: string) {
@@ -15,16 +14,16 @@ export class AgentService {
   }
 
   private async getSessionId(createNew = false) {
-    if (this.sessionId) return this.sessionId;
-
     let sessionId = await getSessionId();
+    if (sessionId) {
+      const sessions = await this.listSessions();
+      if (!sessions.find((s) => s.id === sessionId)) sessionId = "";
+    }
     if (!sessionId && createNew) {
       const newSession = await this.createSession();
       sessionId = newSession.id;
       await setSessionId(sessionId);
     }
-
-    this.sessionId = sessionId;
     return sessionId;
   }
 
@@ -148,9 +147,13 @@ export class AgentService {
   async getSession(sessionId?: string): Promise<AdkAgentSession | undefined> {
     const sId = sessionId ?? (await this.getSessionId());
     if (!sId) return;
-    return this.requestJson(
-      `/apps/${this.appName}/users/${this.userId}/sessions/${sId}`
-    );
+
+    const sessions = await this.listSessions();
+    if (sessions.find((s) => s.id === sId)) {
+      return this.requestJson(
+        `/apps/${this.appName}/users/${this.userId}/sessions/${sId}`
+      );
+    } else return;
   }
 
   async listArtifactNames(sessionId: string): Promise<string[]> {

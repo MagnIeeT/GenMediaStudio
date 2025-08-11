@@ -11,7 +11,7 @@ export async function getChatHistory() {
     return [];
   }
 
-  const agentService = new AgentService(session?.metadata.firebaseUid);
+  const agentService = new AgentService(session.metadata.firebaseUid);
   const history = await agentService.getSession();
   const transformedHistory = history?.events
     .filter((event) => {

@@ -147,7 +147,7 @@ export class AgentService {
 
   async getSession(sessionId?: string): Promise<AdkAgentSession | undefined> {
     const sId = sessionId ?? (await this.getSessionId());
-    if (!sessionId) return;
+    if (!sId) return;
     return this.requestJson(
       `/apps/${this.appName}/users/${this.userId}/sessions/${sId}`
     );

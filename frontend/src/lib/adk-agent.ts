@@ -1,6 +1,6 @@
 import { getSessionId, setSessionId } from "@/actions/cookie";
 import type { AdkAgentRunSsePayload, AdkAgentSession } from "@/types/adk-agent";
-import type { TextUIPart, UIMessage } from "ai";
+import type { UIMessage } from "ai";
 
 const API_BASE_URL =
   "https://genmedia-agent-service-535227831889.us-central1.run.app";
@@ -61,12 +61,26 @@ export class AgentService {
   ): AdkAgentRunSsePayload["newMessage"] {
     const lastMessage = messages[messages.length - 1];
 
-    const textPart = lastMessage.parts.find(
-      (part): part is TextUIPart => part.type === "text"
-    );
+    const parts = lastMessage.parts.map((part) => {
+      switch (part.type) {
+        case "text":
+          return { text: part.text };
+        case "file":
+          const [_, base64Data] = part.url.split(",");
+          return {
+            inlineData: {
+              data: base64Data,
+              displayName: part.filename ?? "file",
+              mimeType: part.mediaType,
+            },
+          };
+        default:
+          return {};
+      }
+    });
 
     return {
-      parts: [{ text: textPart?.text ?? "" }],
+      parts,
       role: lastMessage.role,
     };
   }

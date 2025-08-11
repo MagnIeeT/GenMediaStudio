@@ -15,20 +15,35 @@ export async function getChatHistory() {
   const history = await agentService.getSession();
   const transformedHistory = history?.events
     .filter((event) => {
-      const textPart = event.content.parts.find((part) => part.text);
-      return !!textPart;
+      const showable = event.content.parts.find(
+        (part) => part.text || part.inlineData
+      );
+      return !!showable;
     })
     .map((event) => {
-      const textPart = event.content.parts.find((part) => part.text);
+      const parts = event.content.parts
+        .filter((part) => part.text || part.inlineData)
+        .map((part) => {
+          if (part.text) {
+            return {
+              type: "text",
+              text: part?.text ?? "",
+            };
+          } else if (part.inlineData) {
+            return {
+              type: "file",
+              mediaType: part.inlineData.mimeType,
+              filename: part.inlineData.displayName,
+              url: `data:${
+                part.inlineData.mimeType
+              };base64,${part.inlineData.data.replaceAll("_", "/")}`,
+            };
+          }
+        });
       return {
+        parts,
         id: uuidv4(),
         role: event.content.role === "model" ? "assistant" : "user",
-        parts: [
-          {
-            type: "text",
-            text: textPart?.text ?? "",
-          },
-        ],
       } as UIMessage;
     });
 

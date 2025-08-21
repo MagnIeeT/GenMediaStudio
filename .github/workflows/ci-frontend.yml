@@ -62,8 +62,9 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-playwright-nodejs-
 
-      - name: Install Playwright System Dependencies
-        run: npx playwright install-deps
+      - name: Install Playwright Browsers
+        if: steps.cache-playwright.outputs.cache-hit != 'true'
+        run: npx playwright install --with-deps
 
       - name: Prepare environment variables
         run: cp .env.example .env.local

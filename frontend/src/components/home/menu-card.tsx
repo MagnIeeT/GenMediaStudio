@@ -4,21 +4,10 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import type { MenuItem } from "@/types/home";
 import Link from "next/link";
 
-interface MenuCardProps {
-  href: string;
-  icon: React.ElementType;
-  name: string;
-  description: string;
-}
-
-export function MenuCard({
-  href,
-  icon: Icon,
-  name,
-  description,
-}: MenuCardProps) {
+export function MenuCard({ href, icon: Icon, name, description }: MenuItem) {
   return (
     <Link href={href}>
       <Card className="h-full hover:border-blue-500 transition-colors">

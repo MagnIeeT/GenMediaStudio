@@ -1,5 +1,6 @@
 import { Slot } from "@radix-ui/react-slot";
 import { cva, type VariantProps } from "class-variance-authority";
+import type { Route } from "next";
 import Link from "next/link";
 import * as React from "react";
 
@@ -50,7 +51,7 @@ const fabVariants = cva(
 interface FabAction {
   label: string;
   icon: React.ReactNode;
-  href?: string;
+  href?: Route;
 }
 
 export interface FabProps
@@ -58,7 +59,7 @@ export interface FabProps
     VariantProps<typeof fabVariants> {
   asChild?: boolean;
   tooltip?: string;
-  href?: string;
+  href?: Route;
   actions?: FabAction[];
 }
 

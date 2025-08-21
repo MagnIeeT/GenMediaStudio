@@ -1,6 +1,8 @@
+import type { Route } from "next";
 import Link from "next/link";
 import React from "react";
-import { Button } from "./button";
+
+import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
@@ -8,7 +10,7 @@ import {
   CardFooter,
   CardHeader,
   CardTitle,
-} from "./card";
+} from "@/components/ui/card";
 
 interface NonIdealStateProps {
   icon?: React.ReactNode;
@@ -16,7 +18,7 @@ interface NonIdealStateProps {
   description: React.ReactNode;
   action?: {
     label: string;
-    href: string;
+    href: Route;
   };
 }
 

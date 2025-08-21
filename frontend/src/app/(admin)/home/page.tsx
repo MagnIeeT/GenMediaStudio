@@ -2,6 +2,7 @@ import { MenuCard } from "@/components/home/menu-card";
 import { TitleBar } from "@/components/title-bar";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { auth } from "@/lib/auth";
+import type { MenuGroup } from "@/types/home";
 import {
   Box,
   FilePlus,
@@ -19,7 +20,7 @@ export const metadata: Metadata = {
   title: "Home",
 };
 
-const OPTIONS = [
+const OPTIONS: MenuGroup[] = [
   {
     title: "Advertising",
     icon: Megaphone,

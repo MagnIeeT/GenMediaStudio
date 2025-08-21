@@ -17,6 +17,7 @@ const nextConfig: NextConfig = {
       },
     ],
   },
+  typedRoutes: true,
   webpack: (config) => {
     config.resolve.fallback = {
       ...config.resolve.fallback,

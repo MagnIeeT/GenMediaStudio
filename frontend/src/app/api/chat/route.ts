@@ -1,9 +1,5 @@
-import {
-  createUIMessageStream,
-  createUIMessageStreamResponse,
-  type UIMessage,
-} from "ai";
-import { v4 as uuidv4 } from "uuid";
+import { createAdkAiSdkStream } from "@kentandrian/google-adk/ai-sdk";
+import type { UIMessage } from "ai";
 
 import { AgentService } from "@/lib/adk-agent";
 import { auth } from "@/lib/auth";
@@ -20,59 +16,5 @@ export async function POST(req: Request) {
 
   const agentService = new AgentService(session.metadata.firebaseUid);
   const response = await agentService.runSse(messages);
-
-  if (!response.body) {
-    return new Response("No response body", { status: 500 });
-  }
-
-  const sseStream = response.body;
-
-  return createUIMessageStreamResponse({
-    stream: createUIMessageStream({
-      async execute({ writer }) {
-        const reader = sseStream.getReader();
-        const decoder = new TextDecoder();
-        let buffer = "";
-
-        const messageId = uuidv4();
-
-        writer.write({
-          type: "text-start",
-          id: messageId,
-        });
-
-        while (true) {
-          const { done, value } = await reader.read();
-          if (done) {
-            break;
-          }
-          buffer += decoder.decode(value, { stream: true });
-          const lines = buffer.split("\n");
-          buffer = lines.pop() ?? "";
-          for (const line of lines) {
-            console.log(line);
-            if (line.startsWith("data: ")) {
-              try {
-                const json = JSON.parse(line.substring(6));
-                if (json?.partial && json?.content?.parts?.[0].text) {
-                  writer.write({
-                    type: "text-delta",
-                    id: messageId,
-                    delta: json.content.parts[0].text,
-                  });
-                }
-              } catch (error) {
-                console.error(error);
-              }
-            }
-          }
-        }
-
-        writer.write({
-          type: "text-end",
-          id: messageId,
-        });
-      },
-    }),
-  });
+  return createAdkAiSdkStream(response);
 }

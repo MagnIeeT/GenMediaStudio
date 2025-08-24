@@ -4,11 +4,7 @@ import samples from "@/data/prebuilt_product_recontextualization_pairs.json";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 
-export default async function Page({
-  params,
-}: {
-  params: Promise<{ id: string }>;
-}) {
+export default async function Page({ params }: PageProps<"/catalog/ctx/[id]">) {
   const { id } = await params;
   const contextualization =
     samples.product_contextualizations.find((p) => p.id === id) ??

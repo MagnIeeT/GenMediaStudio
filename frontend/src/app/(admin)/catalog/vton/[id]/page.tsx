@@ -6,9 +6,7 @@ import { notFound } from "next/navigation";
 
 export default async function Page({
   params,
-}: {
-  params: Promise<{ id: string }>;
-}) {
+}: PageProps<"/catalog/vton/[id]">) {
   const { id } = await params;
   const vtonSample = samples.vtons.find((p) => p.id === id);
   const vton = vtonSample ?? (await getVtonByIdAction(id));

@@ -12,9 +12,7 @@ export const metadata: Metadata = {
 
 export default async function Page({
   params,
-}: {
-  params: Promise<{ id: string }>;
-}) {
+}: PageProps<"/assets/products/[id]">) {
   const { id } = await params;
   const product =
     [...ctx_products.products, ...clothing.products].find((p) => p.id === id) ??

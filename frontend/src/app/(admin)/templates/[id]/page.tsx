@@ -7,11 +7,7 @@ export const metadata: Metadata = {
   title: "View Template",
 };
 
-export default async function Page({
-  params,
-}: {
-  params: Promise<{ id: string }>;
-}) {
+export default async function Page({ params }: PageProps<"/templates/[id]">) {
   const { id } = await params;
   const template = await getTemplate(id);
   if (!template) notFound();

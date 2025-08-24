@@ -1,9 +1,9 @@
 "use client";
 
-import { createPortal } from "react-dom";
-import { useEffect, useRef, type ElementRef } from "react";
-import { useRouter } from "next/navigation";
 import { X } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useEffect, useRef, type ElementRef } from "react";
+import { createPortal } from "react-dom";
 
 export default function Modal({ children }: { children: React.ReactNode }) {
   const router = useRouter();

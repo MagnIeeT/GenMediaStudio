@@ -11,9 +11,7 @@ export const metadata: Metadata = {
 
 export default async function Page({
   params,
-}: {
-  params: Promise<{ id: string }>;
-}) {
+}: PageProps<"/assets/models/[id]">) {
   const { id } = await params;
   const model =
     models.models.find((m) => m.id === id) ?? (await getModelByIdAction(id));

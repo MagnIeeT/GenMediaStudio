@@ -26,10 +26,7 @@ export const metadata: Metadata = {
 export default async function RootLayout({
   children,
   modal,
-}: Readonly<{
-  children: React.ReactNode;
-  modal: React.ReactNode;
-}>) {
+}: LayoutProps<"/">) {
   const session = await auth();
   const teamStateCookie = (await cookies()).get("team_state")?.value;
   const initialTeam = teamStateCookie ? JSON.parse(teamStateCookie) : null;

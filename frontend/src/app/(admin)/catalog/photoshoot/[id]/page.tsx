@@ -11,9 +11,7 @@ export const metadata: Metadata = {
 
 export default async function Page({
   params,
-}: {
-  params: Promise<{ id: string }>;
-}) {
+}: PageProps<"/catalog/photoshoot/[id]">) {
   const { id } = await params;
   const photoshoot =
     samples.product_photoshoots.find((p) => p.id === id) ??

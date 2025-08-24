@@ -8,11 +8,9 @@ export const metadata: Metadata = {
   title: "Edit Brand Kit",
 };
 
-type PageProps = {
-  params: Promise<{ id: string }>;
-};
-
-export default async function Page({ params }: PageProps) {
+export default async function Page({
+  params,
+}: PageProps<"/brand-kit/[id]/edit">) {
   const { id } = await params;
   const brandKit = await trpc.brandKit.getBrandKit({ id });
 
